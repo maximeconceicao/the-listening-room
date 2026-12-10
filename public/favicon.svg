@@ -1,6 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#f5f2ec"/>
-  <path d="M16 27V9" stroke="#4b6343" stroke-width="1.6" stroke-linecap="square"/>
-  <path d="M16 13l-6-4M16 13l6-4M16 18l-7-4M16 18l7-4M16 23l-8-4M16 23l8-4" stroke="#4b6343" stroke-width="2.4" stroke-linecap="square"/>
-  <rect x="3" y="27" width="26" height="1.5" fill="#6a655b"/>
+  <!--
+    The record of the home page title (src/components/VinylTitle.astro), drawn still.
+    Label: oklch(0.68 0.1 348), the hue hashed from "The Listening Room", in hex for
+    browsers that read favicons without OKLCH. Ink, groove and paper follow global.css.
+  -->
+  <circle cx="16" cy="16" r="15.5" fill="#2b2a26"/>
+  <circle cx="16" cy="16" r="15" fill="none" stroke="#474642" stroke-width="1"/>
+  <g fill="none" stroke="#474642" stroke-width="0.6">
+    <circle cx="16" cy="16" r="12.6"/>
+    <circle cx="16" cy="16" r="10.4"/>
+    <circle cx="16" cy="16" r="8.4"/>
+  </g>
+  <!-- Still reflection on the grooves. -->
+  <g fill="#f5f2ec" fill-opacity="0.16">
+    <path d="M19.25 10.37 L23.5 3.01 A15 15 0 0 1 28.99 8.5 L21.63 12.75 A6.5 6.5 0 0 0 19.25 10.37 Z"/>
+    <path d="M12.75 21.63 L8.5 28.99 A15 15 0 0 1 3.01 23.5 L10.37 19.25 A6.5 6.5 0 0 0 12.75 21.63 Z"/>
+  </g>
+  <!-- Label, its printed ring and marks, and the spindle hole. -->
+  <circle cx="16" cy="16" r="5.4" fill="#c67ea3"/>
+  <circle cx="16" cy="16" r="4.9" fill="none" stroke="#80586b" stroke-width="0.3"/>
+  <rect x="13.9" y="12.2" width="4.2" height="0.8" fill="#80586b"/>
+  <rect x="14.8" y="13.5" width="2.4" height="0.8" fill="#80586b"/>
+  <circle cx="16" cy="16" r="0.9" fill="#f5f2ec"/>
 </svg>
