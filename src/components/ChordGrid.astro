@@ -1,0 +1,142 @@
+---
+import { formatChord, NO_CHORD, REPEAT_BAR, type ChordGrid } from '../lib/grid';
+
+interface Props {
+  grid: ChordGrid;
+}
+
+const { form, sections } = Astro.props.grid;
+---
+
+<section class="chord-grid" aria-labelledby="grid-heading">
+  <h2 id="grid-heading">Grille</h2>
+
+  <div class="form">
+    <span class="eyebrow" id="form-label">Structure</span>
+    <ol class="form-sequence" role="list" aria-labelledby="form-label">
+      {form.map((label) => <li>{label}</li>)}
+    </ol>
+  </div>
+
+  {
+    sections.map(({ label, bars }) => (
+      <div class="section">
+        <h3 class="section-label">{label}</h3>
+        <ol class="bars" role="list" aria-label={`Section ${label}, ${bars.length} mesures`}>
+          {bars.map((bar) => (
+            <li class="bar">
+              {bar.map((chord) =>
+                chord === REPEAT_BAR ? (
+                  <span class="chord repeat" title="Mesure répétée">
+                    <span aria-hidden="true">%</span>
+                    <span class="visually-hidden">mesure répétée</span>
+                  </span>
+                ) : chord === NO_CHORD ? (
+                  <abbr class="chord" title="Pas d'accord">
+                    {NO_CHORD}
+                  </abbr>
+                ) : (
+                  <span class="chord">{formatChord(chord)}</span>
+                ),
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-3);
+    margin-block: var(--space-4) var(--space-5);
+  }
+
+  .form-sequence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+  }
+
+  .form-sequence li + li::before {
+    content: '·';
+    margin-inline-end: var(--space-2);
+    color: var(--color-muted);
+  }
+
+  .section {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .section-label {
+    padding-top: var(--space-2);
+    font-style: italic;
+    color: var(--color-moss);
+    overflow-wrap: anywhere;
+  }
+
+  .bars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--color-ink);
+  }
+
+  .bar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: center;
+    min-height: 3rem;
+    padding-inline: var(--space-3);
+    border-right: 1px solid var(--color-ink);
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+
+  .chord {
+    overflow-wrap: anywhere;
+  }
+
+  .repeat {
+    justify-self: center;
+    color: var(--color-muted);
+  }
+
+  abbr.chord {
+    text-decoration: none;
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 36rem) {
+    .section {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+
+    .section-label {
+      padding-top: 0;
+    }
+
+    .bars {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bar {
+      padding-inline: var(--space-2);
+    }
+  }
+</style>

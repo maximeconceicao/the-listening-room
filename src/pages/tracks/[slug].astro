@@ -1,0 +1,94 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChordGrid from '../../components/ChordGrid.astro';
+import MusicInfo from '../../components/MusicInfo.astro';
+import TrackHeader from '../../components/TrackHeader.astro';
+import { getTracks, loadChordGrid, type Track } from '../../lib/tracks';
+
+export const getStaticPaths = (async () => {
+  const tracks = await getTracks();
+  return tracks.map((track) => ({ params: { slug: track.id }, props: { track } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  track: Track;
+}
+
+const { track } = Astro.props;
+const { title, artist } = track.data;
+const grid = loadChordGrid(track);
+const hasNotes = Boolean(track.body?.trim());
+const { Content } = await render(track);
+---
+
+<BaseLayout title={`${title} — ${artist}`} description={`Fiche de ${title} (${artist}).`}>
+  <article class="track-page">
+    <TrackHeader track={track} />
+
+    {grid && <ChordGrid grid={grid} />}
+
+    <MusicInfo track={track} />
+
+    {
+      hasNotes && (
+        <section class="notes" aria-labelledby="notes-heading">
+          <h2 id="notes-heading">Notes</h2>
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .track-page > :global(section) {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .prose {
+    max-width: var(--measure);
+    margin-top: var(--space-4);
+  }
+
+  .prose :global(> * + *) {
+    margin-top: var(--space-3);
+  }
+
+  .prose :global(h3) {
+    margin-top: var(--space-5);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.25em;
+  }
+
+  .prose :global(li + li) {
+    margin-top: var(--space-1);
+  }
+
+  .prose :global(blockquote) {
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-moss);
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-muted);
+  }
+
+  .prose :global(code) {
+    font-size: 0.9em;
+  }
+
+  .prose :global(pre) {
+    padding: var(--space-3);
+    overflow-x: auto;
+    background: var(--color-surface);
+    border-radius: 4px;
+  }
+</style>

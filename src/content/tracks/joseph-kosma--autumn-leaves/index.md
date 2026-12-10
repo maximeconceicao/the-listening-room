@@ -20,7 +20,7 @@ transcriptions:
 
 Morceau d'exemple pour illustrer le format d'une fiche. **À supprimer** une fois les premiers vrais morceaux ajoutés.
 
-## À travailler
+### À travailler
 
 - Enchaînements II–V–I majeur puis mineur.
 - Viser les tierces sur les changements d'accords.
