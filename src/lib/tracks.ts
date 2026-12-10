@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { parseChordGrid, type ChordGrid } from './grid';
+import { compareNewestFirst } from './order';
 
 export type Track = CollectionEntry<'tracks'>;
 
@@ -26,10 +27,10 @@ export type Transcription = Track['data']['transcriptions'][number] & {
   tab: string;
 };
 
-/** All tracks, most recently added first. */
+/** All tracks, most recently added first; same-day additions by id. */
 export async function getTracks(): Promise<Track[]> {
   const tracks = await getCollection('tracks');
-  return tracks.sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
+  return tracks.sort(compareNewestFirst);
 }
 
 /** URL of a track's detail page, honoring the configured base path. */

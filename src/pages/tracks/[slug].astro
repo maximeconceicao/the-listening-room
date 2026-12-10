@@ -49,10 +49,11 @@ const { Content } = await render(track);
 </BaseLayout>
 
 <style>
+  /* Sections breathe: a wide gap and a fine rule between them. */
   .track-page > :global(section) {
-    margin-top: var(--space-6);
+    margin-top: var(--space-8);
     padding-top: var(--space-4);
-    border-top: 1px solid var(--color-line);
+    border-top: var(--rule);
   }
 
   /* The video follows the header directly, without a section rule. */
@@ -64,7 +65,7 @@ const { Content } = await render(track);
 
   .prose {
     max-width: var(--measure);
-    margin-top: var(--space-4);
+    margin-top: var(--space-5);
   }
 
   .prose :global(> * + *) {
@@ -84,10 +85,13 @@ const { Content } = await render(track);
     margin-top: var(--space-1);
   }
 
+  .prose :global(li::marker) {
+    color: var(--color-moss);
+  }
+
   .prose :global(blockquote) {
-    padding-left: var(--space-3);
+    padding: var(--space-2) 0 var(--space-2) var(--space-4);
     border-left: 2px solid var(--color-moss);
-    font-family: var(--font-serif);
     font-style: italic;
     color: var(--color-muted);
   }
@@ -100,6 +104,6 @@ const { Content } = await render(track);
     padding: var(--space-3);
     overflow-x: auto;
     background: var(--color-surface);
-    border-radius: 4px;
+    border: var(--rule);
   }
 </style>

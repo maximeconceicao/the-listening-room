@@ -8,28 +8,34 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? 'x' : ''}`;
 
 <BaseLayout>
   <header class="intro">
-    <h1>Bibliothèque</h1>
+    <h1>The Listening Room</h1>
     <p class="lede">Morceaux écoutés, relevés et étudiés, au fil des découvertes.</p>
   </header>
 
-  <section aria-labelledby="library-heading">
-    <h2 id="library-heading" class="eyebrow">{countLabel}</h2>
+  <section class="library" aria-labelledby="library-heading">
+    <h2 id="library-heading" class="visually-hidden">{countLabel}</h2>
     <ul class="track-list" role="list">
       {
         tracks.map((track) => {
-          const { title, artist, genres, tags } = track.data;
+          const { title, artist, year, genres, tags } = track.data;
           return (
             <li class="track">
-              <div class="track-identity">
-                <a href={trackUrl(track)} class="track-title">
+              <div class="identity">
+                <a href={trackUrl(track)} class="title">
                   {title}
                 </a>
-                <span class="track-artist">{artist}</span>
+                <span class="artist">
+                  {artist}
+                  {year && <span class="year"> · {year}</span>}
+                </span>
               </div>
               {(genres.length > 0 || tags.length > 0) && (
-                <ul class="track-tags" role="list" aria-label="Genres et tags">
+                <ul class="tags" role="list" aria-label="Genres et tags">
                   {genres.map((genre) => (
-                    <li class="genre">{genre}</li>
+                    <li class="genre">
+                      <span class="visually-hidden">Genre : </span>
+                      {genre}
+                    </li>
                   ))}
                   {tags.map((tag) => (
                     <li>{tag}</li>
@@ -46,24 +52,25 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? 'x' : ''}`;
 
 <style>
   .intro {
-    max-width: var(--measure);
-    margin-block: var(--space-5) var(--space-6);
+    padding-block: var(--space-8) var(--space-6);
+  }
+
+  h1 {
+    font-size: var(--text-3xl);
   }
 
   .lede {
-    margin-top: var(--space-3);
-    font-family: var(--font-serif);
+    max-width: 34ch;
+    margin-top: var(--space-4);
     font-size: var(--text-lg);
-    font-style: italic;
-    font-weight: 300;
+    line-height: 1.5;
     color: var(--color-muted);
   }
 
   .track-list {
-    margin-top: var(--space-3);
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--color-line);
+    border-top: var(--rule);
   }
 
   .track {
@@ -72,51 +79,76 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? 'x' : ''}`;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--color-line);
+    gap: var(--space-3) var(--space-5);
+    padding-block: var(--space-5);
+    border-bottom: var(--rule-quiet);
   }
 
-  .track-identity {
+  .identity {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
   }
 
-  .track-title {
-    font-family: var(--font-serif);
+  .title {
     font-size: var(--text-xl);
+    font-weight: 600;
     line-height: 1.2;
-    color: var(--color-ink);
+    letter-spacing: -0.015em;
     text-decoration: none;
+    transition: color 200ms ease-out;
   }
 
   /* The whole row is clickable, while the link text stays the title only. */
-  .track-title::after {
+  .title::after {
     content: '';
     position: absolute;
     inset: 0;
   }
 
-  .track:hover .track-title {
+  .track:hover .title {
     color: var(--color-moss);
   }
 
-  .track-artist {
+  /* Keyboard focus outlines the whole row, the actual click target. */
+  .title:focus-visible {
+    outline: none;
+  }
+
+  .track:has(.title:focus-visible) {
+    outline: 2px solid var(--color-moss);
+    outline-offset: var(--space-2);
+  }
+
+  .artist {
     color: var(--color-muted);
   }
 
-  .track-tags {
+  .year {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .tags {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-3);
     padding: 0;
     list-style: none;
-    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--color-muted);
   }
 
+  /* Genres carry a square marker, tags none: the difference does not rest on color alone. */
   .genre {
     color: var(--color-moss);
+  }
+
+  /* Empty alt text: the visually-hidden "Genre :" already says it to screen readers. */
+  .genre::before {
+    content: '■ ' / '';
   }
 </style>

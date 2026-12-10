@@ -106,13 +106,23 @@ src/
     grid.ts             parseur de grille (testé dans grid.test.ts)
     timecode.ts         conversion des timecodes (testé dans timecode.test.ts)
     facts.ts            infos de jeu affichées dans l'en-tête et au-dessus des relevés (testé dans facts.test.ts)
+    order.ts            ordre de la bibliothèque, stable pour les ajouts du même jour (testé dans order.test.ts)
   components/           en-tête (avec tonalité, tempo, accordage…), vidéo, relevés, grille
   layouts/BaseLayout.astro
   pages/
     index.astro         bibliothèque
     tracks/[slug].astro fiche morceau
-  styles/global.css     palette, typographie, espacements
+  styles/global.css     palette, typographie, espacements, filets
 ```
+
+## Direction artistique
+
+Une salle d'écoute calme, en lumière du jour : papier de riz, encre douce, sauge et terre cuite. La structure reste brutaliste, mais tracée en filets fins avec beaucoup d'air.
+
+- **Structure** : angles droits, grilles en filets fins, étiquettes techniques en mono, rien de superflu.
+- **Typographie** : Archivo (grotesque, titres et texte) et IBM Plex Mono (étiquettes, accords, tablatures).
+- **Palette** : un seul thème clair. Papier, encre, sauge (`--color-moss`) et terre cuite (`--color-clay`). Toutes les couleurs de texte passent le contraste WCAG AA.
+- **Motifs** : fiche technique en plaque d'ampli, timecodes en touches de transport, repères de section encadrés comme sur une partition.
 
 ## Déploiement
 

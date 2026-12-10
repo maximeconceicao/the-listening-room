@@ -20,18 +20,16 @@ const base = import.meta.env.BASE_URL;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <!-- Same value as --color-bg in global.css: keep them in sync. -->
+    <meta name="theme-color" content="#f5f2ec" />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
-    <Font cssVariable="--font-serif" preload />
     <Font cssVariable="--font-sans" preload />
-    <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-mono" preload />
   </head>
   <body>
     <a href="#content" class="skip-link">Aller au contenu</a>
-    <header class="site-header">
-      <a href={base} class="site-name">{SITE_NAME}</a>
-    </header>
     <main id="content">
       <slot />
     </main>
@@ -43,9 +41,10 @@ const base = import.meta.env.BASE_URL;
     position: absolute;
     top: var(--space-2);
     left: var(--space-2);
+    z-index: 1;
     padding: var(--space-2) var(--space-3);
     background: var(--color-ink);
-    color: var(--color-paper);
+    color: var(--color-bg);
     transform: translateY(-200%);
   }
 
@@ -53,23 +52,9 @@ const base = import.meta.env.BASE_URL;
     transform: none;
   }
 
-  .site-header {
-    max-width: var(--wide);
-    margin-inline: auto;
-    padding: var(--space-4) var(--gutter);
-  }
-
-  .site-name {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: var(--text-lg);
-    color: var(--color-ink);
-    text-decoration: none;
-  }
-
   main {
     max-width: var(--wide);
     margin-inline: auto;
-    padding: var(--space-4) var(--gutter) var(--space-6);
+    padding: 0 var(--gutter) var(--space-8);
   }
 </style>

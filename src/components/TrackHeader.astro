@@ -6,25 +6,28 @@ interface Props {
   track: Track;
 }
 
-const { title, artist, album, year, scales, genres, tags } = Astro.props.track.data;
+const { track } = Astro.props;
+const { title, artist, album, year, scales, genres, tags } = track.data;
 /** What a player needs before starting: key, tempo, time signature, tuning, capo. */
-const facts = trackFacts(Astro.props.track.data);
+const facts = trackFacts(track.data);
 const base = import.meta.env.BASE_URL;
 ---
 
 <header class="track-header">
-  <a href={base} class="back-link">← Bibliothèque</a>
+  <a href={base} class="back-link eyebrow"><span class="back-arrow" aria-hidden="true">←</span> The Listening Room</a>
+
   <p class="artist">{artist}</p>
   <h1>{title}</h1>
   {
     (album || year) && (
       <p class="release">
         {album && <cite>{album}</cite>}
-        {album && year && <span aria-hidden="true"> · </span>}
-        {year && <span>{year}</span>}
+        {album && year && <span aria-hidden="true"> — </span>}
+        {year && <span class="year">{year}</span>}
       </p>
     )
   }
+
   {
     (facts.length > 0 || scales.length > 0) && (
       <dl class="facts">
@@ -43,6 +46,7 @@ const base = import.meta.env.BASE_URL;
       </dl>
     )
   }
+
   {
     (genres.length > 0 || tags.length > 0) && (
       <ul class="tags" role="list" aria-label="Genres et tags">
@@ -62,15 +66,13 @@ const base = import.meta.env.BASE_URL;
 
 <style>
   .track-header {
-    max-width: var(--measure);
-    margin-block: var(--space-4) var(--space-5);
+    padding-top: var(--space-7);
+    margin-bottom: var(--space-7);
   }
 
   .back-link {
     display: inline-block;
-    margin-bottom: var(--space-5);
-    font-size: var(--text-sm);
-    color: var(--color-muted);
+    margin-bottom: var(--space-6);
     text-decoration: none;
   }
 
@@ -78,52 +80,75 @@ const base = import.meta.env.BASE_URL;
     color: var(--color-moss);
   }
 
+  /* The mono face draws a tiny arrow: the sans one reads at label size. */
+  .back-arrow {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1;
+  }
+
   .artist {
-    margin-bottom: var(--space-2);
-    font-size: var(--text-lg);
-    color: var(--color-muted);
+    margin-bottom: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-moss);
+  }
+
+  h1 {
+    max-width: 18ch;
   }
 
   .release {
-    margin-top: var(--space-3);
-    font-family: var(--font-serif);
+    margin-top: var(--space-4);
     font-size: var(--text-lg);
-    font-weight: 300;
     color: var(--color-muted);
   }
 
-  .release cite {
-    font-style: italic;
+  .release .year {
+    font-family: var(--font-mono);
+    font-size: var(--text-base);
   }
 
-  /* Items take their own width and wrap, so a long key ("Fa majeur, pont en Ré♭") stays readable. */
+  /*
+   * Spec plate, like the back panel of an amplifier: a ruled grid of cells.
+   * The container draws the top and left edges, each cell its right and bottom ones,
+   * so the rules stay single however the cells wrap.
+   */
   .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) var(--space-5);
-    margin-top: var(--space-4);
-    padding-block: var(--space-3);
-    border-block: 1px solid var(--color-line);
+    margin-top: var(--space-6);
+    border-top: var(--rule);
+    border-left: var(--rule);
+  }
+
+  /* Cells grow to fill each row, so the plate never ends on an empty slot. */
+  .fact {
+    flex: 1 1 10rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border-right: var(--rule);
+    border-bottom: var(--rule);
   }
 
   .fact dd {
-    font-family: var(--font-serif);
     font-size: var(--text-lg);
-    line-height: 1.3;
+    font-weight: 500;
+    line-height: 1.25;
   }
 
-  /* Scales are a longer, secondary list: their own line, label and value side by side. */
+  /* Scales are a longer, secondary list: a full row of the plate. */
   .scales {
     flex-basis: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-2);
   }
 
   .scales dd {
     font-size: var(--text-base);
-    color: var(--color-muted);
+    font-weight: 400;
   }
 
   .tags {
@@ -133,20 +158,21 @@ const base = import.meta.env.BASE_URL;
     margin-top: var(--space-4);
     padding: 0;
     list-style: none;
-    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .tags li {
-    padding: 0.1em 0.7em;
-    border: 1px solid var(--color-line);
-    border-radius: 999px;
-    color: var(--color-muted);
+    padding: 0.3em 0.75em;
+    border: var(--rule);
   }
 
   /* Genres are filled, tags outlined: the difference does not rest on color alone. */
   .tags .genre {
     border-color: var(--color-moss);
     background: var(--color-moss);
-    color: var(--color-paper);
+    color: var(--color-bg);
   }
 </style>
