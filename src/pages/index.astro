@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getTracks, trackUrl } from '../lib/tracks';
+
+const tracks = await getTracks();
+const countLabel = `${tracks.length} morceau${tracks.length > 1 ? 'x' : ''}`;
+---
+
+<BaseLayout>
+  <header class="intro">
+    <h1>Bibliothèque</h1>
+    <p class="lede">Morceaux écoutés, relevés et étudiés, au fil des découvertes.</p>
+  </header>
+
+  <section aria-labelledby="library-heading">
+    <h2 id="library-heading" class="eyebrow">{countLabel}</h2>
+    <ul class="track-list" role="list">
+      {
+        tracks.map((track) => {
+          const { title, artist, genres, tags } = track.data;
+          return (
+            <li class="track">
+              <div class="track-identity">
+                <a href={trackUrl(track)} class="track-title">
+                  {title}
+                </a>
+                <span class="track-artist">{artist}</span>
+              </div>
+              {(genres.length > 0 || tags.length > 0) && (
+                <ul class="track-tags" role="list" aria-label="Genres et tags">
+                  {genres.map((genre) => (
+                    <li class="genre">{genre}</li>
+                  ))}
+                  {tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+    margin-block: var(--space-5) var(--space-6);
+  }
+
+  .lede {
+    margin-top: var(--space-3);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--color-muted);
+  }
+
+  .track-list {
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .track {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .track-identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .track-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    line-height: 1.2;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  /* The whole row is clickable, while the link text stays the title only. */
+  .track-title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .track:hover .track-title {
+    color: var(--color-moss);
+  }
+
+  .track-artist {
+    color: var(--color-muted);
+  }
+
+  .track-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .genre {
+    color: var(--color-moss);
+  }
+</style>
