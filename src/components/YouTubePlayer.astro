@@ -1,0 +1,91 @@
+---
+interface Props {
+  videoId: string;
+  title: string;
+}
+
+const { videoId, title } = Astro.props;
+const src = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&rel=0`;
+---
+
+<section class="video" aria-label="Vidéo">
+  <div class="frame">
+    <iframe
+      id="youtube-player"
+      src={src}
+      data-video-id={videoId}
+      title={`Vidéo YouTube : ${title}`}
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+</section>
+
+<script>
+  /**
+   * Timecode links (`a.timecode[data-start]`) play their passage in the embedded player,
+   * stopping at `data-end` when given. Until the YouTube API is ready, or if it fails to load,
+   * the links keep their default behavior and open the video on YouTube.
+   */
+
+  /** The subset of the YouTube IFrame API used here. */
+  interface YouTubePlayer {
+    loadVideoById(options: { videoId: string; startSeconds: number; endSeconds?: number }): void;
+  }
+
+  interface YouTubeNamespace {
+    Player: new (element: HTMLIFrameElement, options: { events: { onReady: () => void } }) => YouTubePlayer;
+  }
+
+  declare global {
+    interface Window {
+      YT?: YouTubeNamespace;
+      onYouTubeIframeAPIReady?: () => void;
+    }
+  }
+
+  const iframe = document.querySelector<HTMLIFrameElement>('#youtube-player');
+  const videoId = iframe?.dataset.videoId;
+  const links = document.querySelectorAll<HTMLAnchorElement>('a.timecode[data-start]');
+
+  if (iframe && videoId && links.length > 0) {
+    let player: YouTubePlayer | undefined;
+
+    window.onYouTubeIframeAPIReady = () => {
+      if (!window.YT) return;
+      const instance = new window.YT.Player(iframe, {
+        events: { onReady: () => (player = instance) },
+      });
+    };
+
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    api.async = true;
+    document.head.append(api);
+
+    for (const link of links) {
+      link.addEventListener('click', (event) => {
+        if (!player) return;
+        event.preventDefault();
+        const startSeconds = Number(link.dataset.start);
+        const endSeconds = link.dataset.end ? Number(link.dataset.end) : undefined;
+        player.loadVideoById({ videoId, startSeconds, endSeconds });
+      });
+    }
+  }
+</script>
+
+<style>
+  .frame {
+    aspect-ratio: 16 / 9;
+    background: var(--color-surface);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

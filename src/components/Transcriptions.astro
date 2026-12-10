@@ -1,0 +1,120 @@
+---
+import { toSeconds } from '../lib/timecode';
+import type { Track, Transcription } from '../lib/tracks';
+
+interface Props {
+  track: Track;
+  transcriptions: Transcription[];
+}
+
+const { track, transcriptions } = Astro.props;
+const { tuning, capo, youtube } = track.data;
+
+/** Tuning and capo are needed to read a tab, so they are recalled here. */
+const setup = [`Accordage : ${tuning}`, capo && `Capo : case ${capo}`].filter(Boolean).join(' · ');
+
+function timecodeLink({ start, end }: Transcription) {
+  if (!youtube || !start) return undefined;
+  const startSeconds = toSeconds(start);
+  return {
+    href: `https://www.youtube.com/watch?v=${youtube}&t=${startSeconds}s`,
+    start: startSeconds,
+    end: end ? toSeconds(end) : undefined,
+    label: end ? `${start} → ${end}` : start,
+    ariaLabel: end ? `Écouter le passage de ${start} à ${end}` : `Écouter à partir de ${start}`,
+  };
+}
+---
+
+<section class="transcriptions" aria-labelledby="transcriptions-heading">
+  <h2 id="transcriptions-heading">Relevés</h2>
+  <p class="setup">{setup}</p>
+
+  {
+    transcriptions.map((transcription, index) => {
+      const link = timecodeLink(transcription);
+      const headingId = `transcription-${index + 1}`;
+      return (
+        <article class="transcription" aria-labelledby={headingId}>
+          <header class="transcription-header">
+            <h3 id={headingId}>{transcription.title}</h3>
+            {link && (
+              <a
+                class="timecode"
+                href={link.href}
+                target="_blank"
+                rel="noopener"
+                aria-label={link.ariaLabel}
+                data-start={link.start}
+                data-end={link.end}
+              >
+                <span aria-hidden="true">▶</span> {link.label}
+              </a>
+            )}
+          </header>
+          <pre class="tab" tabindex="0" aria-label={`Tablature : ${transcription.title}`}>{transcription.tab}</pre>
+        </article>
+      );
+    })
+  }
+</section>
+
+<style>
+  .setup {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .transcription {
+    margin-top: var(--space-5);
+  }
+
+  .transcription-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+
+  .timecode {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: 0.2em 0.8em;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-brass);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .timecode:hover {
+    background: var(--color-surface);
+  }
+
+  .timecode span {
+    font-size: 0.75em;
+  }
+
+  .tab {
+    padding: var(--space-4);
+    overflow-x: auto;
+    background: var(--color-surface);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    white-space: pre;
+  }
+
+  @media (max-width: 36rem) {
+    .tab {
+      padding: var(--space-3);
+      font-size: 0.75rem;
+    }
+  }
+</style>

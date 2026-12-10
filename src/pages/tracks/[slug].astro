@@ -5,7 +5,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChordGrid from '../../components/ChordGrid.astro';
 import MusicInfo from '../../components/MusicInfo.astro';
 import TrackHeader from '../../components/TrackHeader.astro';
-import { getTracks, loadChordGrid, type Track } from '../../lib/tracks';
+import Transcriptions from '../../components/Transcriptions.astro';
+import YouTubePlayer from '../../components/YouTubePlayer.astro';
+import { getTracks, loadChordGrid, loadTranscriptions, type Track } from '../../lib/tracks';
 
 export const getStaticPaths = (async () => {
   const tracks = await getTracks();
@@ -17,7 +19,8 @@ interface Props {
 }
 
 const { track } = Astro.props;
-const { title, artist } = track.data;
+const { title, artist, youtube } = track.data;
+const transcriptions = loadTranscriptions(track);
 const grid = loadChordGrid(track);
 const hasNotes = Boolean(track.body?.trim());
 const { Content } = await render(track);
@@ -26,6 +29,10 @@ const { Content } = await render(track);
 <BaseLayout title={`${title} — ${artist}`} description={`Fiche de ${title} (${artist}).`}>
   <article class="track-page">
     <TrackHeader track={track} />
+
+    {youtube && <YouTubePlayer videoId={youtube} title={`${title} — ${artist}`} />}
+
+    {transcriptions.length > 0 && <Transcriptions track={track} transcriptions={transcriptions} />}
 
     {grid && <ChordGrid grid={grid} />}
 
@@ -49,6 +56,13 @@ const { Content } = await render(track);
     margin-top: var(--space-6);
     padding-top: var(--space-4);
     border-top: 1px solid var(--color-line);
+  }
+
+  /* The video follows the header directly, without a section rule. */
+  .track-page > :global(.video) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 
   .prose {

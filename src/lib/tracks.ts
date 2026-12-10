@@ -14,6 +14,18 @@ const chordFiles = import.meta.glob<string>('/src/content/tracks/*/chords.md', {
   eager: true,
 });
 
+/** Raw text of every ASCII tab export (`.txt`) stored in a track folder, keyed like `chordFiles`. */
+const tabFiles = import.meta.glob<string>('/src/content/tracks/*/**/*.txt', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+export type Transcription = Track['data']['transcriptions'][number] & {
+  /** ASCII tab, as exported from Guitar Pro. */
+  tab: string;
+};
+
 /** All tracks, most recently added first. */
 export async function getTracks(): Promise<Track[]> {
   const tracks = await getCollection('tracks');
@@ -36,6 +48,18 @@ export function loadChordGrid(track: Track): ChordGrid | undefined {
   } catch (error) {
     throw new Error(`Invalid chord grid in ${file}`, { cause: error });
   }
+}
+
+/** Transcriptions declared in the frontmatter, with their tab text. Fails the build if a file is missing. */
+export function loadTranscriptions(track: Track): Transcription[] {
+  return track.data.transcriptions.map((transcription) => {
+    const file = trackFilePath(track, transcription.file);
+    const tab = tabFiles[file];
+    if (tab === undefined) {
+      throw new Error(`Transcription "${transcription.title}" of track "${track.id}": file not found ${file}`);
+    }
+    return { ...transcription, tab: tab.trimEnd() };
+  });
 }
 
 /** Path of a file in the track's folder, in the same form as `import.meta.glob` keys. */
