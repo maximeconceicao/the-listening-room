@@ -1,0 +1,134 @@
+---
+import { labelColor } from '../lib/label-color';
+
+interface Props {
+  /** Text whose hash picks the label color: the track title, or the site name. */
+  seed: string;
+}
+
+/*
+ * Wraps a heading, passed as the slot, and sets a turning record at the right of it,
+ * centered on its height. The record is decorative: hidden from assistive technologies.
+ */
+const { seed } = Astro.props;
+---
+
+<div class="vinyl-title">
+  <slot />
+  <span class="vinyl" style={`--label: ${labelColor(seed)}`} aria-hidden="true">
+    <span class="disc"></span>
+  </span>
+</div>
+
+<style>
+  .vinyl-title {
+    display: flex;
+    align-items: center;
+    /* Narrower on phones, so long words of the title keep enough room not to break. */
+    gap: clamp(var(--space-3), 4vw, var(--space-5));
+  }
+
+  /* The heading takes the room left and wraps there, the record keeps its size. */
+  .vinyl-title > :global(:first-child) {
+    min-width: 0;
+  }
+
+  /*
+   * A record drawn in CSS only, turning slowly: a calm nod to the turntable rather than its real 33⅓ rpm.
+   * Proportions follow a 12" LP: the label covers a third of the diameter.
+   * The wrapper stays still and carries the light reflection, as on a real turntable;
+   * only the disc turns, and the marks printed on its label show the rotation.
+   */
+  .vinyl {
+    position: relative;
+    flex: none;
+    display: block;
+    inline-size: clamp(4.5rem, 2rem + 12vw, 10rem);
+    aspect-ratio: 1;
+    /*
+     * Centered in the room the title leaves free, to balance it: drawn well in beside a
+     * short title, barely moved beside a long one, which never has to wrap for it.
+     */
+    margin-inline: auto;
+    border-radius: 50%;
+  }
+
+  .disc {
+    --groove: color-mix(in oklab, var(--color-ink), var(--color-bg) 14%);
+    --label-ink: color-mix(in oklab, var(--label), var(--color-ink) 45%);
+
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      /* Spindle hole, showing the paper behind. */
+      radial-gradient(circle closest-side, var(--color-bg) 0 5%, transparent 5.5%),
+      /* Label, with a fine printed ring at its edge. */
+      radial-gradient(
+        circle closest-side,
+        var(--label) 0 31%,
+        var(--label-ink) 31.5% 32%,
+        var(--label) 32.5% 34%,
+        transparent 34.5%
+      ),
+      /* Run-out groove, then the fine grooves of the music, then the rim. */
+      radial-gradient(
+        circle closest-side,
+        transparent 0 40%,
+        var(--color-ink) 40% 42%,
+        transparent 42% 95%,
+        var(--groove) 95% 100%,
+        transparent 100%
+      ),
+      /* Soft, widely spaced grooves: finer ones alias into moiré on small screens. */
+      repeating-radial-gradient(circle closest-side, var(--color-ink) 0, var(--groove) 3%, var(--color-ink) 6%);
+    animation: spin 6s linear infinite;
+  }
+
+  /* Printed marks on the label, off-center so the rotation is visible. */
+  .disc::before,
+  .disc::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    height: 2.5%;
+    background: var(--label-ink);
+    transform: translateX(-50%);
+  }
+
+  /* The label spans 33% to 67% of the box: both marks sit inside it, above the hole. */
+  .disc::before {
+    top: 37%;
+    width: 14%;
+  }
+
+  .disc::after {
+    top: 41%;
+    width: 8%;
+  }
+
+  /* Light caught by the grooves: a still reflection the disc turns under. */
+  .vinyl::after {
+    --sheen: color-mix(in oklab, var(--color-bg) 18%, transparent);
+
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 20deg,
+      transparent 0deg,
+      var(--sheen) 25deg,
+      transparent 55deg 180deg,
+      var(--sheen) 205deg,
+      transparent 235deg
+    );
+    mask: radial-gradient(circle closest-side, transparent 35%, black 36% 99%, transparent 100%);
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+</style>

@@ -1,14 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import VinylTitle from '../components/VinylTitle.astro';
 import { getTracks, trackUrl } from '../lib/tracks';
 
+const SITE_NAME = 'The Listening Room';
 const tracks = await getTracks();
 const countLabel = `${tracks.length} morceau${tracks.length > 1 ? 'x' : ''}`;
 ---
 
 <BaseLayout>
   <header class="intro">
-    <h1>The Listening Room</h1>
+    <VinylTitle seed={SITE_NAME}>
+      <h1>{SITE_NAME}</h1>
+    </VinylTitle>
     <p class="lede">Morceaux écoutés, relevés et étudiés, au fil des découvertes.</p>
   </header>
 

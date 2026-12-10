@@ -1,5 +1,6 @@
 ---
 import { trackFacts } from '../lib/facts';
+import VinylTitle from './VinylTitle.astro';
 import type { Track } from '../lib/tracks';
 
 interface Props {
@@ -17,7 +18,9 @@ const base = import.meta.env.BASE_URL;
   <a href={base} class="back-link eyebrow"><span class="back-arrow" aria-hidden="true">←</span> The Listening Room</a>
 
   <p class="artist">{artist}</p>
-  <h1>{title}</h1>
+  <VinylTitle seed={title}>
+    <h1>{title}</h1>
+  </VinylTitle>
   {
     (album || year) && (
       <p class="release">
