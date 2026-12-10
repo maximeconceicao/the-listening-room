@@ -3,7 +3,6 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChordGrid from '../../components/ChordGrid.astro';
-import MusicInfo from '../../components/MusicInfo.astro';
 import TrackHeader from '../../components/TrackHeader.astro';
 import Transcriptions from '../../components/Transcriptions.astro';
 import YouTubePlayer from '../../components/YouTubePlayer.astro';
@@ -35,8 +34,6 @@ const { Content } = await render(track);
     {transcriptions.length > 0 && <Transcriptions track={track} transcriptions={transcriptions} />}
 
     {grid && <ChordGrid grid={grid} />}
-
-    <MusicInfo track={track} />
 
     {
       hasNotes && (

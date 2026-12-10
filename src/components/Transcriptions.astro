@@ -1,4 +1,5 @@
 ---
+import { tabSetup } from '../lib/facts';
 import { toSeconds } from '../lib/timecode';
 import type { Track, Transcription } from '../lib/tracks';
 
@@ -8,10 +9,10 @@ interface Props {
 }
 
 const { track, transcriptions } = Astro.props;
-const { tuning, capo, youtube } = track.data;
+const { youtube } = track.data;
 
-/** Tuning and capo are needed to read a tab, so they are recalled here. */
-const setup = [`Accordage : ${tuning}`, capo && `Capo : case ${capo}`].filter(Boolean).join(' · ');
+/** A non-standard tuning or a capo changes how the tab is read, so it is recalled above it. */
+const setup = tabSetup(track.data);
 
 function timecodeLink({ start, end }: Transcription) {
   if (!youtube || !start) return undefined;
@@ -20,15 +21,13 @@ function timecodeLink({ start, end }: Transcription) {
     href: `https://www.youtube.com/watch?v=${youtube}&t=${startSeconds}s`,
     start: startSeconds,
     end: end ? toSeconds(end) : undefined,
-    label: end ? `${start} → ${end}` : start,
-    ariaLabel: end ? `Écouter le passage de ${start} à ${end}` : `Écouter à partir de ${start}`,
   };
 }
 ---
 
 <section class="transcriptions" aria-labelledby="transcriptions-heading">
   <h2 id="transcriptions-heading">Relevés</h2>
-  <p class="setup">{setup}</p>
+  {setup && <p class="setup">{setup}</p>}
 
   {
     transcriptions.map((transcription, index) => {
@@ -44,15 +43,28 @@ function timecodeLink({ start, end }: Transcription) {
                 href={link.href}
                 target="_blank"
                 rel="noopener"
-                aria-label={link.ariaLabel}
                 data-start={link.start}
                 data-end={link.end}
               >
-                <span aria-hidden="true">▶</span> {link.label}
+                <span class="play" aria-hidden="true">▶</span>
+                {transcription.end ? (
+                  <span>
+                    <span class="visually-hidden">Écouter de </span>
+                    {transcription.start}
+                    <span aria-hidden="true"> → </span>
+                    <span class="visually-hidden"> à </span>
+                    {transcription.end}
+                  </span>
+                ) : (
+                  <span>
+                    <span class="visually-hidden">Écouter à partir de </span>
+                    {transcription.start}
+                  </span>
+                )}
               </a>
             )}
           </header>
-          <pre class="tab" tabindex="0" aria-label={`Tablature : ${transcription.title}`}>{transcription.tab}</pre>
+          <pre class="tab" tabindex="0" role="region" aria-label={`Tablature : ${transcription.title}`}>{transcription.tab}</pre>
         </article>
       );
     })
@@ -97,7 +109,7 @@ function timecodeLink({ start, end }: Transcription) {
     background: var(--color-surface);
   }
 
-  .timecode span {
+  .play {
     font-size: 0.75em;
   }
 

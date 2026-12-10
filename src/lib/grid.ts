@@ -39,7 +39,9 @@ export class GridSyntaxError extends Error {
 
 const FENCE_OPEN = /^```grid\s*$/;
 const FENCE_CLOSE = /^```\s*$/;
-const SECTION = /^\[([^\]]+)\]$/;
+const SECTION = /^\[([^\]]*)\]$/;
+/** Labels are single words, since `form:` lists them separated by spaces. */
+const SECTION_LABEL = /^\S+$/;
 const FORM = /^form:(.*)$/;
 
 export function parseChordGrid(source: string): ChordGrid {
@@ -74,6 +76,9 @@ export function parseChordGrid(source: string): ChordGrid {
     const sectionMatch = SECTION.exec(line);
     if (sectionMatch) {
       const label = sectionMatch[1].trim();
+      if (!SECTION_LABEL.test(label)) {
+        throw new GridSyntaxError(`section label [${label}] must be a single word, e.g. [Pont2] or [Solo-piano]`, lineNumber);
+      }
       if (sections.some((section) => section.label === label)) {
         throw new GridSyntaxError(`section [${label}] is defined twice`, lineNumber);
       }

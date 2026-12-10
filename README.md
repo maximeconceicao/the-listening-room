@@ -1,46 +1,123 @@
-# Astro Starter Kit: Basics
+# The Listening Room
 
-```sh
-npm create astro@latest -- --template basics
+Digital garden personnel dédié à l'étude musicale : morceaux, relevés de guitare, grilles d'accords et notes.
+
+Site statique généré avec Astro, sans backend. Tout le contenu vit dans `src/content/tracks/` et est versionné avec Git.
+
+## Commandes
+
+| Commande          | Action                                                  |
+| :---------------- | :------------------------------------------------------ |
+| `npm install`     | Installe les dépendances                                |
+| `npm run dev`     | Serveur de dev sur `localhost:4321/the-listening-room/` |
+| `npm run check`   | Vérification TypeScript                                 |
+| `npm test`        | Tests unitaires (Vitest)                                |
+| `npm run build`   | Génère le site dans `dist/`                             |
+| `npm run preview` | Prévisualise le build                                   |
+
+## Ajouter un morceau
+
+Créer un dossier `artiste--titre` (en minuscules, avec des tirets). Ce nom devient l'URL : `/tracks/artiste--titre/`.
+
+```
+src/content/tracks/bill-evans--waltz-for-debby/
+  index.md        ← métadonnées (frontmatter) + notes personnelles
+  chords.md       ← grille d'accords et structure (facultatif)
+  tabs/
+    theme.gp      ← source Guitar Pro (jamais publiée par le site)
+    theme.txt     ← export ASCII, affiché sur la fiche
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+> Les `.gp` ne sont pas servis par le site, mais ils restent visibles dans le repo GitHub public.
 
-## 🚀 Project Structure
+### `index.md`
 
-Inside of your Astro project, you'll see the following folders and files:
+```yaml
+---
+title: Waltz for Debby            # obligatoire
+artist: Bill Evans Trio           # obligatoire
+added: 2026-12-09                 # obligatoire, sert au tri de la bibliothèque
+album: Sunday at the Village Vanguard
+year: 1961
+genres: [jazz]
+tags: [jazz-waltz, à travailler]
+youtube: dH3GSrCmzC8              # ID de la vidéo uniquement, pas l'URL
+key: Fa majeur                    # texte libre, modulations comprises
+scales: [Ionien, Lydien]
+bpm: 120
+timeSignature: 3/4
+tuning: Standard                  # « Standard » par défaut
+capo: 2
+transcriptions:
+  - title: Thème
+    file: tabs/theme.txt          # chemin relatif au dossier du morceau
+    start: "0:12"                 # facultatif ; m:ss ou h:mm:ss, entre guillemets
+    end: "1:05"                   # facultatif ; la lecture s'arrête ici
+---
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+Notes personnelles en Markdown.
+
+### Titres de section à partir de ###
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+- Le corps du fichier contient les notes personnelles. **Leurs titres commencent à `###`**, car la section « Notes » de la page est déjà un titre de niveau 2.
+- Les timecodes demandent un `youtube`. Sur la fiche, un clic lance le passage dans la vidéo intégrée.
 
-## 🧞 Commands
+### `chords.md`
 
-All commands are run from the root of the project, from a terminal:
+La grille s'écrit dans un bloc ` ```grid ` ; tout ce qui est hors du bloc est ignoré.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+````md
+```grid
+form: Intro A A B A
+[Intro]
+| Fmaj7 | % | Dm7 | G7 |
+[A]
+| Fmaj7 Dm7 | Gm7 C7 | Am7 D7 | Gm7 C7 |
+[B]
+| N.C. | Bbmaj7 | Am7b5 D7 | Gm7 |
+```
+````
 
-## 👀 Want to learn more?
+| Syntaxe        | Signification                                                                 |
+| :------------- | :---------------------------------------------------------------------------- |
+| `form: …`      | Ordre de jeu des sections. Facultatif : par défaut, l'ordre d'écriture.        |
+| `[Label]`      | Début d'une section, écrite une seule fois. Label en un seul mot (`[Pont2]`, `[Solo-piano]`). |
+| `\| … \|`      | Mesures. Plusieurs accords dans une mesure sont séparés par des espaces.     |
+| `%`            | Répète la mesure précédente.                                                  |
+| `N.C.`         | Pas d'accord.                                                                 |
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Les altérations sont mises en forme à l'affichage : `Bbmaj7` → B♭maj7, `Am7b5` → Am7♭5.
+
+### Erreurs de contenu
+
+Le build échoue avec un message explicite si :
+- un champ du frontmatter est invalide (URL YouTube au lieu de l'ID, `end` avant `start`…) ;
+- un fichier `.txt` déclaré est introuvable ;
+- la grille est mal formée (section inconnue dans `form:`, mesure vide…). Le message donne le numéro de ligne.
+
+## Structure du code
+
+```
+src/
+  content.config.ts     schéma du frontmatter
+  lib/
+    tracks.ts           accès aux morceaux, chargement de chords.md et des .txt
+    grid.ts             parseur de grille (testé dans grid.test.ts)
+    timecode.ts         conversion des timecodes (testé dans timecode.test.ts)
+    facts.ts            infos de jeu affichées dans l'en-tête et au-dessus des relevés (testé dans facts.test.ts)
+  components/           en-tête (avec tonalité, tempo, accordage…), vidéo, relevés, grille
+  layouts/BaseLayout.astro
+  pages/
+    index.astro         bibliothèque
+    tracks/[slug].astro fiche morceau
+  styles/global.css     palette, typographie, espacements
+```
+
+## Déploiement
+
+Le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) lance la vérification, les tests et le build à chaque push et pull request. Il déploie sur GitHub Pages à chaque push sur `main`.
+
+Configuration à faire une fois dans le repo GitHub : **Settings → Pages → Source : GitHub Actions**.
+
+Le site est servi sur https://maximeconceicao.github.io/the-listening-room/.

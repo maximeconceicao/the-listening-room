@@ -28,16 +28,31 @@ const base = import.meta.env.BASE_URL;
     <Font cssVariable="--font-mono" />
   </head>
   <body>
+    <a href="#content" class="skip-link">Aller au contenu</a>
     <header class="site-header">
       <a href={base} class="site-name">{SITE_NAME}</a>
     </header>
-    <main>
+    <main id="content">
       <slot />
     </main>
   </body>
 </html>
 
 <style>
+  .skip-link {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
   .site-header {
     max-width: var(--wide);
     margin-inline: auto;

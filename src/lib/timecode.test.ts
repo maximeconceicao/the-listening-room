@@ -12,7 +12,7 @@ describe('toSeconds', () => {
     expect(toSeconds(input)).toBe(expected);
   });
 
-  it.each(['', '65', '1:5', '1:60', 'a:bc', '1:02:3'])('rejects "%s"', (input) => {
+  it.each(['', '65', '1:5', '1:60', 'a:bc', '1:02:3', '1:2:03'])('rejects "%s"', (input) => {
     expect(() => toSeconds(input)).toThrow(/Invalid timecode/);
   });
 });

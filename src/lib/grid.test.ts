@@ -29,9 +29,9 @@ describe('parseChordGrid', () => {
     expect(grid.sections[0].bars).toEqual([['C'], ['F'], ['G'], ['C']]);
   });
 
-  it('ignores Markdown outside the grid block and accepts multi-word labels', () => {
-    const grid = parseChordGrid(['# Grille', '', chords('[Solo piano]', '| C |'), '', 'Texte libre.'].join('\n'));
-    expect(grid.sections[0].label).toBe('Solo piano');
+  it('ignores Markdown outside the grid block', () => {
+    const grid = parseChordGrid(['# Grille', '', chords('[Solo-piano]', '| C |'), '', 'Texte libre.'].join('\n'));
+    expect(grid.sections[0].label).toBe('Solo-piano');
   });
 
   it.each([
@@ -44,7 +44,9 @@ describe('parseChordGrid', () => {
     ['empty bar', chords('[A]', '| C || F |'), /line 3: empty bar/],
     ['% mixed with chords', chords('[A]', '| C | % F |'), /line 3: "%" must be alone/],
     ['% opening a section', chords('[A]', '| % | C |'), /line 3: "%" cannot open section \[A\]/],
-    ['duplicate section', chords('[A]', '| C |', '[A]', '| F |'), /line 4: section \[A\] is defined twice/],
+    ['multi-word section label', chords('[Solo piano]', '| C |'), /line 2: section label \[Solo piano\] must be a single word/],
+    ['empty section label', chords('[ ]', '| C |'), /line 2: section label \[\] must be a single word/],
+    ['duplicate section',chords('[A]', '| C |', '[A]', '| F |'), /line 4: section \[A\] is defined twice/],
     ['duplicate form', chords('form: A', 'form: A', '[A]', '| C |'), /line 3: "form:" is declared twice/],
     ['empty form', chords('form:', '[A]', '| C |'), /line 2: "form:" is empty/],
     ['section without bars', chords('[A]', '[B]', '| C |'), /section \[A\] has no bars/],

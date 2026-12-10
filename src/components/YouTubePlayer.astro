@@ -65,7 +65,9 @@ const src = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&rel
 
     for (const link of links) {
       link.addEventListener('click', (event) => {
-        if (!player) return;
+        // Modified and middle clicks keep their native behavior (e.g. open YouTube in a new tab).
+        const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+        if (!player || modified) return;
         event.preventDefault();
         const startSeconds = Number(link.dataset.start);
         const endSeconds = link.dataset.end ? Number(link.dataset.end) : undefined;

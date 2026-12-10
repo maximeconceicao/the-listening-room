@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { DEFAULT_TUNING } from './lib/facts';
 import { TIMECODE_PATTERN, toSeconds } from './lib/timecode';
 
 const timecode = z.string().regex(TIMECODE_PATTERN, 'Expected a timecode such as "1:05" or "1:02:03"');
@@ -50,7 +51,7 @@ const tracks = defineCollection({
         .string()
         .regex(/^\d+\/\d+$/, 'Expected a time signature such as "4/4"')
         .optional(),
-      tuning: z.string().default('Standard'),
+      tuning: z.string().trim().default(DEFAULT_TUNING),
       capo: z.number().int().min(1).max(12).optional(),
       transcriptions: z.array(transcription).default([]),
     })
