@@ -48,6 +48,17 @@
   --gutter: clamp(1.25rem, 5vw, 3rem);
 }
 
+/*
+ * Phones: the page-level gaps (above the masthead, between the sections of a track) shrink,
+ * so the video, the tabs and the grid stay a short scroll apart. The scale stays in order.
+ */
+@media (max-width: 40rem) {
+  :root {
+    --space-7: 4.5rem;
+    --space-8: 5.5rem;
+  }
+}
+
 /* ---------- Reset ---------- */
 *,
 *::before,
