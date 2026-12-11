@@ -1,5 +1,5 @@
 ---
-import { formatChord, NO_CHORD, REPEAT_BAR, type ChordGrid } from '../lib/grid';
+import { formatChord, formatDegree, NO_CHORD, REPEAT_BAR, type ChordGrid } from '../lib/grid';
 
 interface Props {
   grid: ChordGrid;
@@ -23,22 +23,30 @@ const { form, sections } = Astro.props.grid;
       <div class="section">
         <h3 class="section-label">{label}</h3>
         <ol class="bars" role="list" aria-label={`Section ${label}, ${bars.length} mesures`}>
-          {bars.map((bar) => (
+          {bars.map(({ chords, degrees }) => (
             <li class="bar">
-              {bar.map((chord) =>
-                chord === REPEAT_BAR ? (
-                  <span class="chord repeat" title="Mesure répétée">
-                    <span aria-hidden="true">%</span>
-                    <span class="visually-hidden">mesure répétée</span>
-                  </span>
-                ) : chord === NO_CHORD ? (
-                  <abbr class="chord" title="Pas d'accord">
-                    {NO_CHORD}
-                  </abbr>
-                ) : (
-                  <span class="chord">{formatChord(chord)}</span>
-                ),
-              )}
+              {chords.map((chord, index) => (
+                <span class="slot">
+                  {chord === REPEAT_BAR ? (
+                    <span class="chord repeat" title="Mesure répétée">
+                      <span aria-hidden="true">%</span>
+                      <span class="visually-hidden">mesure répétée</span>
+                    </span>
+                  ) : chord === NO_CHORD ? (
+                    <abbr class="chord" title="Pas d'accord">
+                      {NO_CHORD}
+                    </abbr>
+                  ) : (
+                    <span class="chord">{formatChord(chord)}</span>
+                  )}
+                  {degrees && chord !== REPEAT_BAR && chord !== NO_CHORD && (
+                    <span class="degree">
+                      <span class="visually-hidden">degré </span>
+                      {formatDegree(degrees[index])}
+                    </span>
+                  )}
+                </span>
+              ))}
             </li>
           ))}
         </ol>
@@ -118,12 +126,28 @@ const { form, sections } = Astro.props.grid;
     font-size: var(--text-base);
   }
 
-  .chord {
+  /* A chord with its degree right under it, so both share the chord's column. */
+  .slot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .chord,
+  .degree {
     overflow-wrap: anywhere;
   }
 
+  /* Smaller and muted: the analysis reads under the chords without competing with them. */
+  .degree {
+    font-size: var(--text-xs);
+    letter-spacing: 0.02em;
+    color: var(--color-muted);
+  }
+
   .repeat {
-    justify-self: center;
+    align-self: center;
     color: var(--color-muted);
   }
 

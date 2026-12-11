@@ -74,6 +74,7 @@ form: Intro A A B A
 | Fmaj7 | % | Dm7 | G7 |
 [A]
 | Fmaj7 Dm7 | Gm7 C7 | Am7 D7 | Gm7 C7 |
+> Imaj7 vi7 | ii7 V7 | iii7 VI7 | ii7 V7 |
 [B]
 | N.C. | Bbmaj7 | Am7b5 D7 | Gm7 |
 ```
@@ -86,8 +87,11 @@ form: Intro A A B A
 | `\| … \|`      | Mesures. Plusieurs accords dans une mesure sont séparés par des espaces.     |
 | `%`            | Répète la mesure précédente.                                                  |
 | `N.C.`         | Pas d'accord.                                                                 |
+| `> … \|`       | Degrés de la ligne d'accords juste au-dessus (facultatif). Même nombre de mesures, un degré par accord. Sous `%` et `N.C.`, écrire `%` et `N.C.` : rien n'est affiché. |
 
-Les altérations sont mises en forme à l'affichage : `Bbmaj7` → B♭maj7, `Am7b5` → Am7♭5.
+Les altérations sont mises en forme à l'affichage : `Bbmaj7` → B♭maj7, `Am7b5` → Am7♭5, `bVII7` → ♭VII7.
+
+Les degrés sont écrits à la main, rien n'est calculé : l'analyse reste libre (`V7/bVI`, `iiø7`…). Convention : ils se comptent depuis la tonalité de l'en-tête (`key`), en minuscules pour un accord mineur, avec les altérations relatives à la gamme majeure de la tonique (`bIIImaj7` en mineur).
 
 ### Erreurs de contenu
 
