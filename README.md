@@ -46,7 +46,7 @@ key: Fa majeur                    # texte libre, modulations comprises
 scales: [Ionien, Lydien]
 bpm: 120
 timeSignature: 3/4
-tuning: Standard                  # « Standard » par défaut
+tuning: Standard                  # « Standard » par défaut ; rappelé au-dessus des relevés seulement
 capo: 2
 transcriptions:
   - title: Thème

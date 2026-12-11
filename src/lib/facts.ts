@@ -5,8 +5,8 @@ import type { Track } from './tracks';
 /** Tuning assumed when a track does not declare one. */
 export const DEFAULT_TUNING = 'Standard';
 
-/** The frontmatter fields needed before playing a track. */
-type PlayingSetup = Pick<Track['data'], 'key' | 'bpm' | 'timeSignature' | 'tuning' | 'capo'>;
+/** The frontmatter fields shown in the track header. */
+type HeaderFacts = Pick<Track['data'], 'key' | 'bpm' | 'timeSignature' | 'scales' | 'capo'>;
 
 export interface TrackFact {
   label: string;
@@ -14,18 +14,15 @@ export interface TrackFact {
 }
 
 /**
- * Facts shown in the track header, in display order. Empty when the track only has
- * the default tuning, since "Accordage : Standard" alone tells nothing.
+ * Facts shown in the track header, in display order. The tuning is left out: it only
+ * matters to read the tabs, so it is recalled above them (see `tabSetup`).
  */
-export function trackFacts({ key, bpm, timeSignature, tuning, capo }: PlayingSetup): TrackFact[] {
-  const onlyDefaults = !key && bpm === undefined && !timeSignature && capo === undefined && tuning === DEFAULT_TUNING;
-  if (onlyDefaults) return [];
-
+export function trackFacts({ key, bpm, timeSignature, scales = [], capo }: Partial<HeaderFacts>): TrackFact[] {
   const facts = [
     { label: 'Tonalité', value: key },
     { label: 'Tempo', value: bpm === undefined ? undefined : `${bpm} BPM` },
     { label: 'Mesure', value: timeSignature },
-    { label: 'Accordage', value: tuning },
+    { label: scales.length > 1 ? 'Gammes' : 'Gamme', value: scales.join(', ') },
     { label: 'Capo', value: capo === undefined ? undefined : `Case ${capo}` },
   ];
   return facts.filter((fact): fact is TrackFact => Boolean(fact.value));
@@ -35,7 +32,7 @@ export function trackFacts({ key, bpm, timeSignature, tuning, capo }: PlayingSet
  * Reminder shown above the tabs, which cannot be read right without it.
  * Only when tuning or capo differ from the default, otherwise the header is enough.
  */
-export function tabSetup({ tuning, capo }: Pick<PlayingSetup, 'tuning' | 'capo'>): string | undefined {
+export function tabSetup({ tuning, capo }: Pick<Track['data'], 'tuning' | 'capo'>): string | undefined {
   if (tuning === DEFAULT_TUNING && capo === undefined) return undefined;
   const parts = [`Accordage : ${tuning}`];
   if (capo !== undefined) parts.push(`Capo : case ${capo}`);

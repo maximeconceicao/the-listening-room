@@ -10,7 +10,6 @@ key: Sol mineur
 scales: [Mineur harmonique, Dorien]
 bpm: 120
 timeSignature: 4/4
-tuning: Standard
 youtube: CpB7-8SGlJ0
 transcriptions:
   - title: Thème — phrase A

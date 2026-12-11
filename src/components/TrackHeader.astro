@@ -9,8 +9,8 @@ interface Props {
 }
 
 const { track } = Astro.props;
-const { title, artist, album, year, scales, genres, tags } = track.data;
-/** What a player needs before starting: key, tempo, time signature, tuning, capo. */
+const { title, artist, album, year, genres, tags } = track.data;
+/** What a player needs before starting: key, tempo, time signature, scales, capo. */
 const facts = trackFacts(track.data);
 const base = import.meta.env.BASE_URL;
 ---
@@ -34,7 +34,7 @@ const base = import.meta.env.BASE_URL;
   </Masthead>
 
   {
-    (facts.length > 0 || scales.length > 0) && (
+    facts.length > 0 && (
       <dl class="facts">
         {facts.map(({ label, value }) => (
           <div class="fact">
@@ -42,12 +42,6 @@ const base = import.meta.env.BASE_URL;
             <dd>{value}</dd>
           </div>
         ))}
-        {scales.length > 0 && (
-          <div class="fact scales">
-            <dt class="eyebrow">Gammes</dt>
-            <dd>{scales.join(', ')}</dd>
-          </div>
-        )}
       </dl>
     )
   }
@@ -142,16 +136,6 @@ const base = import.meta.env.BASE_URL;
     font-size: var(--text-lg);
     font-weight: 500;
     line-height: 1.25;
-  }
-
-  /* Scales are a longer, secondary list: a full row of the plate. */
-  .scales {
-    flex-basis: 100%;
-  }
-
-  .scales dd {
-    font-size: var(--text-base);
-    font-weight: 400;
   }
 
   .tags {
