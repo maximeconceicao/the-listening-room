@@ -182,6 +182,15 @@ pre {
   color: var(--color-muted);
 }
 
+/* Opening sentence under a page title: what the page is about, in a calm, muted voice. */
+.lede {
+  max-width: 38ch;
+  margin-top: var(--space-4);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
 /* ---------- Page transitions ---------- */
 /*
  * Native cross-document view transitions: no client router, so page scripts such as the

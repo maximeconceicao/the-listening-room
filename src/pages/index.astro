@@ -15,11 +15,16 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
   <header class="intro">
     <Masthead>
       <h1>{SITE_NAME}</h1>
+      <p class="lede">
+        Carnet d'analyses musicales&nbsp;: grilles d'accords, relevés de guitare
+        et notes de travail.
+      </p>
     </Masthead>
   </header>
 
   <section class="library" aria-labelledby="library-heading">
-    <h2 id="library-heading" class="visually-hidden">
+    {/* The size of the library, as a label over the list: it tells what the rows below are. */}
+    <h2 id="library-heading" class="count eyebrow">
       {countLabel}
     </h2>
     {/* Column heads of the ruled table shown on wide screens. */}
@@ -69,12 +74,8 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     font-size: var(--text-3xl);
   }
 
-  .lede {
-    max-width: 34ch;
-    margin-top: var(--space-4);
-    font-size: var(--text-lg);
-    line-height: 1.5;
-    color: var(--color-muted);
+  .count {
+    margin-bottom: var(--space-3);
   }
 
   .track-list {
@@ -168,6 +169,11 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
       display: grid;
       grid-template-columns: auto minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr);
       column-gap: var(--space-4);
+    }
+
+    /* The count spans the table, above its column heads. */
+    .count {
+      grid-column: 1 / -1;
     }
 
     .columns,
