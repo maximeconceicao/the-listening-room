@@ -1,11 +1,12 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import VinylTitle from '../components/VinylTitle.astro';
-import { getTracks, trackUrl } from '../lib/tracks';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import VinylTitle from "../components/VinylTitle.astro";
+import { contentTags } from "../lib/content-tags";
+import { getTracks, trackContents, trackUrl } from "../lib/tracks";
 
-const SITE_NAME = 'The Listening Room';
+const SITE_NAME = "The Listening Room";
 const tracks = await getTracks();
-const countLabel = `${tracks.length} morceau${tracks.length > 1 ? 'x' : ''}`;
+const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
 ---
 
 <BaseLayout>
@@ -13,43 +14,39 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? 'x' : ''}`;
     <VinylTitle seed={SITE_NAME}>
       <h1>{SITE_NAME}</h1>
     </VinylTitle>
-    <p class="lede">Morceaux écoutés, relevés et étudiés, au fil des découvertes.</p>
   </header>
 
   <section class="library" aria-labelledby="library-heading">
-    <h2 id="library-heading" class="visually-hidden">{countLabel}</h2>
+    <h2 id="library-heading" class="visually-hidden">
+      {countLabel}
+    </h2>
     <ul class="track-list" role="list">
-      {
-        tracks.map((track) => {
-          const { title, artist, year, genres, tags } = track.data;
-          return (
-            <li class="track">
-              <div class="identity">
-                <a href={trackUrl(track)} class="title">
-                  {title}
-                </a>
-                <span class="artist">
-                  {artist}
-                  {year && <span class="year"> · {year}</span>}
-                </span>
-              </div>
-              {(genres.length > 0 || tags.length > 0) && (
-                <ul class="tags" role="list" aria-label="Genres et tags">
-                  {genres.map((genre) => (
-                    <li class="genre">
-                      <span class="visually-hidden">Genre : </span>
-                      {genre}
-                    </li>
-                  ))}
-                  {tags.map((tag) => (
-                    <li>{tag}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })
-      }
+      {tracks.map((track) => {
+        const { title, artist, genres } = track.data;
+        const tags = contentTags(trackContents(track));
+        return (
+          <li class="track">
+            <div class="identity">
+              <a href={trackUrl(track)} class="title">
+                {title}
+              </a>
+              <span class="artist">
+                {artist}
+                {genres.length > 0 && (
+                  <span class="genres"> · {genres.join(", ")}</span>
+                )}
+              </span>
+            </div>
+            {tags.length > 0 && (
+              <ul class="tags" role="list" aria-label="Contenu de la fiche">
+                {tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
     </ul>
   </section>
 </BaseLayout>
@@ -105,7 +102,7 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? 'x' : ''}`;
 
   /* The whole row is clickable, while the link text stays the title only. */
   .title::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
   }
@@ -128,31 +125,37 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? 'x' : ''}`;
     color: var(--color-muted);
   }
 
-  .year {
+  .genres {
     font-family: var(--font-mono);
     font-size: var(--text-sm);
   }
 
+  /* Outlined like the tags in the track header, so the two pages speak the same language. */
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
+    gap: var(--space-2);
+    align-self: center;
     padding: 0;
     list-style: none;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+
+  .tags li {
+    padding: 0.3em 0.75em;
+    border: var(--rule);
     color: var(--color-muted);
+    transition:
+      border-color 200ms ease-out,
+      color 200ms ease-out;
   }
 
-  /* Genres carry a square marker, tags none: the difference does not rest on color alone. */
-  .genre {
+  /* Hovering the row lights up its tags along with the title. */
+  .track:hover .tags li {
+    border-color: var(--color-moss);
     color: var(--color-moss);
-  }
-
-  /* Empty alt text: the visually-hidden "Genre :" already says it to screen readers. */
-  .genre::before {
-    content: '■ ' / '';
   }
 </style>

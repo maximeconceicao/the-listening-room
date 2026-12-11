@@ -6,7 +6,7 @@ import ChordGrid from '../../components/ChordGrid.astro';
 import TrackHeader from '../../components/TrackHeader.astro';
 import Transcriptions from '../../components/Transcriptions.astro';
 import YouTubePlayer from '../../components/YouTubePlayer.astro';
-import { getTracks, loadChordGrid, loadTranscriptions, type Track } from '../../lib/tracks';
+import { getTracks, loadChordGrid, loadTranscriptions, trackContents, type Track } from '../../lib/tracks';
 
 export const getStaticPaths = (async () => {
   const tracks = await getTracks();
@@ -21,7 +21,7 @@ const { track } = Astro.props;
 const { title, artist, youtube } = track.data;
 const transcriptions = loadTranscriptions(track);
 const grid = loadChordGrid(track);
-const hasNotes = Boolean(track.body?.trim());
+const { hasNotes } = trackContents(track);
 const { Content } = await render(track);
 ---
 
