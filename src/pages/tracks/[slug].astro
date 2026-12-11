@@ -6,7 +6,7 @@ import ChordGrid from '../../components/ChordGrid.astro';
 import TrackHeader from '../../components/TrackHeader.astro';
 import Transcriptions from '../../components/Transcriptions.astro';
 import YouTubePlayer from '../../components/YouTubePlayer.astro';
-import { getTracks, loadChordGrid, loadTranscriptions, trackContents, type Track } from '../../lib/tracks';
+import { getTracks, hasNotes, loadChordGrid, loadTranscriptions, type Track } from '../../lib/tracks';
 
 export const getStaticPaths = (async () => {
   const tracks = await getTracks();
@@ -21,7 +21,7 @@ const { track } = Astro.props;
 const { title, artist, youtube } = track.data;
 const transcriptions = loadTranscriptions(track);
 const grid = loadChordGrid(track);
-const { hasNotes } = trackContents(track);
+const showNotes = hasNotes(track);
 const { Content } = await render(track);
 ---
 
@@ -36,7 +36,7 @@ const { Content } = await render(track);
     {grid && <ChordGrid grid={grid} />}
 
     {
-      hasNotes && (
+      showNotes && (
         <section class="notes" aria-labelledby="notes-heading">
           <h2 id="notes-heading">Notes</h2>
           <div class="prose">

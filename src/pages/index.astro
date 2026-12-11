@@ -2,8 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "../components/Masthead.astro";
 import Vinyl from "../components/Vinyl.astro";
-import { contentTags } from "../lib/content-tags";
-import { getTracks, trackContents, trackUrl } from "../lib/tracks";
+import { getTracks, trackUrl } from "../lib/tracks";
 import { vinylTransitionName } from "../lib/view-transition";
 
 const SITE_NAME = "The Listening Room";
@@ -23,10 +22,16 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     <h2 id="library-heading" class="visually-hidden">
       {countLabel}
     </h2>
+    {/* Column heads of the ruled table shown on wide screens. */}
+    <div class="columns eyebrow" aria-hidden="true">
+      <span></span>
+      <span>Titre</span>
+      <span>Artiste</span>
+      <span>Genres</span>
+    </div>
     <ul class="track-list" role="list">
       {tracks.map((track) => {
         const { title, artist, genres } = track.data;
-        const tags = contentTags(trackContents(track));
         return (
           <li class="track">
             {/* Same record as on the track's page: its label color tells the track apart at a glance. */}
@@ -39,17 +44,12 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
               <a href={trackUrl(track)} class="title">
                 {title}
               </a>
-              <span class="artist">
-                {artist}
-                {genres.length > 0 && (
-                  <span class="genres"> · {genres.join(", ")}</span>
-                )}
-              </span>
+              <span class="artist">{artist}</span>
             </div>
-            {tags.length > 0 && (
-              <ul class="tags" role="list" aria-label="Contenu de la fiche">
-                {tags.map((tag) => (
-                  <li>{tag}</li>
+            {genres.length > 0 && (
+              <ul class="tags" role="list" aria-label="Genres">
+                {genres.map((genre) => (
+                  <li>{genre}</li>
                 ))}
               </ul>
             )}
@@ -83,7 +83,7 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     border-top: var(--rule);
   }
 
-  /* Record, identity, then content tags at the right; the tags drop under the identity on phones. */
+  /* Record, identity, then genre tags at the right; the tags drop under the identity on phones. */
   .track {
     position: relative;
     display: grid;
@@ -134,11 +134,6 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     color: var(--color-muted);
   }
 
-  .genres {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-  }
-
   /* Outlined like the tags in the track header, so the two pages speak the same language. */
   .tags {
     display: flex;
@@ -155,6 +150,57 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
   @media (max-width: 40rem) {
     .tags {
       grid-column: 2 / -1;
+    }
+  }
+
+  /* Column heads only belong to the table. */
+  .columns {
+    display: none;
+  }
+
+  /*
+   * Wide screens: a ruled table, one line per track. The library is the grid; the column
+   * heads, the list and each row are subgrids of it, so every column lines up.
+   * The identity block dissolves into two cells, title and artist.
+   */
+  @media (min-width: 60rem) {
+    .library {
+      display: grid;
+      grid-template-columns: auto minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr);
+      column-gap: var(--space-4);
+    }
+
+    .columns,
+    .track-list,
+    .track {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: center;
+    }
+
+    .columns {
+      padding-bottom: var(--space-2);
+    }
+
+    /* Tighter leading, so a cell that wraps adds little height. */
+    .track {
+      gap: 0 var(--space-4);
+      padding-block: var(--space-3);
+      line-height: 1.35;
+    }
+
+    .track > :global(.vinyl) {
+      inline-size: 2rem;
+    }
+
+    .identity {
+      display: contents;
+    }
+
+    .title {
+      font-size: var(--text-lg);
+      line-height: inherit;
     }
   }
 

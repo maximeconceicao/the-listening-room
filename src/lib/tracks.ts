@@ -1,7 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { parseChordGrid, type ChordGrid } from './grid';
 import { compareNewestFirst } from './order';
-import type { TrackContents } from './content-tags';
 
 export type Track = CollectionEntry<'tracks'>;
 
@@ -64,13 +63,9 @@ export function loadTranscriptions(track: Track): Transcription[] {
   });
 }
 
-/** Which sections the track's page shows beyond its header. */
-export function trackContents(track: Track): TrackContents {
-  return {
-    hasTranscriptions: track.data.transcriptions.length > 0,
-    hasChordGrid: chordFiles[trackFilePath(track, 'chords.md')] !== undefined,
-    hasNotes: Boolean(track.body?.trim()),
-  };
+/** Whether the track's page shows a Notes section: its `index.md` has a body beyond the frontmatter. */
+export function hasNotes(track: Track): boolean {
+  return Boolean(track.body?.trim());
 }
 
 /** Path of a file in the track's folder, in the same form as `import.meta.glob` keys. */
