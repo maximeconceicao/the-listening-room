@@ -60,6 +60,11 @@
 }
 
 html {
+  /*
+   * Same width with or without a scrollbar: the turntable must not move between a short
+   * page and a long one (see Masthead.astro).
+   */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -164,6 +169,25 @@ pre {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-muted);
+}
+
+/* ---------- Page transitions ---------- */
+/*
+ * Native cross-document view transitions: no client router, so page scripts such as the
+ * YouTube player run as on any page load. Browsers without support navigate as usual.
+ * The turntable keeps its name and place on every page, and a track's record carries the
+ * same name in the library and on its page (see Turntable.astro and Vinyl.astro), so the
+ * record flies from its row onto the platter, and back to its row on return.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(*.turntable) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

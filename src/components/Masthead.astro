@@ -1,0 +1,63 @@
+---
+import Turntable from './Turntable.astro';
+
+interface Props {
+  /** Record playing on the turntable: the track's, on its page. None in the library. */
+  record?: { seed: string; transitionName: string };
+}
+
+/*
+ * Top of every page: the heading, passed as the default slot, with the turntable at its
+ * right, both aligned on their top edge. They sit at the same place on every page, so a
+ * record can fly onto the platter while nothing else moves: above them, two rows keep the
+ * same height whether they hold something or not:
+ * - `nav`: the way back to the library;
+ * - `kicker`: a short line just above the heading, such as the artist.
+ */
+const { record } = Astro.props;
+---
+
+<div class="masthead">
+  <div class="nav"><slot name="nav" /></div>
+  <div class="kicker"><slot name="kicker" /></div>
+  <div class="stage">
+    <div class="heading"><slot /></div>
+    <Turntable record={record} />
+  </div>
+</div>
+
+<style>
+  .masthead {
+    padding-top: var(--space-7);
+  }
+
+  .nav {
+    min-block-size: var(--space-6);
+  }
+
+  /* Its line sits just above the heading; a line that wraps pushes the heading down rather than overlapping it. */
+  .kicker {
+    display: flex;
+    align-items: flex-end;
+    min-block-size: var(--space-5);
+    padding-bottom: var(--space-3);
+  }
+
+  .stage {
+    display: flex;
+    align-items: flex-start;
+    /* Narrower on phones, so long words of the heading keep enough room not to break. */
+    gap: clamp(var(--space-3), 4vw, var(--space-5));
+  }
+
+  /* The heading takes the room left and wraps there, the turntable keeps its size. */
+  .heading {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* The capitals, not the line box, start level with the top of the turntable. */
+  .heading > :global(:first-child) {
+    text-box: trim-start cap alphabetic;
+  }
+</style>

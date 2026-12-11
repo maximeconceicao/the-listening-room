@@ -4,58 +4,64 @@ import { labelColor } from '../lib/label-color';
 interface Props {
   /** Text whose hash picks the label color: the track title, or the site name. */
   seed: string;
+  /** `thumbnail` stands still at the head of a library row; `playing` fills its parent and turns. */
+  variant: 'thumbnail' | 'playing';
+  /**
+   * `view-transition-name` shared by the same record on two pages, so the browser morphs
+   * one into the other when navigating between them. Must be unique on each page.
+   */
+  transitionName?: string;
 }
 
 /*
- * Wraps a heading, passed as the slot, and sets a turning record at the right of it,
- * centered on its height. The record is decorative: hidden from assistive technologies.
+ * A record drawn in CSS only. Decorative: hidden from assistive technologies.
+ * The same seed always gives the same label color, so a track keeps its record from the
+ * library to its own page.
  */
-const { seed } = Astro.props;
+const { seed, variant, transitionName } = Astro.props;
+const style = [`--label: ${labelColor(seed)}`, transitionName && `view-transition-name: ${transitionName}`]
+  .filter(Boolean)
+  .join('; ');
 ---
 
-<div class="vinyl-title">
-  <slot />
-  <span class="vinyl" style={`--label: ${labelColor(seed)}`} aria-hidden="true">
-    <span class="disc"></span>
-  </span>
-</div>
+<span class:list={['vinyl', variant]} style={style} aria-hidden="true">
+  <span class="disc"></span>
+</span>
 
 <style>
-  .vinyl-title {
-    display: flex;
-    align-items: center;
-    /* Narrower on phones, so long words of the title keep enough room not to break. */
-    gap: clamp(var(--space-3), 4vw, var(--space-5));
-  }
-
-  /* The heading takes the room left and wraps there, the record keeps its size. */
-  .vinyl-title > :global(:first-child) {
-    min-width: 0;
-  }
-
   /*
-   * A record drawn in CSS only, turning slowly: a calm nod to the turntable rather than its real 33⅓ rpm.
    * Proportions follow a 12" LP: the label covers a third of the diameter.
    * The wrapper stays still and carries the light reflection, as on a real turntable;
    * only the disc turns, and the marks printed on its label show the rotation.
+   * The wrapper also carries the transition name: a turning element would morph with a spin.
    */
   .vinyl {
     position: relative;
     flex: none;
     display: block;
-    inline-size: clamp(4.5rem, 2rem + 12vw, 10rem);
     aspect-ratio: 1;
-    /*
-     * Centered in the room the title leaves free, to balance it: drawn well in beside a
-     * short title, barely moved beside a long one, which never has to wrap for it.
-     */
-    margin-inline: auto;
     border-radius: 50%;
+    view-transition-class: turntable;
+  }
+
+  .playing {
+    inline-size: 100%;
+  }
+
+  .thumbnail {
+    inline-size: 2.75rem;
   }
 
   .disc {
     --groove: color-mix(in oklab, var(--color-ink), var(--color-bg) 14%);
     --label-ink: color-mix(in oklab, var(--label), var(--color-ink) 45%);
+    /* Soft, widely spaced grooves: finer ones alias into moiré on small screens. */
+    --grooves: repeating-radial-gradient(
+      circle closest-side,
+      var(--color-ink) 0,
+      var(--groove) 3%,
+      var(--color-ink) 6%
+    );
 
     position: absolute;
     inset: 0;
@@ -80,9 +86,17 @@ const { seed } = Astro.props;
         var(--groove) 95% 100%,
         transparent 100%
       ),
-      /* Soft, widely spaced grooves: finer ones alias into moiré on small screens. */
-      repeating-radial-gradient(circle closest-side, var(--color-ink) 0, var(--groove) 3%, var(--color-ink) 6%);
+      var(--grooves);
+  }
+
+  /* A calm nod to the turntable rather than its real 33⅓ rpm. */
+  .playing .disc {
     animation: spin 6s linear infinite;
+  }
+
+  /* At thumbnail size, grooves under a pixel apart shimmer: an even sheen of vinyl instead. */
+  .thumbnail .disc {
+    --grooves: radial-gradient(circle closest-side, var(--color-ink) 0 60%, var(--groove) 100%);
   }
 
   /* Printed marks on the label, off-center so the rotation is visible. */

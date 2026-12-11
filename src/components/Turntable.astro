@@ -1,0 +1,207 @@
+---
+import Vinyl from './Vinyl.astro';
+
+interface Props {
+  /** Record playing on the platter: the track's, on its page. None in the library. */
+  record?: { seed: string; transitionName: string };
+}
+
+/*
+ * A turntable drawn in CSS only, seen from above. Decorative: hidden from assistive technologies.
+ * It sits at the same place on every page (see Masthead.astro) and carries a view-transition
+ * name, so it stays put while a record flies from its library row onto the platter.
+ */
+const { record } = Astro.props;
+---
+
+<div class:list={['turntable', { playing: record }]} aria-hidden="true">
+  <span class="platter">
+    {
+      record && (
+        <span class="record">
+          <Vinyl seed={record.seed} variant="playing" transitionName={record.transitionName} />
+        </span>
+      )
+    }
+  </span>
+  <span class="pivot"></span>
+  <span class="arm-rest"></span>
+  <span class="tonearm">
+    <span class="weight"></span>
+    <span class="tube"></span>
+    <span class="headshell"></span>
+    <span class="cap"></span>
+  </span>
+  <span class="led"></span>
+</div>
+
+<style>
+  /*
+   * Geometry in container units: 100cqi is the plinth's width, its height is 80cqi.
+   * The platter's center sits at (40, 40) with a radius of 34; the tonearm pivots at (86, 14).
+   * Parked, the arm points straight down beside the platter; turned 32°, its stylus lands
+   * about 26 from the center, in the grooves between the edge of the record and its label.
+   */
+  .turntable {
+    position: relative;
+    flex: none;
+    inline-size: clamp(7.5rem, 3rem + 16vw, 14rem);
+    aspect-ratio: 5 / 4;
+    container-type: inline-size;
+    border: var(--rule);
+    background: var(--color-surface);
+    view-transition-name: turntable;
+    view-transition-class: turntable;
+  }
+
+  .turntable > *,
+  .tonearm > * {
+    position: absolute;
+    display: block;
+  }
+
+  .platter {
+    --mat: var(--color-barline);
+    --mat-ring: color-mix(in oklab, var(--color-barline), var(--color-ink) 18%);
+    --rim: var(--color-rule);
+
+    top: 6cqi;
+    left: 6cqi;
+    inline-size: 68cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      /* Spindle. */
+      radial-gradient(circle closest-side, var(--color-ink) 0 3%, transparent 3.5%),
+      /* Metal rim. */
+      radial-gradient(circle closest-side, transparent 0 91.5%, var(--rim) 92%),
+      /* Rubber mat, finely ribbed. */
+      repeating-radial-gradient(circle closest-side, var(--mat) 0 5%, var(--mat-ring) 5.5% 6%);
+  }
+
+  /* Strobe dots printed on the rim: they turn with the platter when a record plays. */
+  .platter::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(var(--color-muted) 0 3deg, transparent 3deg 10deg);
+    mask: radial-gradient(circle closest-side, transparent 0 94%, black 94.5% 98%, transparent 98.5%);
+  }
+
+  .playing .platter::before {
+    animation: platter-spin 6s linear infinite;
+  }
+
+  /* Smaller than the platter, so the rim and its strobe dots show around the record. */
+  .record {
+    position: absolute;
+    display: block;
+    inset: 4%;
+  }
+
+  /* Base of the tonearm, under the arm. */
+  .pivot {
+    top: 14cqi;
+    left: 86cqi;
+    inline-size: 12cqi;
+    aspect-ratio: 1;
+    border: var(--rule);
+    border-radius: 50%;
+    background: var(--color-bg);
+    translate: -50% -50%;
+  }
+
+  /* Post the arm rests on when parked. */
+  .arm-rest {
+    top: 57cqi;
+    left: 86cqi;
+    inline-size: 5cqi;
+    block-size: 3cqi;
+    background: var(--color-rule);
+    translate: -50% 0;
+  }
+
+  /* A zero-size box at the pivot: the arm turns around it. */
+  .tonearm {
+    top: 14cqi;
+    left: 86cqi;
+  }
+
+  .tonearm > * {
+    left: 0;
+    translate: -50% 0;
+    background: var(--color-ink);
+  }
+
+  .weight {
+    top: -13cqi;
+    inline-size: 6cqi;
+    block-size: 6cqi;
+  }
+
+  .tube {
+    top: -8cqi;
+    inline-size: max(1.5px, 1cqi);
+    block-size: 56cqi;
+  }
+
+  .headshell {
+    top: 47cqi;
+    inline-size: 4cqi;
+    block-size: 8cqi;
+  }
+
+  .cap {
+    top: -2cqi;
+    inline-size: 4cqi;
+    block-size: 4cqi;
+    border-radius: 50%;
+    background: var(--color-muted);
+  }
+
+  /*
+   * With a record on, the arm swings onto it once the record has landed, then the light
+   * comes on. Without motion, both simply show their final state.
+   */
+  .playing .tonearm {
+    rotate: 32deg;
+    animation: cue 900ms cubic-bezier(0.3, 0, 0.2, 1) 500ms backwards;
+  }
+
+  .led {
+    top: 72cqi;
+    left: 93cqi;
+    inline-size: 3cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-line);
+    box-shadow: 0 0 0 1px var(--color-rule);
+    translate: -50% -50%;
+  }
+
+  .playing .led {
+    background: var(--color-moss);
+    box-shadow: 0 0 0 1px var(--color-moss);
+    animation: led-on 200ms ease-out 1400ms backwards;
+  }
+
+  @keyframes cue {
+    from {
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes led-on {
+    from {
+      background: var(--color-line);
+      box-shadow: 0 0 0 1px var(--color-rule);
+    }
+  }
+
+  @keyframes platter-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+</style>

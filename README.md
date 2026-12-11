@@ -107,7 +107,8 @@ src/
     timecode.ts         conversion des timecodes (testé dans timecode.test.ts)
     facts.ts            infos de jeu affichées dans l'en-tête et au-dessus des relevés (testé dans facts.test.ts)
     order.ts            ordre de la bibliothèque, stable pour les ajouts du même jour (testé dans order.test.ts)
-  components/           en-tête (avec tonalité, tempo, accordage…), vidéo, relevés, grille
+    view-transition.ts  nom partagé par le disque d'un morceau sur l'accueil et sur sa fiche (testé dans view-transition.test.ts)
+  components/           en-tête et platine, vinyle, fiche technique (tonalité, tempo…), vidéo, relevés, grille
   layouts/BaseLayout.astro
   pages/
     index.astro         bibliothèque
@@ -123,6 +124,7 @@ Une salle d'écoute calme, en lumière du jour : papier de riz, encre douce, sau
 - **Typographie** : Archivo (grotesque, titres et texte) et IBM Plex Mono (étiquettes, accords, tablatures).
 - **Palette** : un seul thème clair. Papier, encre, sauge (`--color-moss`) et terre cuite (`--color-clay`). Toutes les couleurs de texte passent le contraste WCAG AA.
 - **Motifs** : fiche technique en plaque d'ampli, timecodes en touches de transport, repères de section encadrés comme sur une partition.
+- **Platine** : elle occupe la même place en haut de chaque page. Vide sur l'accueil, elle reçoit le disque du morceau ouvert : le disque vole de sa ligne jusqu'au plateau (View Transitions natives du navigateur, sans routeur), puis le bras se pose. Le titre de page commence toujours à la même hauteur.
 
 ## Déploiement
 

@@ -1,6 +1,7 @@
 ---
 import { trackFacts } from '../lib/facts';
-import VinylTitle from './VinylTitle.astro';
+import Masthead from './Masthead.astro';
+import { vinylTransitionName } from '../lib/view-transition';
 import type { Track } from '../lib/tracks';
 
 interface Props {
@@ -15,12 +16,13 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <header class="track-header">
-  <a href={base} class="back-link eyebrow"><span class="back-arrow" aria-hidden="true">←</span> The Listening Room</a>
-
-  <p class="artist">{artist}</p>
-  <VinylTitle seed={title}>
+  <Masthead record={{ seed: title, transitionName: vinylTransitionName(track.id) }}>
+    <a slot="nav" href={base} class="back-link eyebrow"
+      ><span class="back-arrow" aria-hidden="true">←</span> The Listening Room</a
+    >
+    <p slot="kicker" class="artist">{artist}</p>
     <h1>{title}</h1>
-  </VinylTitle>
+  </Masthead>
   {
     (album || year) && (
       <p class="release">
@@ -69,13 +71,11 @@ const base = import.meta.env.BASE_URL;
 
 <style>
   .track-header {
-    padding-top: var(--space-7);
     margin-bottom: var(--space-7);
   }
 
   .back-link {
     display: inline-block;
-    margin-bottom: var(--space-6);
     text-decoration: none;
   }
 
@@ -91,7 +91,6 @@ const base = import.meta.env.BASE_URL;
   }
 
   .artist {
-    margin-bottom: var(--space-3);
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     letter-spacing: 0.08em;
