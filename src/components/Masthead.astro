@@ -1,9 +1,10 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import Turntable from './Turntable.astro';
 
 interface Props {
   /** Record playing on the turntable: the track's, on its page. None in the library. */
-  record?: { seed: string; transitionName: string };
+  record?: ComponentProps<typeof Turntable>['record'];
 }
 
 /*

@@ -1,0 +1,204 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import BackLink from "../components/BackLink.astro";
+import Masthead from "../components/Masthead.astro";
+import Vinyl from "../components/Vinyl.astro";
+import { labelColor } from "../lib/label-color";
+import { getTracks, trackUrl } from "../lib/tracks";
+import { vinylTransitionName } from "../lib/view-transition";
+
+/** How many of the latest tracks are offered in place of the missing page. */
+const SUGGESTION_COUNT = 3;
+
+/*
+ * A page that does not exist: the turntable plays a record stuck in a groove. Below it, the
+ * latest records wait in their sleeves; each carries its track's transition name, so picking
+ * one flies it onto the platter, as from the library. The broken record has a name of its own,
+ * outside the `vinyl-` names of the tracks, so it can never clash with them.
+ */
+const suggestions = (await getTracks()).slice(0, SUGGESTION_COUNT);
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="Page introuvable"
+  description="Cette page n'existe pas, ou elle a changé d'adresse."
+>
+  <header>
+    <Masthead
+      record={{
+        seed: "Page introuvable",
+        transitionName: "record-not-found",
+        skipping: true,
+      }}
+    >
+      <BackLink slot="nav" />
+      <p class="code eyebrow">Erreur 404</p>
+      <h1>Le disque a sauté.</h1>
+      <p class="lede">Cette page n'existe pas, ou elle a changé d'adresse.</p>
+      <a href={base} class="return">
+        <span class="rewind" aria-hidden="true">
+          ⏮&#xFE0E;
+        </span>{" "}
+        Retour à la bibliothèque
+      </a>
+    </Masthead>
+  </header>
+
+  {suggestions.length > 0 && (
+    <section class="suggestions" aria-labelledby="suggestions-heading">
+      <h2 id="suggestions-heading">Remettre un disque</h2>
+      <ul class="records" role="list">
+        {suggestions.map((track) => {
+          const { title, artist } = track.data;
+          return (
+            <li class="record">
+              <span class="cover" style={`--label: ${labelColor(title)}`}>
+                <span class="sleeve" />
+                <Vinyl
+                  seed={title}
+                  variant="thumbnail"
+                  transitionName={vinylTransitionName(track.id)}
+                />
+              </span>
+              <a href={trackUrl(track)} class="title">
+                {title}
+              </a>
+              <span class="artist">{artist}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .code {
+    margin-bottom: var(--space-3);
+    color: var(--color-clay);
+  }
+
+  h1 {
+    max-width: 14ch;
+  }
+
+  .lede {
+    max-width: 38ch;
+    margin-top: var(--space-4);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  /* A transport key, like the timecodes of a track: rewind to the library. */
+  .return {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+    padding: 0.6em 1em;
+    border: 1px solid var(--color-clay);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-clay);
+    text-decoration: none;
+    transition:
+      background-color 120ms ease-out,
+      color 120ms ease-out;
+  }
+
+  .return:hover {
+    background: var(--color-clay);
+    color: var(--color-bg);
+  }
+
+  .rewind {
+    font-family: var(--font-sans);
+    line-height: 1;
+  }
+
+  .suggestions {
+    margin-top: var(--space-7);
+    padding-top: var(--space-4);
+    border-top: var(--rule);
+  }
+
+  .records {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-5) var(--space-4);
+    margin-top: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .record {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  /* A record half out of its sleeve, tinted with its label color. */
+  .cover {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--space-3);
+  }
+
+  .sleeve {
+    position: relative;
+    z-index: 1;
+    inline-size: 5rem;
+    aspect-ratio: 1;
+    border: var(--rule);
+    background: color-mix(in oklab, var(--label) 30%, var(--color-surface));
+  }
+
+  .cover > :global(.vinyl) {
+    inline-size: 4.5rem;
+    margin-left: -3rem;
+    transition: translate 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Hovering or focusing a record slides it further out, ready to play. */
+  .record:hover .cover > :global(.vinyl),
+  .record:has(.title:focus-visible) .cover > :global(.vinyl) {
+    translate: 1.75rem 0;
+  }
+
+  .title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  /* The whole card is clickable, while the link text stays the title only. */
+  .title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  .record:hover .title {
+    color: var(--color-moss);
+  }
+
+  /* Keyboard focus outlines the whole card, the actual click target. */
+  .title:focus-visible {
+    outline: none;
+  }
+
+  .record:has(.title:focus-visible) {
+    outline: 2px solid var(--color-moss);
+    outline-offset: var(--space-2);
+  }
+
+  .artist {
+    color: var(--color-muted);
+  }
+</style>

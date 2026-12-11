@@ -11,6 +11,8 @@ interface Props {
    * one into the other when navigating between them. Must be unique on each page.
    */
   transitionName?: string;
+  /** A `playing` record stuck in a groove: once a turn, it jumps back. The 404 page plays it. */
+  skipping?: boolean;
 }
 
 /*
@@ -18,13 +20,13 @@ interface Props {
  * The same seed always gives the same label color, so a track keeps its record from the
  * library to its own page.
  */
-const { seed, variant, transitionName } = Astro.props;
+const { seed, variant, transitionName, skipping = false } = Astro.props;
 const style = [`--label: ${labelColor(seed)}`, transitionName && `view-transition-name: ${transitionName}`]
   .filter(Boolean)
   .join('; ');
 ---
 
-<span class:list={['vinyl', variant]} style={style} aria-hidden="true">
+<span class:list={['vinyl', variant, { skipping }]} style={style} aria-hidden="true">
   <span class="disc"></span>
 </span>
 
@@ -94,6 +96,14 @@ const style = [`--label: ${labelColor(seed)}`, transitionName && `view-transitio
     animation: spin 6s linear infinite;
   }
 
+  /*
+   * Stuck in a groove: the record turns at a steady pace, jumps back 30° once a turn, then
+   * goes on. Same period as the tonearm's twitch in Turntable.astro, which follows the jump.
+   */
+  .playing.skipping .disc {
+    animation: skip 2.4s linear infinite;
+  }
+
   /* At thumbnail size, grooves under a pixel apart shimmer: an even sheen of vinyl instead. */
   .thumbnail .disc {
     --grooves: radial-gradient(circle closest-side, var(--color-ink) 0 60%, var(--groove) 100%);
@@ -143,6 +153,22 @@ const style = [`--label: ${labelColor(seed)}`, transitionName && `view-transitio
   @keyframes spin {
     to {
       transform: rotate(1turn);
+    }
+  }
+
+  /* 390° of travel in 99% of the period, minus the 30° jump: the speed stays even around it. */
+  @keyframes skip {
+    0% {
+      transform: rotate(0deg);
+    }
+    70% {
+      transform: rotate(276deg);
+    }
+    71% {
+      transform: rotate(246deg);
+    }
+    100% {
+      transform: rotate(360deg);
     }
   }
 </style>

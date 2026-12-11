@@ -3,7 +3,12 @@ import Vinyl from './Vinyl.astro';
 
 interface Props {
   /** Record playing on the platter: the track's, on its page. None in the library. */
-  record?: { seed: string; transitionName: string };
+  record?: {
+    seed: string;
+    transitionName: string;
+    /** The record skips and the arm twitches with it: the 404 page. */
+    skipping?: boolean;
+  };
 }
 
 /*
@@ -14,12 +19,17 @@ interface Props {
 const { record } = Astro.props;
 ---
 
-<div class:list={['turntable', { playing: record }]} aria-hidden="true">
+<div class:list={['turntable', { playing: record, skipping: record?.skipping }]} aria-hidden="true">
   <span class="platter">
     {
       record && (
         <span class="record">
-          <Vinyl seed={record.seed} variant="playing" transitionName={record.transitionName} />
+          <Vinyl
+            seed={record.seed}
+            variant="playing"
+            transitionName={record.transitionName}
+            skipping={record.skipping}
+          />
         </span>
       )
     }
@@ -169,6 +179,17 @@ const { record } = Astro.props;
     animation: cue 900ms cubic-bezier(0.3, 0, 0.2, 1) 500ms backwards;
   }
 
+  /*
+   * A skipping record jolts the arm outward at each jump. The twitch starts with the record,
+   * so it stays in step with its jump (see Vinyl.astro); the cue comes last in the list, so
+   * it wins over the twitch until the arm has landed, before the first jump.
+   */
+  .skipping .tonearm {
+    animation:
+      twitch 2.4s linear infinite,
+      cue 900ms cubic-bezier(0.3, 0, 0.2, 1) 500ms backwards;
+  }
+
   .led {
     top: 72cqi;
     left: 93cqi;
@@ -190,6 +211,24 @@ const { record } = Astro.props;
     from {
       rotate: 0deg;
     }
+  }
+
+  @keyframes twitch {
+    0%,
+    69.5%,
+    74%,
+    100% {
+      rotate: 32deg;
+    }
+    71% {
+      rotate: 29deg;
+    }
+  }
+
+  /* Out of order: the light falls back to clay. */
+  .skipping .led {
+    background: var(--color-clay);
+    box-shadow: 0 0 0 1px var(--color-clay);
   }
 
   @keyframes led-on {

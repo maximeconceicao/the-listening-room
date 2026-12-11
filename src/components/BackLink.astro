@@ -1,0 +1,26 @@
+---
+/** The way back to the library, in the `nav` row of the masthead (see Masthead.astro). */
+const base = import.meta.env.BASE_URL;
+---
+
+<a href={base} class="back-link eyebrow"
+  ><span class="back-arrow" aria-hidden="true">←</span> The Listening Room</a
+>
+
+<style>
+  .back-link {
+    display: inline-block;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--color-moss);
+  }
+
+  /* The mono face draws a tiny arrow: the sans one reads at label size. */
+  .back-arrow {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1;
+  }
+</style>

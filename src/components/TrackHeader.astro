@@ -1,5 +1,6 @@
 ---
 import { trackFacts } from '../lib/facts';
+import BackLink from './BackLink.astro';
 import Masthead from './Masthead.astro';
 import { vinylTransitionName } from '../lib/view-transition';
 import type { Track } from '../lib/tracks';
@@ -12,14 +13,11 @@ const { track } = Astro.props;
 const { title, artist, album, year, genres, tags } = track.data;
 /** What a player needs before starting: key, tempo, time signature, scales, capo. */
 const facts = trackFacts(track.data);
-const base = import.meta.env.BASE_URL;
 ---
 
 <header class="track-header">
   <Masthead record={{ seed: title, transitionName: vinylTransitionName(track.id) }}>
-    <a slot="nav" href={base} class="back-link eyebrow"
-      ><span class="back-arrow" aria-hidden="true">←</span> The Listening Room</a
-    >
+    <BackLink slot="nav" />
     <p class="artist">{artist}</p>
     <h1>{title}</h1>
     {
@@ -66,22 +64,6 @@ const base = import.meta.env.BASE_URL;
 <style>
   .track-header {
     margin-bottom: var(--space-7);
-  }
-
-  .back-link {
-    display: inline-block;
-    text-decoration: none;
-  }
-
-  .back-link:hover {
-    color: var(--color-moss);
-  }
-
-  /* The mono face draws a tiny arrow: the sans one reads at label size. */
-  .back-arrow {
-    font-family: var(--font-sans);
-    font-size: var(--text-base);
-    line-height: 1;
   }
 
   .artist {
