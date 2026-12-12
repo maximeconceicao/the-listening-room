@@ -87,24 +87,24 @@ const { seed, variant, skipping = false } = Astro.props;
 
   .shine {
     fill: none;
-    stroke: #fffdf7;
+    stroke: var(--color-paper);
     stroke-width: 3.6;
     stroke-linecap: round;
   }
 
   .shine-dot {
-    fill: #fffdf7;
+    fill: var(--color-paper);
   }
 
   /* Spindle hole: paper on a thumbnail, the steel pin through it on the platter. */
   .hole {
-    fill: #fffdf7;
+    fill: var(--color-paper);
     stroke: var(--color-ink);
     stroke-width: 1.8;
   }
 
   .playing .hole {
-    fill: #d4e9f7;
+    fill: var(--color-sky);
   }
 
   .disc {

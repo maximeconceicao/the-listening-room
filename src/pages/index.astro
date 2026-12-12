@@ -28,17 +28,17 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
       {countLabel}
     </h2>
     {tracks.length === 0 ? (
-      <p class="empty">Aucun morceau pour l'instant.</p>
+      <p class="empty panel">Aucun morceau pour l'instant.</p>
     ) : (
       <>
-        {/* Column heads of the ruled table shown on wide screens. */}
+        {/* Column heads of the table shown on wide screens. */}
         <div class="columns eyebrow" aria-hidden="true">
           <span></span>
           <span>Titre</span>
           <span>Artiste</span>
           <span>Genres</span>
         </div>
-        <ul class="track-list" role="list">
+        <ul class="track-list panel" role="list">
           {tracks.map((track) => {
             const { title, artist, genres } = track.data;
             return (
@@ -54,7 +54,7 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
                 {genres.length > 0 && (
                   <ul class="tags" role="list" aria-label="Genres">
                     {genres.map((genre) => (
-                      <li>{genre}</li>
+                      <li class="tag">{genre}</li>
                     ))}
                   </ul>
                 )}
@@ -76,14 +76,25 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     font-size: var(--text-3xl);
   }
 
+  /* A small label over the list, without the highlighter of the section headings. */
   .count {
     margin-bottom: var(--space-3);
+    background: none;
+  }
+
+  /*
+   * The library is one sheet of sticker paper. Rows sit inside it, a quiet line apart, and
+   * light up in sun when hovered. `--sheet-pad` and `--row-pad` keep the column heads of the
+   * wide table in line with the rows.
+   */
+  .library {
+    --sheet-pad: var(--space-2);
+    --row-pad: var(--space-3);
   }
 
   .track-list {
-    padding: 0;
+    padding: var(--sheet-pad);
     list-style: none;
-    border-top: var(--rule);
   }
 
   /* Record, identity, then genre tags at the right; the tags drop under the identity on phones. */
@@ -95,14 +106,21 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: var(--space-3) var(--space-4);
-    padding-block: var(--space-4);
-    border-bottom: var(--rule-quiet);
+    padding: var(--space-3) var(--row-pad);
+    border-radius: var(--radius-sm);
+    transition: background-color 150ms ease-out;
   }
 
-  /* No tracks yet: the ruled line still marks where the list will start. */
+  .track + .track {
+    border-top: var(--line-quiet);
+  }
+
+  .track:hover {
+    background: color-mix(in oklab, var(--color-sun) 22%, var(--color-paper));
+  }
+
   .empty {
-    padding-block: var(--space-4);
-    border-top: var(--rule);
+    padding: var(--space-4);
     color: var(--color-muted);
   }
 
@@ -113,12 +131,12 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
   }
 
   .title {
+    width: fit-content;
+    font-family: var(--font-display);
     font-size: var(--text-xl);
     font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.015em;
     text-decoration: none;
-    transition: color 200ms ease-out;
   }
 
   /* The whole row is clickable, while the link text stays the title only. */
@@ -129,8 +147,9 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     z-index: 2;
   }
 
+  .title:hover,
   .track:hover .title {
-    color: var(--color-moss);
+    background: none;
   }
 
   /* Hovering or focusing a row slides its record further out of the sleeve, ready to play. */
@@ -145,25 +164,25 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
   }
 
   .track:has(.title:focus-visible) {
-    outline: 2px solid var(--color-moss);
-    outline-offset: var(--space-2);
+    outline: 3px solid var(--color-ink);
+    outline-offset: -3px;
   }
 
   .artist {
     color: var(--color-muted);
   }
 
-  /* Outlined like the tags in the track header, so the two pages speak the same language. */
   .tags {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     padding: 0;
     list-style: none;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  }
+
+  /* Genres are filled mint, as on the track's page. */
+  .tag {
+    --tag-fill: var(--color-mint);
   }
 
   @media (max-width: 40rem) {
@@ -183,8 +202,8 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
   }
 
   /*
-   * Wide screens: a ruled table, one line per track. The library is the grid; the column
-   * heads, the list and each row are subgrids of it, so every column lines up.
+   * Wide screens: a table, one line per track. The library is the grid; the column heads,
+   * the list and each row are subgrids of it, so every column lines up.
    * The identity block dissolves into two cells, title and artist.
    */
   @media (min-width: 60rem) {
@@ -208,19 +227,18 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
       align-items: center;
     }
 
+    /* Same inset as the rows inside the sheet: its padding, its outline, a row's padding. */
     .columns {
-      padding-bottom: var(--space-2);
+      padding: 0 calc(var(--sheet-pad) + 2.5px + var(--row-pad)) var(--space-2);
     }
 
     /* Tighter leading, so a cell that wraps adds little height. */
     .track {
-      gap: 0 var(--space-4);
-      padding-block: var(--space-3);
-      line-height: 1.35;
-    }
-
-    .track {
       --sleeve-size: 2.25rem;
+
+      gap: 0 var(--space-4);
+      padding-block: var(--space-2);
+      line-height: 1.35;
     }
 
     .identity {
@@ -231,20 +249,5 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
       font-size: var(--text-lg);
       line-height: inherit;
     }
-  }
-
-  .tags li {
-    padding: 0.3em 0.75em;
-    border: var(--rule);
-    color: var(--color-muted);
-    transition:
-      border-color 200ms ease-out,
-      color 200ms ease-out;
-  }
-
-  /* Hovering the row lights up its tags along with the title. */
-  .track:hover .tags li {
-    border-color: var(--color-moss);
-    color: var(--color-moss);
   }
 </style>

@@ -78,10 +78,14 @@ const src = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&rel
 </script>
 
 <style>
+  /* The video is stuck on like the rest: an ink outline with round corners. */
   .frame {
     aspect-ratio: 16 / 9;
-    background: var(--color-surface);
-    border: var(--rule);
+    overflow: hidden;
+    border: var(--line);
+    border-radius: var(--radius);
+    background: var(--color-ink);
+    box-shadow: var(--lift);
   }
 
   iframe {

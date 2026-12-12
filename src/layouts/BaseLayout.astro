@@ -25,6 +25,7 @@ const base = import.meta.env.BASE_URL;
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
+    <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-mono" preload />
   </head>
@@ -43,8 +44,11 @@ const base = import.meta.env.BASE_URL;
     left: var(--space-2);
     z-index: 1;
     padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-pill);
     background: var(--color-ink);
-    color: var(--color-bg);
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-paper);
     transform: translateY(-200%);
   }
 

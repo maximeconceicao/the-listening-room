@@ -20,6 +20,17 @@ interface Props {
  * the record, laid on the platter, and the arm, which swings over the record. Notes float up
  * from a playing record; a skipping one sends a jolt from the stylus instead.
  */
+/*
+ * Notes rising from a playing record: where each starts, its heads, and its stems and flag
+ * (or beam), drawn around the origin. Two eighth notes and a beamed pair.
+ */
+const EIGHTH_STEM = 'M4.6 9.5V-8c3 4 9 5 8 13';
+const NOTES: { name: string; at: string; heads: [number, number][]; stems: string }[] = [
+  { name: 'n1', at: '104 30', heads: [[0, 10]], stems: EIGHTH_STEM },
+  { name: 'n2', at: '84 20', heads: [[0, 10], [11, 8]], stems: 'M4.6 9.5V-6M15.6 7.5V-8M4.6-6l11-2' },
+  { name: 'n3', at: '120 46', heads: [[0, 10]], stems: EIGHTH_STEM },
+];
+
 const { record } = Astro.props;
 const playing = record !== undefined;
 const skipping = record?.skipping ?? false;
@@ -101,27 +112,21 @@ const skipping = record?.skipping ?? false;
         {skipping ? (
           <path class="jolt" d="M114.2 75.3l5.9-1.2M113.8 80.1l5.5 2.4M110.6 83.8l3.2 5.1" />
         ) : (
-          <>
-            <g transform="translate(104 30)">
-              <g class="note n1">
-                <ellipse cx="0" cy="10" rx="5.2" ry="4" transform="rotate(-20 0 10)" />
-                <path d="M4.6 9.5V-8c3 4 9 5 8 13" />
+          NOTES.map((note) => (
+            <g transform={`translate(${note.at})`}>
+              <g class:list={['note', note.name]}>
+                {/* The white sticker edge under the whole note, heads, stems and flag. */}
+                {['edge', 'ink'].map((layer) => (
+                  <g class={layer}>
+                    {note.heads.map(([x, y]) => (
+                      <ellipse cx={x} cy={y} rx="5.2" ry="4" transform={`rotate(-20 ${x} ${y})`} />
+                    ))}
+                    <path d={note.stems} />
+                  </g>
+                ))}
               </g>
             </g>
-            <g transform="translate(84 20)">
-              <g class="note n2">
-                <ellipse cx="0" cy="10" rx="5.2" ry="4" transform="rotate(-20 0 10)" />
-                <ellipse cx="11" cy="8" rx="5.2" ry="4" transform="rotate(-20 11 8)" />
-                <path d="M4.6 9.5V-6M15.6 7.5V-8M4.6-6l11-2" />
-              </g>
-            </g>
-            <g transform="translate(120 46)">
-              <g class="note n3">
-                <ellipse cx="0" cy="10" rx="5.2" ry="4" transform="rotate(-20 0 10)" />
-                <path d="M4.6 9.5V-8c3 4 9 5 8 13" />
-              </g>
-            </g>
-          </>
+          ))
         )}
       </svg>
     )
@@ -135,17 +140,17 @@ const skipping = record?.skipping ?? false;
    * the mat: 84 wide from (32, 21), so 16% from the left, 13.125% from the top, 42% wide.
    */
   .turntable {
-    /* Sticker palette: the one loud object on the notebook. */
-    --sticker: #fffdf7;
-    --sun: #ffc93a;
-    --sun-shade: #f5ae1f;
-    --tangerine: #ff8a3a;
-    --sky: #d4e9f7;
-    --sky-shade: #8fbbdb;
-    --tomato: #ff5e4e;
-    --mint: #2fd39a;
-    --cream: #fff4dc;
-    --off: #d9d1c1;
+    /* Short names for the sticker palette of global.css. */
+    --sticker: var(--color-paper);
+    --sun: var(--color-sun);
+    --sun-shade: var(--color-sun-shade);
+    --tangerine: var(--color-tangerine);
+    --sky: var(--color-sky);
+    --sky-shade: var(--color-sky-shade);
+    --tomato: var(--color-tomato);
+    --mint: var(--color-mint);
+    --cream: var(--color-cream);
+    --off: var(--color-off);
     --ink: var(--color-ink);
     --stroke: 3.5;
 
@@ -368,14 +373,24 @@ const skipping = record?.skipping ?? false;
     transform-origin: 50% 50%;
   }
 
-  .note > * {
-    fill: var(--ink);
+  /* The edge layer is the ink layer grown by 2 on every side, in sticker white. */
+  .edge ellipse {
+    fill: var(--sticker);
     stroke: var(--sticker);
-    stroke-width: 2;
-    paint-order: stroke;
+    stroke-width: 4;
   }
 
-  .note > path {
+  .edge path {
+    fill: none;
+    stroke: var(--sticker);
+    stroke-width: 6.8;
+  }
+
+  .ink ellipse {
+    fill: var(--ink);
+  }
+
+  .ink path {
     fill: none;
     stroke: var(--ink);
     stroke-width: 2.8;

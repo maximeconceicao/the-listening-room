@@ -34,7 +34,7 @@ const facts = trackFacts(track.data);
     facts.length > 0 && (
       <dl class="facts">
         {facts.map(({ label, value }) => (
-          <div class="fact">
+          <div class="fact panel">
             <dt class="eyebrow">{label}</dt>
             <dd>{value}</dd>
           </div>
@@ -47,13 +47,13 @@ const facts = trackFacts(track.data);
     (genres.length > 0 || tags.length > 0) && (
       <ul class="tags" role="list" aria-label="Genres et tags">
         {genres.map((genre) => (
-          <li class="genre">
+          <li class="tag genre">
             <span class="visually-hidden">Genre : </span>
             {genre}
           </li>
         ))}
         {tags.map((tag) => (
-          <li>{tag}</li>
+          <li class="tag">{tag}</li>
         ))}
       </ul>
     )
@@ -66,12 +66,12 @@ const facts = trackFacts(track.data);
   }
 
   .artist {
-    margin-bottom: var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-moss);
+    margin-bottom: var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-muted);
   }
 
   h1 {
@@ -85,37 +85,33 @@ const facts = trackFacts(track.data);
   }
 
   .release .year {
-    font-family: var(--font-mono);
-    font-size: var(--text-base);
+    font-family: var(--font-display);
+    font-weight: 500;
   }
 
   /*
-   * Spec plate, like the back panel of an amplifier: a ruled grid of cells.
-   * The container draws the top and left edges, each cell its right and bottom ones,
-   * so the rules stay single however the cells wrap.
+   * What a player needs before starting, as a row of sticker cards: one per fact, growing to
+   * fill each row so the last one never ends short.
    */
   .facts {
     display: flex;
     flex-wrap: wrap;
+    gap: var(--space-3);
     margin-top: var(--space-6);
-    border-top: var(--rule);
-    border-left: var(--rule);
   }
 
-  /* Cells grow to fill each row, so the plate never ends on an empty slot. */
   .fact {
     flex: 1 1 10rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-3) var(--space-4);
-    border-right: var(--rule);
-    border-bottom: var(--rule);
   }
 
   .fact dd {
+    font-family: var(--font-display);
     font-size: var(--text-lg);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.25;
   }
 
@@ -126,21 +122,12 @@ const facts = trackFacts(track.data);
     margin-top: var(--space-4);
     padding: 0;
     list-style: none;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
-  .tags li {
-    padding: 0.3em 0.75em;
-    border: var(--rule);
-  }
+  /* Genres are filled mint, tags stay paper: the difference does not rest on color alone. */
+  .genre {
+    --tag-fill: var(--color-mint);
 
-  /* Genres are filled, tags outlined: the difference does not rest on color alone. */
-  .tags .genre {
-    border-color: var(--color-moss);
-    background: var(--color-moss);
-    color: var(--color-bg);
+    font-weight: 600;
   }
 </style>

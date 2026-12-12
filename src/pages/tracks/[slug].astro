@@ -49,18 +49,14 @@ const { Content } = await render(track);
 </BaseLayout>
 
 <style>
-  /* Sections breathe: a wide gap and a fine rule between them. */
+  /* Sections breathe: a wide gap, and each opens on its highlighted heading. */
   .track-page > :global(section) {
     margin-top: var(--space-8);
-    padding-top: var(--space-4);
-    border-top: var(--rule);
   }
 
-  /* The video follows the header directly, without a section rule. */
+  /* The video follows the header directly. */
   .track-page > :global(.video) {
     margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
   }
 
   .prose {
@@ -86,14 +82,16 @@ const { Content } = await render(track);
   }
 
   .prose :global(li::marker) {
-    color: var(--color-moss);
+    color: var(--color-tangerine);
   }
 
+  /* A quote is a cream note stuck in the margin of the notebook. */
   .prose :global(blockquote) {
-    padding: var(--space-2) 0 var(--space-2) var(--space-4);
-    border-left: 2px solid var(--color-moss);
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius);
+    background: var(--color-cream);
     font-style: italic;
-    color: var(--color-muted);
   }
 
   .prose :global(code) {
@@ -103,7 +101,9 @@ const { Content } = await render(track);
   .prose :global(pre) {
     padding: var(--space-3);
     overflow-x: auto;
-    background: var(--color-surface);
-    border: var(--rule);
+    border: var(--line);
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    box-shadow: var(--lift);
   }
 </style>

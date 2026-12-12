@@ -8,6 +8,15 @@ export default defineConfig({
   trailingSlash: 'always',
   fonts: [
     {
+      // Rounded and chunky, like the stickers: headings, labels, tags and keys.
+      provider: fontProviders.fontsource(),
+      name: 'Fredoka',
+      cssVariable: '--font-display',
+      weights: ['400 700'],
+      styles: ['normal'],
+      fallbacks: ['ui-rounded', 'Arial Rounded MT Bold', 'sans-serif'],
+    },
+    {
       provider: fontProviders.fontsource(),
       name: 'Archivo',
       cssVariable: '--font-sans',

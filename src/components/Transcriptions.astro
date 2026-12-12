@@ -27,7 +27,7 @@ function timecodeLink({ start, end }: Transcription) {
 
 <section class="transcriptions" aria-labelledby="transcriptions-heading">
   <h2 id="transcriptions-heading">Relevés</h2>
-  {setup && <p class="setup">{setup}</p>}
+  {setup && <p class="setup tag">{setup}</p>}
 
   {
     transcriptions.map((transcription, index) => {
@@ -39,14 +39,16 @@ function timecodeLink({ start, end }: Transcription) {
             <h3 id={headingId}>{transcription.title}</h3>
             {link && (
               <a
-                class="timecode"
+                class="key timecode"
                 href={link.href}
                 target="_blank"
                 rel="noopener"
                 data-start={link.start}
                 data-end={link.end}
               >
-                <span class="play" aria-hidden="true">▶</span>
+                <svg class="key-icon play" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5.5v13l10.5-6.5Z" />
+                </svg>
                 {transcription.end ? (
                   <span>
                     <span class="visually-hidden">Écouter de </span>
@@ -64,7 +66,7 @@ function timecodeLink({ start, end }: Transcription) {
               </a>
             )}
           </header>
-          <pre class="tab" tabindex="0" role="region" aria-label={`Tablature : ${transcription.title}`}>{transcription.tab}</pre>
+          <pre class="tab panel" tabindex="0" role="region" aria-label={`Tablature : ${transcription.title}`}>{transcription.tab}</pre>
         </article>
       );
     })
@@ -72,13 +74,11 @@ function timecodeLink({ start, end }: Transcription) {
 </section>
 
 <style>
+  /* Tuning and capo, recalled above the tabs on a sky sticker. */
   .setup {
-    margin-top: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-clay);
+    --tag-fill: var(--color-sky);
+
+    margin-top: var(--space-4);
   }
 
   .transcription {
@@ -94,37 +94,19 @@ function timecodeLink({ start, end }: Transcription) {
     margin-bottom: var(--space-3);
   }
 
-  /* Transport key, like on a turntable: square, mono, filled on hover. */
+  /* Transport key (see `.key` in global.css): press it to play the passage. */
   .timecode {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0.4em 0.9em;
-    border: 1px solid var(--color-clay);
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--color-clay);
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-      background-color 120ms ease-out,
-      color 120ms ease-out;
-  }
-
-  .timecode:hover {
-    background: var(--color-clay);
-    color: var(--color-bg);
+    font-variant-numeric: tabular-nums;
   }
 
   .play {
-    font-size: 0.7em;
+    fill: currentColor;
   }
 
+  /* The tab stays plain mono ink on sticker paper: read with the guitar in hand. */
   .tab {
     padding: var(--space-4);
     overflow-x: auto;
-    background: var(--color-surface);
     font-size: 0.875rem;
     line-height: 1.4;
     white-space: pre;
