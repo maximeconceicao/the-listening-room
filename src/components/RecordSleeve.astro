@@ -1,22 +1,32 @@
 ---
 import Vinyl from './Vinyl.astro';
-import { labelColor } from '../lib/label-color';
+import { labelColor, stickerTilt } from '../lib/label-color';
 
 interface Props {
-  /** Text whose hash picks the label color, passed on to the record: the track title. */
+  /** Text whose hash picks the label color and the tilt, passed on to the record: the track title. */
   seed: string;
 }
 
 /*
- * A record half out of its sleeve, tinted with its label color. Decorative.
- * The parent sizes it with `--sleeve-size` (5rem by default), and slides the record further
- * out, ready to play, by setting `--record-out: 1` (on hover or focus of its row, say).
+ * A cartoon record half out of its cover. Decorative. The cover wears the label color and
+ * sits at a small tilt that the title picks, so each track keeps its own. The parent sizes it
+ * with `--sleeve-size` (5rem by default), and slides the record further out, ready to play,
+ * by setting `--record-out: 1` (on hover or focus of its row, say).
  */
 const { seed } = Astro.props;
 ---
 
-<span class="record-sleeve" style={`--label: ${labelColor(seed)}`} aria-hidden="true">
-  <span class="sleeve"></span>
+<span
+  class="record-sleeve"
+  style={`--label: ${labelColor(seed)}; --tilt: ${stickerTilt(seed)}deg`}
+  aria-hidden="true"
+>
+  <svg class="sleeve" viewBox="4.5 4.5 91 91">
+    <rect class="cover" x="7" y="7" width="86" height="86" rx="11" />
+    <path class="cover-shade" d="M7 76h86v6a11 11 0 0 1-11 11H18A11 11 0 0 1 7 82Z" />
+    <rect class="outline" x="7" y="7" width="86" height="86" rx="11" />
+    <path class="glint" d="M16 36v-9a10 10 0 0 1 10-10h8" />
+  </svg>
   <Vinyl seed={seed} variant="thumbnail" />
 </span>
 
@@ -27,6 +37,11 @@ const { seed } = Astro.props;
     flex: none;
     display: flex;
     align-items: center;
+    rotate: var(--tilt);
+    /* Cover and record lift off the paper together. */
+    filter: drop-shadow(0 1px 0.5px color-mix(in oklab, var(--color-ink) 22%, transparent))
+      drop-shadow(0 calc(var(--size) * 0.06) calc(var(--size) * 0.08)
+        color-mix(in oklab, var(--color-ink) 14%, transparent));
   }
 
   .sleeve {
@@ -34,15 +49,39 @@ const { seed } = Astro.props;
     z-index: 1;
     inline-size: var(--size);
     aspect-ratio: 1;
-    border: var(--rule);
-    background: color-mix(in oklab, var(--label) 30%, var(--color-surface));
+    overflow: visible;
   }
 
-  /* A third of the record shows past the sleeve; sliding out uncovers another third. */
+  .cover {
+    fill: var(--label);
+  }
+
+  /* The one hard cel-shade of the cover, along its bottom edge. */
+  .cover-shade {
+    fill: color-mix(in oklab, var(--label), var(--color-ink) 18%);
+  }
+
+  .outline {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 4.5;
+  }
+
+  .glint {
+    fill: none;
+    stroke: #fffdf7;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  /* Half the record shows past the cover; sliding out uncovers another third. */
   .record-sleeve > :global(.vinyl) {
     inline-size: calc(var(--size) * 0.9);
-    margin-left: calc(var(--size) * -0.6);
-    translate: calc(var(--size) * 0.35 * var(--record-out, 0)) 0;
-    transition: translate 300ms cubic-bezier(0.2, 0, 0, 1);
+    margin-left: calc(var(--size) * -0.45);
+    translate: calc(var(--size) * 0.3 * var(--record-out, 0)) 0;
+    rotate: calc(40deg * var(--record-out, 0));
+    transition:
+      translate 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      rotate 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 </style>

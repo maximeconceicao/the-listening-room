@@ -4,14 +4,14 @@ import { labelColor } from '../lib/label-color';
 interface Props {
   /** Text whose hash picks the label color: the track title, or the site name. */
   seed: string;
-  /** `thumbnail` stands still at the head of a library row; `playing` fills its parent and turns. */
+  /** `thumbnail` stands still in its cover in the library; `playing` fills its parent and turns. */
   variant: 'thumbnail' | 'playing';
   /** A `playing` record stuck in a groove: once a turn, it jumps back. The 404 page plays it. */
   skipping?: boolean;
 }
 
 /*
- * A record drawn in CSS only. Decorative: hidden from assistive technologies.
+ * A cartoon record, drawn in SVG. Decorative: hidden from assistive technologies.
  * The same seed always gives the same label color, so a track keeps its record from the
  * library to its own page.
  */
@@ -19,21 +19,36 @@ const { seed, variant, skipping = false } = Astro.props;
 ---
 
 <span class:list={['vinyl', variant, { skipping }]} style={`--label: ${labelColor(seed)}`} aria-hidden="true">
-  <span class="disc"></span>
+  <svg viewBox="-50 -50 100 100">
+    {/* Only the disc turns: its two-tone label shows the rotation. */}
+    <g class="disc">
+      <circle class="wax" r="47.5" />
+      <circle class="groove" r="37" />
+      <circle class="groove" r="28" />
+      <circle class="label" r="17" />
+      <path class="label-shade" d="M0-17a17 17 0 0 1 0 34Z" />
+      <circle class="label-edge" r="17" />
+    </g>
+    {/* Light caught by the grooves: a still reflection the disc turns under. */}
+    <path class="shine" d="M-31.9-8.5A33 33 0 0 1-13.9-29.9M31 11.3A33 33 0 0 1 21.2 25.3" />
+    <circle class="shine-dot" cx="-4.6" cy="-32.7" r="2" />
+    <circle class="hole" r="3" />
+  </svg>
 </span>
 
 <style>
-  /*
-   * Proportions follow a 12" LP: the label covers a third of the diameter.
-   * The wrapper stays still and carries the light reflection, as on a real turntable;
-   * only the disc turns, and the marks printed on its label show the rotation.
-   */
+  /* Proportions follow a 12" LP: the label covers a third of the diameter. */
   .vinyl {
     position: relative;
     flex: none;
     display: block;
     aspect-ratio: 1;
-    border-radius: 50%;
+  }
+
+  .vinyl svg {
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
   }
 
   .playing {
@@ -44,46 +59,62 @@ const { seed, variant, skipping = false } = Astro.props;
     inline-size: 2.75rem;
   }
 
-  .disc {
-    --groove: color-mix(in oklab, var(--color-ink), var(--color-bg) 14%);
-    --label-ink: color-mix(in oklab, var(--label), var(--color-ink) 45%);
-    /* Soft, widely spaced grooves: finer ones alias into moiré on small screens. */
-    --grooves: repeating-radial-gradient(
-      circle closest-side,
-      var(--color-ink) 0,
-      var(--groove) 3%,
-      var(--color-ink) 6%
-    );
-
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background:
-      /* Spindle hole, showing the paper behind. */
-      radial-gradient(circle closest-side, var(--color-bg) 0 5%, transparent 5.5%),
-      /* Label, with a fine printed ring at its edge. */
-      radial-gradient(
-        circle closest-side,
-        var(--label) 0 31%,
-        var(--label-ink) 31.5% 32%,
-        var(--label) 32.5% 34%,
-        transparent 34.5%
-      ),
-      /* Run-out groove, then the fine grooves of the music, then the rim. */
-      radial-gradient(
-        circle closest-side,
-        transparent 0 40%,
-        var(--color-ink) 40% 42%,
-        transparent 42% 95%,
-        var(--groove) 95% 100%,
-        transparent 100%
-      ),
-      var(--grooves);
+  .wax {
+    fill: var(--color-ink);
+    stroke: var(--color-ink);
+    stroke-width: 4.2;
   }
 
-  /* A calm nod to the turntable rather than its real 33⅓ rpm. */
+  .groove {
+    fill: none;
+    stroke: color-mix(in oklab, var(--color-ink), white 22%);
+    stroke-width: 1.8;
+  }
+
+  .label {
+    fill: var(--label);
+  }
+
+  .label-shade {
+    fill: color-mix(in oklab, var(--label), var(--color-ink) 24%);
+  }
+
+  .label-edge {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 2.6;
+  }
+
+  .shine {
+    fill: none;
+    stroke: #fffdf7;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+  }
+
+  .shine-dot {
+    fill: #fffdf7;
+  }
+
+  /* Spindle hole: paper on a thumbnail, the steel pin through it on the platter. */
+  .hole {
+    fill: #fffdf7;
+    stroke: var(--color-ink);
+    stroke-width: 1.8;
+  }
+
+  .playing .hole {
+    fill: #d4e9f7;
+  }
+
+  .disc {
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
+  /* 33⅓ rpm: one turn in 1.8 s. */
   .playing .disc {
-    animation: spin 6s linear infinite;
+    animation: spin 1.8s linear infinite;
   }
 
   /*
@@ -92,52 +123,6 @@ const { seed, variant, skipping = false } = Astro.props;
    */
   .playing.skipping .disc {
     animation: skip 2.4s linear infinite;
-  }
-
-  /* At thumbnail size, grooves under a pixel apart shimmer: an even sheen of vinyl instead. */
-  .thumbnail .disc {
-    --grooves: radial-gradient(circle closest-side, var(--color-ink) 0 60%, var(--groove) 100%);
-  }
-
-  /* Printed marks on the label, off-center so the rotation is visible. */
-  .disc::before,
-  .disc::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    height: 2.5%;
-    background: var(--label-ink);
-    transform: translateX(-50%);
-  }
-
-  /* The label spans 33% to 67% of the box: both marks sit inside it, above the hole. */
-  .disc::before {
-    top: 37%;
-    width: 14%;
-  }
-
-  .disc::after {
-    top: 41%;
-    width: 8%;
-  }
-
-  /* Light caught by the grooves: a still reflection the disc turns under. */
-  .vinyl::after {
-    --sheen: color-mix(in oklab, var(--color-bg) 18%, transparent);
-
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(
-      from 20deg,
-      transparent 0deg,
-      var(--sheen) 25deg,
-      transparent 55deg 180deg,
-      var(--sheen) 205deg,
-      transparent 235deg
-    );
-    mask: radial-gradient(circle closest-side, transparent 35%, black 36% 99%, transparent 100%);
   }
 
   @keyframes spin {

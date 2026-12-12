@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T20:51:16+00:00",
+  "title": "Design System: The Listening Room",
+  "extensions": {
+    "colorMeta": {
+      "rice-paper": {
+        "role": "neutral",
+        "displayName": "Rice Paper",
+        "canonical": "#f5f2ec",
+        "tonalRamp": [
+          "oklch(15% 0.004 85)",
+          "oklch(26% 0.005 85)",
+          "oklch(37% 0.006 85)",
+          "oklch(48% 0.007 85)",
+          "oklch(60% 0.009 85)",
+          "oklch(72% 0.007 85)",
+          "oklch(84% 0.006 85)",
+          "oklch(95% 0.005 85)"
+        ]
+      },
+      "paper-surface": {
+        "role": "neutral",
+        "displayName": "Paper Surface",
+        "canonical": "#eeeae2",
+        "tonalRamp": [
+          "oklch(15% 0.005 85)",
+          "oklch(26% 0.007 85)",
+          "oklch(37% 0.008 85)",
+          "oklch(48% 0.010 85)",
+          "oklch(60% 0.012 85)",
+          "oklch(72% 0.010 85)",
+          "oklch(84% 0.008 85)",
+          "oklch(95% 0.007 85)"
+        ]
+      },
+      "soft-ink": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#2b2a26",
+        "tonalRamp": [
+          "oklch(15% 0.003 95)",
+          "oklch(26% 0.004 95)",
+          "oklch(37% 0.005 95)",
+          "oklch(48% 0.006 95)",
+          "oklch(60% 0.007 95)",
+          "oklch(72% 0.006 95)",
+          "oklch(84% 0.005 95)",
+          "oklch(95% 0.004 95)"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#6a655b",
+        "tonalRamp": [
+          "oklch(15% 0.008 85)",
+          "oklch(26% 0.010 85)",
+          "oklch(37% 0.012 85)",
+          "oklch(48% 0.014 85)",
+          "oklch(60% 0.017 85)",
+          "oklch(72% 0.014 85)",
+          "oklch(84% 0.012 85)",
+          "oklch(95% 0.010 85)"
+        ]
+      },
+      "ruled-line": {
+        "role": "neutral",
+        "displayName": "Ruled Line",
+        "canonical": "#b8b0a1",
+        "tonalRamp": [
+          "oklch(15% 0.011 83)",
+          "oklch(26% 0.014 83)",
+          "oklch(37% 0.017 83)",
+          "oklch(48% 0.020 83)",
+          "oklch(60% 0.023 83)",
+          "oklch(72% 0.020 83)",
+          "oklch(84% 0.016 83)",
+          "oklch(95% 0.014 83)"
+        ]
+      },
+      "barline": {
+        "role": "neutral",
+        "displayName": "Barline",
+        "canonical": "#8f8676",
+        "tonalRamp": [
+          "oklch(15% 0.012 82)",
+          "oklch(26% 0.016 82)",
+          "oklch(37% 0.019 82)",
+          "oklch(48% 0.022 82)",
+          "oklch(60% 0.026 82)",
+          "oklch(72% 0.022 82)",
+          "oklch(84% 0.019 82)",
+          "oklch(95% 0.015 82)"
+        ]
+      },
+      "quiet-line": {
+        "role": "neutral",
+        "displayName": "Quiet Line",
+        "canonical": "#e0dad0",
+        "tonalRamp": [
+          "oklch(15% 0.007 81)",
+          "oklch(26% 0.009 81)",
+          "oklch(37% 0.011 81)",
+          "oklch(48% 0.013 81)",
+          "oklch(60% 0.015 81)",
+          "oklch(72% 0.013 81)",
+          "oklch(84% 0.011 81)",
+          "oklch(95% 0.009 81)"
+        ]
+      },
+      "sage-moss": {
+        "role": "primary",
+        "displayName": "Sage Moss",
+        "canonical": "#4b6343",
+        "tonalRamp": [
+          "oklch(15% 0.027 138)",
+          "oklch(26% 0.035 138)",
+          "oklch(37% 0.042 138)",
+          "oklch(48% 0.050 138)",
+          "oklch(60% 0.058 138)",
+          "oklch(72% 0.050 138)",
+          "oklch(84% 0.042 138)",
+          "oklch(95% 0.034 138)"
+        ]
+      },
+      "clay": {
+        "role": "secondary",
+        "displayName": "Clay",
+        "canonical": "#94512b",
+        "tonalRamp": [
+          "oklch(15% 0.049 48)",
+          "oklch(26% 0.062 48)",
+          "oklch(37% 0.076 48)",
+          "oklch(48% 0.089 48)",
+          "oklch(60% 0.103 48)",
+          "oklch(72% 0.089 48)",
+          "oklch(84% 0.074 48)",
+          "oklch(95% 0.061 48)"
+        ]
+      },
+      "sticker-paper": {
+        "role": "sticker",
+        "displayName": "Sticker Paper",
+        "canonical": "#fffdf7",
+        "tonalRamp": [
+          "oklch(15% 0.004 91)",
+          "oklch(26% 0.005 91)",
+          "oklch(37% 0.006 91)",
+          "oklch(48% 0.007 91)",
+          "oklch(60% 0.008 91)",
+          "oklch(72% 0.007 91)",
+          "oklch(84% 0.006 91)",
+          "oklch(95% 0.005 91)"
+        ]
+      },
+      "sticker-sun": {
+        "role": "sticker",
+        "displayName": "Sunflower",
+        "canonical": "#ffc93a",
+        "tonalRamp": [
+          "oklch(15% 0.076 87)",
+          "oklch(26% 0.097 87)",
+          "oklch(37% 0.117 87)",
+          "oklch(48% 0.138 87)",
+          "oklch(60% 0.160 87)",
+          "oklch(72% 0.138 87)",
+          "oklch(84% 0.115 87)",
+          "oklch(95% 0.095 87)"
+        ]
+      },
+      "sticker-sun-shade": {
+        "role": "sticker",
+        "displayName": "Sun Shade",
+        "canonical": "#f5ae1f",
+        "tonalRamp": [
+          "oklch(15% 0.076 78)",
+          "oklch(26% 0.097 78)",
+          "oklch(37% 0.117 78)",
+          "oklch(48% 0.138 78)",
+          "oklch(60% 0.160 78)",
+          "oklch(72% 0.138 78)",
+          "oklch(84% 0.115 78)",
+          "oklch(95% 0.095 78)"
+        ]
+      },
+      "sticker-tangerine": {
+        "role": "sticker",
+        "displayName": "Tangerine",
+        "canonical": "#ff8a3a",
+        "tonalRamp": [
+          "oklch(15% 0.080 51)",
+          "oklch(26% 0.101 51)",
+          "oklch(37% 0.123 51)",
+          "oklch(48% 0.144 51)",
+          "oklch(60% 0.168 51)",
+          "oklch(72% 0.144 51)",
+          "oklch(84% 0.121 51)",
+          "oklch(95% 0.099 51)"
+        ]
+      },
+      "sticker-sky": {
+        "role": "sticker",
+        "displayName": "Chrome Sky",
+        "canonical": "#d4e9f7",
+        "tonalRamp": [
+          "oklch(15% 0.014 237)",
+          "oklch(26% 0.018 237)",
+          "oklch(37% 0.021 237)",
+          "oklch(48% 0.025 237)",
+          "oklch(60% 0.029 237)",
+          "oklch(72% 0.025 237)",
+          "oklch(84% 0.021 237)",
+          "oklch(95% 0.017 237)"
+        ]
+      },
+      "sticker-sky-shade": {
+        "role": "sticker",
+        "displayName": "Sky Shade",
+        "canonical": "#8fbbdb",
+        "tonalRamp": [
+          "oklch(15% 0.031 240)",
+          "oklch(26% 0.040 240)",
+          "oklch(37% 0.048 240)",
+          "oklch(48% 0.056 240)",
+          "oklch(60% 0.066 240)",
+          "oklch(72% 0.056 240)",
+          "oklch(84% 0.047 240)",
+          "oklch(95% 0.039 240)"
+        ]
+      },
+      "sticker-tomato": {
+        "role": "sticker",
+        "displayName": "Tomato",
+        "canonical": "#ff5e4e",
+        "tonalRamp": [
+          "oklch(15% 0.094 29)",
+          "oklch(26% 0.120 29)",
+          "oklch(37% 0.145 29)",
+          "oklch(48% 0.171 29)",
+          "oklch(60% 0.199 29)",
+          "oklch(72% 0.171 29)",
+          "oklch(84% 0.143 29)",
+          "oklch(95% 0.118 29)"
+        ]
+      },
+      "sticker-mint": {
+        "role": "sticker",
+        "displayName": "Mint",
+        "canonical": "#2fd39a",
+        "tonalRamp": [
+          "oklch(15% 0.073 164)",
+          "oklch(26% 0.093 164)",
+          "oklch(37% 0.113 164)",
+          "oklch(48% 0.133 164)",
+          "oklch(60% 0.154 164)",
+          "oklch(72% 0.133 164)",
+          "oklch(84% 0.111 164)",
+          "oklch(95% 0.091 164)"
+        ]
+      },
+      "sticker-cream": {
+        "role": "sticker",
+        "displayName": "Cream",
+        "canonical": "#fff4dc",
+        "tonalRamp": [
+          "oklch(15% 0.016 86)",
+          "oklch(26% 0.020 86)",
+          "oklch(37% 0.025 86)",
+          "oklch(48% 0.029 86)",
+          "oklch(60% 0.034 86)",
+          "oklch(72% 0.029 86)",
+          "oklch(84% 0.024 86)",
+          "oklch(95% 0.020 86)"
+        ]
+      },
+      "sticker-off": {
+        "role": "sticker",
+        "displayName": "Pilot Off",
+        "canonical": "#d9d1c1",
+        "tonalRamp": [
+          "oklch(15% 0.011 85)",
+          "oklch(26% 0.014 85)",
+          "oklch(37% 0.017 85)",
+          "oklch(48% 0.020 85)",
+          "oklch(60% 0.023 85)",
+          "oklch(72% 0.020 85)",
+          "oklch(84% 0.017 85)",
+          "oklch(95% 0.014 85)"
+        ]
+      }
+    },
+    "labelColor": {
+      "formula": "oklch(L 0.14 H), H = fnv1a32(title) % 360, L = 0.8 + 0.09*cos(d/55*pi/2) when d = |H-95| < 55deg, else 0.8",
+      "tilt": "((fnv1a32(title) >>> 9) % 7) - 3 degrees",
+      "source": "src/lib/label-color.ts"
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The site name on the library only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Every other page title: a track's title, the 404 sentence."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings; library track titles on small screens."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "h3 inside notes."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The one muted sentence under a page title, max 38ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Notes and prose at a 68ch measure."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mono uppercase metadata keys, column heads, the library count, the back link."
+      },
+      "data-mono": {
+        "displayName": "Data Mono",
+        "purpose": "Timecode keys and rehearsal marks."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sticker-lift",
+        "value": "drop-shadow(0 0.4cqi 0.3cqi color-mix(in oklab, #2b2a26 22%, transparent)) drop-shadow(0 2.5cqi 3cqi color-mix(in oklab, #2b2a26 14%, transparent))",
+        "purpose": "Turntable body lifting off the paper; the sleeve uses the same pair scaled to --sleeve-size."
+      },
+      {
+        "name": "cartoon-cast",
+        "value": "drop-shadow(0.9cqi 1.3cqi 0 color-mix(in oklab, #2b2a26 22%, transparent))",
+        "purpose": "Hard flat shadow of the tonearm above the record."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-overshoot",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Sticker pops: record drop (500ms), knob, rays, sleeve slide (420ms)."
+      },
+      {
+        "name": "ease-cue",
+        "value": "cubic-bezier(0.34, 1.45, 0.64, 1)",
+        "purpose": "Tonearm swinging onto the record, 800ms after 450ms."
+      },
+      {
+        "name": "ease-view-transition",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Turntable view-transition group, 450ms."
+      },
+      {
+        "name": "spin",
+        "value": "1.8s linear infinite",
+        "purpose": "A playing record, 33 1/3 rpm."
+      },
+      {
+        "name": "skip",
+        "value": "2.4s linear infinite",
+        "purpose": "404 record jump, arm twitch, jolt and pilot-light blink (tomato to off between 71% and 78%), shared period."
+      },
+      {
+        "name": "note-float",
+        "value": "3.6s cubic-bezier(0.2, 0, 0.4, 1) infinite, staggered 1.8s / 3s / 4.2s",
+        "purpose": "Notes rising from a playing record."
+      },
+      {
+        "name": "notebook-fade",
+        "value": "120ms to 200ms ease-out",
+        "purpose": "Notebook color changes only: keys fill, titles and tags turn sage."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "chord-grid-narrow",
+        "value": "36rem"
+      },
+      {
+        "name": "phone",
+        "value": "40rem"
+      },
+      {
+        "name": "library-table",
+        "value": "60rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Outlined Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Mono uppercase tag for genres in library rows and tags on track pages.",
+      "html": "<ul class=\"ds-tags\"><li class=\"ds-tag\">JAZZ</li><li class=\"ds-tag\">MODAL</li></ul>",
+      "css": ".ds-tags{display:flex;gap:0.5rem;padding:0;margin:0;list-style:none;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.75rem;letter-spacing:0.06em;text-transform:uppercase}.ds-tag{padding:0.3em 0.75em;border:1px solid #b8b0a1;color:#6a655b;background:#f5f2ec;transition:border-color 200ms ease-out,color 200ms ease-out}.ds-tag:hover{border-color:#4b6343;color:#4b6343}"
+    },
+    {
+      "name": "Genre Tag",
+      "kind": "chip",
+      "refersTo": "tag-genre",
+      "description": "Filled sage tag marking a genre on a track page.",
+      "html": "<span class=\"ds-tag-genre\">REGGAE</span>",
+      "css": ".ds-tag-genre{display:inline-block;padding:0.3em 0.75em;border:1px solid #4b6343;background:#4b6343;color:#f5f2ec;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.75rem;letter-spacing:0.06em;text-transform:uppercase}"
+    },
+    {
+      "name": "Transport Key",
+      "kind": "button",
+      "refersTo": "transport-key",
+      "description": "Square clay key that plays a transcription's passage or rewinds to the library.",
+      "html": "<a href=\"#\" class=\"ds-key\">0:42 – 1:05</a>",
+      "css": ".ds-key{display:inline-flex;align-items:center;gap:0.5rem;padding:0.4em 0.9em;border:1px solid #94512b;background:#f5f2ec;color:#94512b;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.875rem;font-weight:500;text-decoration:none;white-space:nowrap;transition:background-color 120ms ease-out,color 120ms ease-out}.ds-key:hover,.ds-key:active{background:#94512b;color:#f5f2ec}.ds-key:focus-visible{outline:2px solid #4b6343;outline-offset:3px}"
+    },
+    {
+      "name": "Spec Plate",
+      "kind": "card",
+      "refersTo": "fact-cell",
+      "description": "Ruled grid of a track's facts: key, tempo, time signature, scales, capo.",
+      "html": "<dl class=\"ds-facts\"><div class=\"ds-fact\"><dt>Tonalité</dt><dd>Fa mineur</dd></div><div class=\"ds-fact\"><dt>Tempo</dt><dd>73 BPM</dd></div><div class=\"ds-fact\"><dt>Mesure</dt><dd>4/4</dd></div></dl>",
+      "css": ".ds-facts{display:flex;flex-wrap:wrap;margin:0;border-top:1px solid #b8b0a1;border-left:1px solid #b8b0a1;background:#f5f2ec;color:#2b2a26;font-family:Archivo,'Helvetica Neue',Arial,sans-serif}.ds-fact{flex:1 1 10rem;display:flex;flex-direction:column;gap:0.25rem;padding:1rem 1.5rem;border-right:1px solid #b8b0a1;border-bottom:1px solid #b8b0a1}.ds-fact dt{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.75rem;line-height:1.4;letter-spacing:0.08em;text-transform:uppercase;color:#6a655b}.ds-fact dd{margin:0;font-size:1.25rem;font-weight:500;line-height:1.25}"
+    },
+    {
+      "name": "Chord Bars",
+      "kind": "custom",
+      "refersTo": "rehearsal-mark",
+      "description": "A section of the chord grid: a sage rehearsal mark, then bars between barlines with degrees under the chords.",
+      "html": "<div class=\"ds-section\"><span class=\"ds-mark\">A</span><ol class=\"ds-bars\"><li><span>Fm7<small>i</small></span></li><li><span>B♭m7<small>iv</small></span></li><li><span>E♭7<small>VII</small></span></li><li><span>A♭maj7<small>III</small></span></li></ol></div>",
+      "css": ".ds-section{display:grid;grid-template-columns:5rem 1fr;gap:1rem;background:#f5f2ec;color:#2b2a26}.ds-mark{display:inline-grid;place-items:center;min-width:2.25rem;min-height:2.25rem;padding-inline:0.5rem;align-self:start;justify-self:start;border:1px solid #4b6343;color:#4b6343;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.875rem;font-weight:500;line-height:1}.ds-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0;list-style:none;border-left:1px solid #8f8676}.ds-bars li{display:flex;align-items:center;min-height:3rem;padding-inline:1rem;border-right:1px solid #8f8676;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:1.0625rem}.ds-bars span{display:flex;flex-direction:column;gap:0.25rem}.ds-bars small{font-size:0.75rem;letter-spacing:0.02em;color:#6a655b}"
+    },
+    {
+      "name": "Tab Block",
+      "kind": "card",
+      "refersTo": "tab-block",
+      "description": "ASCII guitar transcription on paper surface.",
+      "html": "<pre class=\"ds-tab\">e|-----------------|\nB|-----8-----6-----|\nG|---8---8-----5---|\nD|-6---------------|</pre>",
+      "css": ".ds-tab{margin:0;padding:1.5rem;overflow-x:auto;background:#eeeae2;color:#2b2a26;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.875rem;line-height:1.4;white-space:pre}"
+    },
+    {
+      "name": "Library Row",
+      "kind": "custom",
+      "refersTo": "record-sleeve",
+      "description": "A track in the library: plain label-color cover with its two-tone record peeking out by half, title, muted artist; hover or focus slides the record out with a roll.",
+      "html": "<a href=\"#\" class=\"ds-row\"><span class=\"ds-sleeve\" style=\"--label:oklch(0.89 0.14 95)\"><svg class=\"ds-cover\" viewBox=\"4.5 4.5 91 91\" overflow=\"visible\"><rect x=\"7\" y=\"7\" width=\"86\" height=\"86\" rx=\"11\" fill=\"var(--label)\"/><path d=\"M7 76h86v6a11 11 0 0 1-11 11H18A11 11 0 0 1 7 82Z\" fill=\"color-mix(in oklab, var(--label), #2b2a26 18%)\"/><rect x=\"7\" y=\"7\" width=\"86\" height=\"86\" rx=\"11\" fill=\"none\" stroke=\"#2b2a26\" stroke-width=\"4.5\"/><path d=\"M16 36v-9a10 10 0 0 1 10-10h8\" fill=\"none\" stroke=\"#fffdf7\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg><svg class=\"ds-disc\" viewBox=\"-50 -50 100 100\"><circle r=\"47.5\" fill=\"#2b2a26\"/><circle r=\"37\" fill=\"none\" stroke=\"#55534e\" stroke-width=\"1.8\"/><circle r=\"28\" fill=\"none\" stroke=\"#55534e\" stroke-width=\"1.8\"/><circle r=\"17\" fill=\"var(--label)\"/><path d=\"M0-17a17 17 0 0 1 0 34Z\" fill=\"color-mix(in oklab, var(--label), #2b2a26 24%)\"/><circle r=\"17\" fill=\"none\" stroke=\"#2b2a26\" stroke-width=\"2.6\"/><path d=\"M-31.9-8.5A33 33 0 0 1-13.9-29.9M31 11.3A33 33 0 0 1 21.2 25.3\" fill=\"none\" stroke=\"#fffdf7\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle r=\"3\" fill=\"#fffdf7\" stroke=\"#2b2a26\" stroke-width=\"1.8\"/></svg></span><span class=\"ds-id\"><span class=\"ds-title\">Montagne</span><span class=\"ds-artist\">Biga*Ranx</span></span></a>",
+      "css": ".ds-row{--size:3rem;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1.5rem;padding-block:1.5rem;border-top:1px solid #b8b0a1;border-bottom:1px solid #e0dad0;background:#f5f2ec;color:#2b2a26;font-family:Archivo,'Helvetica Neue',Arial,sans-serif;text-decoration:none}.ds-sleeve{display:flex;align-items:center;rotate:-2deg;filter:drop-shadow(0 1px 0.5px rgba(43,42,38,.22)) drop-shadow(0 0.18rem 0.24rem rgba(43,42,38,.14))}.ds-cover{position:relative;z-index:1;width:var(--size);height:var(--size)}.ds-disc{width:calc(var(--size)*.9);height:calc(var(--size)*.9);margin-left:calc(var(--size)*-.45);transition:translate 420ms cubic-bezier(0.34,1.56,0.64,1),rotate 420ms cubic-bezier(0.34,1.56,0.64,1)}.ds-row:hover .ds-disc,.ds-row:focus-visible .ds-disc{translate:calc(var(--size)*.3) 0;rotate:40deg}.ds-id{display:flex;flex-direction:column;gap:0.25rem}.ds-title{font-size:1.5rem;font-weight:600;line-height:1.2;letter-spacing:-0.015em;transition:color 200ms ease-out}.ds-row:hover .ds-title,.ds-row:active .ds-title{color:#4b6343}.ds-artist{color:#6a655b}.ds-row:focus-visible{outline:2px solid #4b6343;outline-offset:0.5rem}"
+    },
+    {
+      "name": "Sticker Turntable",
+      "kind": "custom",
+      "refersTo": "sticker-turntable",
+      "description": "Signature masthead object: a die-cut cartoon turntable, tilted, the one loud thing on the page (empty state; hover previews the arm swing).",
+      "html": "<div class=\"ds-turntable\" aria-hidden=\"true\"><svg viewBox=\"0 0 200 160\"><g fill=\"#fffdf7\" stroke=\"#fffdf7\" stroke-width=\"14\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"12\" width=\"176\" height=\"126\" rx=\"22\"/><rect x=\"30\" y=\"126\" width=\"26\" height=\"22\" rx=\"7\"/><rect x=\"144\" y=\"126\" width=\"26\" height=\"22\" rx=\"7\"/></g><rect x=\"30\" y=\"126\" width=\"26\" height=\"22\" rx=\"7\" fill=\"#2b2a26\"/><rect x=\"144\" y=\"126\" width=\"26\" height=\"22\" rx=\"7\" fill=\"#2b2a26\"/><rect x=\"12\" y=\"12\" width=\"176\" height=\"126\" rx=\"22\" fill=\"#ff8a3a\"/><path d=\"M12 34a22 22 0 0 1 22-22h132a22 22 0 0 1 22 22v80H12Z\" fill=\"#ffc93a\"/><path d=\"M188 28c-6 2-8 6-8 12v58a8 8 0 0 1-8 8H12v8h176Z\" fill=\"#f5ae1f\"/><g fill=\"none\" stroke=\"#2b2a26\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><path d=\"M12 114h176\"/><rect x=\"12\" y=\"12\" width=\"176\" height=\"126\" rx=\"22\"/></g><path d=\"M21 54V38a14 14 0 0 1 3.5-9.3\" fill=\"none\" stroke=\"#fffdf7\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><circle cx=\"74\" cy=\"63\" r=\"48\" fill=\"#8fbbdb\"/><circle cx=\"71\" cy=\"60\" r=\"44\" fill=\"#d4e9f7\"/><circle cx=\"74\" cy=\"63\" r=\"48\" fill=\"none\" stroke=\"#2b2a26\" stroke-width=\"3.5\"/><circle cx=\"74\" cy=\"63\" r=\"32\" fill=\"none\" stroke=\"#8fbbdb\" stroke-width=\"2.5\"/><circle cx=\"74\" cy=\"63\" r=\"9\" fill=\"#ff5e4e\" stroke=\"#2b2a26\" stroke-width=\"2.6\"/><circle cx=\"74\" cy=\"63\" r=\"3.2\" fill=\"#fff4dc\" stroke=\"#2b2a26\" stroke-width=\"2\"/><circle cx=\"160\" cy=\"32\" r=\"13\" fill=\"#d4e9f7\" stroke=\"#2b2a26\" stroke-width=\"3.5\"/><path d=\"M28 121h22M28 126.5h22M28 132h22\" stroke=\"#8a4f2d\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"140\" cy=\"126\" r=\"4.5\" fill=\"#d9d1c1\" stroke=\"#2b2a26\" stroke-width=\"2.2\"/><circle cx=\"164\" cy=\"126\" r=\"8\" fill=\"#ff5e4e\" stroke=\"#2b2a26\" stroke-width=\"2.6\"/><g class=\"ds-arm\"><path d=\"M160 26v66\" stroke=\"#2b2a26\" stroke-width=\"8.5\" stroke-linecap=\"round\"/><path d=\"M160 26v66\" stroke=\"#fff4dc\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><rect x=\"154\" y=\"90\" width=\"12\" height=\"16\" rx=\"3\" fill=\"#ff5e4e\" stroke=\"#2b2a26\" stroke-width=\"3\" transform=\"rotate(16 160 92)\"/><circle cx=\"160\" cy=\"32\" r=\"6\" fill=\"#2b2a26\"/></g></svg></div>",
+      "css": ".ds-turntable{width:14rem;aspect-ratio:5/4;rotate:-3deg;filter:drop-shadow(0 1px 1px rgba(43,42,38,.22)) drop-shadow(0 0.35rem 0.42rem rgba(43,42,38,.14))}.ds-turntable svg{display:block;width:100%;height:100%;overflow:visible}.ds-arm{transform-box:view-box;transform-origin:160px 32px;transition:transform 800ms cubic-bezier(0.34,1.45,0.64,1)}.ds-turntable:hover .ds-arm{transform:rotate(50deg)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Sticker on the Notebook",
+    "overview": "The page is a quiet listening room in daylight: rice paper, soft ink, sage and clay, laid out with the bones of a technical document. Square corners, ruled grids drawn in fine warm-grey hairlines, mono labels like the markings on the back of an amplifier, and a lot of air. Everything a guitarist reads with an instrument in hand (chord grids, ASCII tabs, the spec plate of key, tempo and time signature) lives in this calm register, and it never raises its voice.\n\nOn top of that notebook sits exactly one loud object: the turntable and its records, drawn as die-cut cartoon stickers and slapped onto the page at a slight tilt. Thick warm-ink outlines with round joins, flat candy fills with one hard cel-shade band, white glint strokes and a soft lifted shadow; the turntable alone also carries a white die-cut margin, while records and their covers are cut to the ink outline. The sticker family is the only place where saturated color, rounded forms, shadow and playful motion are allowed. It is decorative and hidden from assistive technologies; it carries identity (each track's label color) and joy, never information the reader needs.\n\nThe sticker family replaced a realistic product rendering (brushed aluminium, felt, soft studio shadows); that rendering is rejected. The notebook in turn rejects decoration of its own: no gradients, no rounded cards, no shadows anywhere outside the stickers.",
+    "keyCharacteristics": [
+      "Calm rice-paper notebook with brutalist structure: square corners, 1px ruled grids, mono technical labels.",
+      "Two quiet accents with fixed jobs: sage for links, focus and genres; clay for transport actions and setup notes.",
+      "One loud element per page: the sticker turntable in the masthead, plus sticker record sleeves where tracks are listed.",
+      "Each track owns one label color, derived from its title, the same in the library and on its page.",
+      "Motion lives in the stickers (spin, bounce, floating notes); the notebook only fades colors."
+    ],
+    "rules": [
+      {
+        "name": "The One Loud Object Rule",
+        "body": "Saturated color belongs to the sticker objects only. If a candy hue appears on text, a rule, a button or a background of the notebook, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Accent Jobs Rule",
+        "body": "Sage marks what you navigate (links, focus, genres); clay marks what you press to play (transport keys). Never swap them, never add a third notebook accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Record Rule",
+        "body": "A track's label color and sleeve tilt come from its title through `src/lib/label-color.ts`, never hand-picked, so the record in the library is the record on the turntable.",
+        "section": "colors"
+      },
+      {
+        "name": "The Marking Rule",
+        "body": "Mono uppercase is for keys and measurements the reader scans (Tonalité, Tempo, column heads, tags), never for sentences or invented headings above titles.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Nothing on the notebook casts a shadow. A shadow means a sticker.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the notebook on rice paper (#f5f2ec) with soft ink (#2b2a26) text and 1px ruled lines (#b8b0a1) for structure.",
+      "**Do** use sage moss (#4b6343) for links, focus and genres, and clay (#94512b) for transport actions only.",
+      "**Do** keep every notebook element square-cornered and shadowless.",
+      "**Do** derive record label colors and sleeve tilts from the track title via `labelColor` and `stickerTilt`.",
+      "**Do** draw any new sticker object in the sticker grammar: ink outline with round joins, flat candy fills, one hard cel-shade band, white glint, slight tilt, sticker-lift shadow, `aria-hidden`.",
+      "**Do** make every sticker animation resolve to its final state under reduced motion."
+    ],
+    "donts": [
+      "**Don't** put sticker colors, rounded corners or shadows on notebook text, buttons, cards or backgrounds.",
+      "**Don't** add a second loud object to a page; the turntable (plus sleeves where tracks are listed) is the only one.",
+      "**Don't** return to realistic turntable rendering: no brushed metal, felt, gradients or soft studio lighting.",
+      "**Don't** add a star, mark or white margin to records, or a die-cut margin, window or drawing to sleeve covers.",
+      "**Don't** use stickers to carry information the reader needs; they are decorative and hidden from assistive technologies.",
+      "**Don't** set sentences or invented labels above titles in mono uppercase; the label style is for metadata keys and measurements."
+    ]
+  }
+}
