@@ -13,15 +13,21 @@ interface Props {
  * right, both aligned on their top edge. The turntable sits at the same place on every
  * page, so it does not move from one page to the next: above it, the `nav` row (the way
  * back to the library) keeps the same height whether it holds a link or not.
+ *
+ * The optional `after` slot holds a longer text that follows the heading (the lede of the
+ * library): under the heading beside the turntable on wide screens, and across the full
+ * width under both on phones, where the column beside the turntable is too narrow to read.
  */
 const { record } = Astro.props;
+const hasAfter = Astro.slots.has('after');
 ---
 
 <div class="masthead">
   <div class="nav"><slot name="nav" /></div>
-  <div class="stage">
+  <div class:list={['stage', { 'has-after': hasAfter }]}>
     <div class="heading"><slot /></div>
     <Turntable record={record} />
+    {hasAfter && <div class="after"><slot name="after" /></div>}
   </div>
 </div>
 
@@ -34,17 +40,35 @@ const { record } = Astro.props;
     min-block-size: var(--space-6);
   }
 
+  /* The heading takes the room left and wraps there, the turntable keeps its size. */
   .stage {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
     /* Narrower on phones, so long words of the heading keep enough room not to break. */
-    gap: clamp(var(--space-3), 4vw, var(--space-5));
+    column-gap: clamp(var(--space-3), 4vw, var(--space-5));
   }
 
-  /* The heading takes the room left and wraps there, the turntable keeps its size. */
-  .heading {
-    flex: 1;
-    min-width: 0;
+  /*
+   * Wide screens: the turntable spans both rows, so the text after the heading follows it
+   * closely instead of waiting for the bottom of the turntable.
+   */
+  .has-after > :global(.turntable) {
+    grid-row: span 2;
+  }
+
+  .after {
+    grid-column: 1;
+  }
+
+  @media (max-width: 40rem) {
+    .has-after > :global(.turntable) {
+      grid-row: auto;
+    }
+
+    .after {
+      grid-column: 1 / -1;
+    }
   }
 
   /* The capitals of the first line, not its line box, start level with the top of the turntable. */

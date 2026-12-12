@@ -14,7 +14,8 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
   <header class="intro">
     <Masthead>
       <h1>{SITE_NAME}</h1>
-      <p class="lede">
+      {/* In the `after` slot: beside the turntable on wide screens, full width on phones. */}
+      <p slot="after" class="lede">
         Carnet d'analyses musicales&nbsp;: grilles d'accords, relevés de guitare
         et notes de travail.
       </p>
@@ -26,37 +27,43 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     <h2 id="library-heading" class="count eyebrow">
       {countLabel}
     </h2>
-    {/* Column heads of the ruled table shown on wide screens. */}
-    <div class="columns eyebrow" aria-hidden="true">
-      <span></span>
-      <span>Titre</span>
-      <span>Artiste</span>
-      <span>Genres</span>
-    </div>
-    <ul class="track-list" role="list">
-      {tracks.map((track) => {
-        const { title, artist, genres } = track.data;
-        return (
-          <li class="track">
-            {/* Same record as on the track's page: its label color tells the track apart at a glance. */}
-            <RecordSleeve seed={title} />
-            <div class="identity">
-              <a href={trackUrl(track)} class="title">
-                {title}
-              </a>
-              <span class="artist">{artist}</span>
-            </div>
-            {genres.length > 0 && (
-              <ul class="tags" role="list" aria-label="Genres">
-                {genres.map((genre) => (
-                  <li>{genre}</li>
-                ))}
-              </ul>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    {tracks.length === 0 ? (
+      <p class="empty">Aucun morceau pour l'instant.</p>
+    ) : (
+      <>
+        {/* Column heads of the ruled table shown on wide screens. */}
+        <div class="columns eyebrow" aria-hidden="true">
+          <span></span>
+          <span>Titre</span>
+          <span>Artiste</span>
+          <span>Genres</span>
+        </div>
+        <ul class="track-list" role="list">
+          {tracks.map((track) => {
+            const { title, artist, genres } = track.data;
+            return (
+              <li class="track">
+                {/* Same record as on the track's page: its label color tells the track apart at a glance. */}
+                <RecordSleeve seed={title} />
+                <div class="identity">
+                  <a href={trackUrl(track)} class="title">
+                    {title}
+                  </a>
+                  <span class="artist">{artist}</span>
+                </div>
+                {genres.length > 0 && (
+                  <ul class="tags" role="list" aria-label="Genres">
+                    {genres.map((genre) => (
+                      <li>{genre}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    )}
   </section>
 </BaseLayout>
 
@@ -88,8 +95,15 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: var(--space-3) var(--space-4);
-    padding-block: var(--space-5);
+    padding-block: var(--space-4);
     border-bottom: var(--rule-quiet);
+  }
+
+  /* No tracks yet: the ruled line still marks where the list will start. */
+  .empty {
+    padding-block: var(--space-4);
+    border-top: var(--rule);
+    color: var(--color-muted);
   }
 
   .identity {
@@ -153,6 +167,11 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
   }
 
   @media (max-width: 40rem) {
+    /* The tags stay close to their track, well apart from the next row. */
+    .track {
+      row-gap: var(--space-2);
+    }
+
     .tags {
       grid-column: 2 / -1;
     }
