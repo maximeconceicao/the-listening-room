@@ -5,7 +5,6 @@ interface Props {
   /** Record playing on the platter: the track's, on its page. None in the library. */
   record?: {
     seed: string;
-    transitionName: string;
     /** The record skips and the arm twitches with it: the 404 page. */
     skipping?: boolean;
   };
@@ -14,7 +13,7 @@ interface Props {
 /*
  * A turntable drawn in CSS only, seen from above. Decorative: hidden from assistive technologies.
  * It sits at the same place on every page (see Masthead.astro) and carries a view-transition
- * name, so it stays put while a record flies from its library row onto the platter.
+ * name, so it stays put while the rest of the page changes.
  */
 const { record } = Astro.props;
 ---
@@ -27,7 +26,6 @@ const { record } = Astro.props;
           <Vinyl
             seed={record.seed}
             variant="playing"
-            transitionName={record.transitionName}
             skipping={record.skipping}
           />
         </span>

@@ -2,7 +2,6 @@
 import { trackFacts } from '../lib/facts';
 import BackLink from './BackLink.astro';
 import Masthead from './Masthead.astro';
-import { vinylTransitionName } from '../lib/view-transition';
 import type { Track } from '../lib/tracks';
 
 interface Props {
@@ -16,7 +15,7 @@ const facts = trackFacts(track.data);
 ---
 
 <header class="track-header">
-  <Masthead record={{ seed: title, transitionName: vinylTransitionName(track.id) }}>
+  <Masthead record={{ seed: title }}>
     <BackLink slot="nav" />
     <p class="artist">{artist}</p>
     <h1>{title}</h1>

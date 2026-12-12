@@ -11,8 +11,8 @@ interface Props {
  * Top of every page: the heading block, passed as the default slot (a title, with on a
  * track's page the artist above it and the release under it), and the turntable at its
  * right, both aligned on their top edge. The turntable sits at the same place on every
- * page, so a record can fly onto the platter while nothing else moves: above it, the `nav`
- * row (the way back to the library) keeps the same height whether it holds a link or not.
+ * page, so it does not move from one page to the next: above it, the `nav` row (the way
+ * back to the library) keeps the same height whether it holds a link or not.
  */
 const { record } = Astro.props;
 ---

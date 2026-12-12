@@ -1,9 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "../components/Masthead.astro";
-import Vinyl from "../components/Vinyl.astro";
+import RecordSleeve from "../components/RecordSleeve.astro";
 import { getTracks, trackUrl } from "../lib/tracks";
-import { vinylTransitionName } from "../lib/view-transition";
 
 const SITE_NAME = "The Listening Room";
 const tracks = await getTracks();
@@ -11,7 +10,7 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
 ---
 
 <BaseLayout>
-  {/* An empty turntable: a track's record lands on it when the track opens. */}
+  {/* An empty turntable: a track's record plays on it on the track's page. */}
   <header class="intro">
     <Masthead>
       <h1>{SITE_NAME}</h1>
@@ -40,11 +39,7 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
         return (
           <li class="track">
             {/* Same record as on the track's page: its label color tells the track apart at a glance. */}
-            <Vinyl
-              seed={title}
-              variant="thumbnail"
-              transitionName={vinylTransitionName(track.id)}
-            />
+            <RecordSleeve seed={title} />
             <div class="identity">
               <a href={trackUrl(track)} class="title">
                 {title}
@@ -86,6 +81,8 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
 
   /* Record, identity, then genre tags at the right; the tags drop under the identity on phones. */
   .track {
+    --sleeve-size: 3rem;
+
     position: relative;
     display: grid;
     grid-template-columns: auto 1fr auto;
@@ -115,10 +112,17 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 2;
   }
 
   .track:hover .title {
     color: var(--color-moss);
+  }
+
+  /* Hovering or focusing a row slides its record further out of the sleeve, ready to play. */
+  .track:hover,
+  .track:has(.title:focus-visible) {
+    --record-out: 1;
   }
 
   /* Keyboard focus outlines the whole row, the actual click target. */
@@ -196,8 +200,8 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
       line-height: 1.35;
     }
 
-    .track > :global(.vinyl) {
-      inline-size: 2rem;
+    .track {
+      --sleeve-size: 2.25rem;
     }
 
     .identity {

@@ -6,11 +6,6 @@ interface Props {
   seed: string;
   /** `thumbnail` stands still at the head of a library row; `playing` fills its parent and turns. */
   variant: 'thumbnail' | 'playing';
-  /**
-   * `view-transition-name` shared by the same record on two pages, so the browser morphs
-   * one into the other when navigating between them. Must be unique on each page.
-   */
-  transitionName?: string;
   /** A `playing` record stuck in a groove: once a turn, it jumps back. The 404 page plays it. */
   skipping?: boolean;
 }
@@ -20,13 +15,10 @@ interface Props {
  * The same seed always gives the same label color, so a track keeps its record from the
  * library to its own page.
  */
-const { seed, variant, transitionName, skipping = false } = Astro.props;
-const style = [`--label: ${labelColor(seed)}`, transitionName && `view-transition-name: ${transitionName}`]
-  .filter(Boolean)
-  .join('; ');
+const { seed, variant, skipping = false } = Astro.props;
 ---
 
-<span class:list={['vinyl', variant, { skipping }]} style={style} aria-hidden="true">
+<span class:list={['vinyl', variant, { skipping }]} style={`--label: ${labelColor(seed)}`} aria-hidden="true">
   <span class="disc"></span>
 </span>
 
@@ -35,7 +27,6 @@ const style = [`--label: ${labelColor(seed)}`, transitionName && `view-transitio
    * Proportions follow a 12" LP: the label covers a third of the diameter.
    * The wrapper stays still and carries the light reflection, as on a real turntable;
    * only the disc turns, and the marks printed on its label show the rotation.
-   * The wrapper also carries the transition name: a turning element would morph with a spin.
    */
   .vinyl {
     position: relative;
@@ -43,7 +34,6 @@ const style = [`--label: ${labelColor(seed)}`, transitionName && `view-transitio
     display: block;
     aspect-ratio: 1;
     border-radius: 50%;
-    view-transition-class: turntable;
   }
 
   .playing {

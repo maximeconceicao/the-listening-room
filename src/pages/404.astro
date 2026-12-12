@@ -2,19 +2,15 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BackLink from "../components/BackLink.astro";
 import Masthead from "../components/Masthead.astro";
-import Vinyl from "../components/Vinyl.astro";
-import { labelColor } from "../lib/label-color";
+import RecordSleeve from "../components/RecordSleeve.astro";
 import { getTracks, trackUrl } from "../lib/tracks";
-import { vinylTransitionName } from "../lib/view-transition";
 
 /** How many of the latest tracks are offered in place of the missing page. */
 const SUGGESTION_COUNT = 3;
 
 /*
  * A page that does not exist: the turntable plays a record stuck in a groove. Below it, the
- * latest records wait in their sleeves; each carries its track's transition name, so picking
- * one flies it onto the platter, as from the library. The broken record has a name of its own,
- * outside the `vinyl-` names of the tracks, so it can never clash with them.
+ * latest records wait in their sleeves, one click away from the platter.
  */
 const suggestions = (await getTracks()).slice(0, SUGGESTION_COUNT);
 const base = import.meta.env.BASE_URL;
@@ -26,11 +22,7 @@ const base = import.meta.env.BASE_URL;
 >
   <header>
     <Masthead
-      record={{
-        seed: "Page introuvable",
-        transitionName: "record-not-found",
-        skipping: true,
-      }}
+      record={{ seed: "Page introuvable", skipping: true }}
     >
       <BackLink slot="nav" />
       <p class="code eyebrow">Erreur 404</p>
@@ -53,14 +45,7 @@ const base = import.meta.env.BASE_URL;
           const { title, artist } = track.data;
           return (
             <li class="record">
-              <span class="cover" style={`--label: ${labelColor(title)}`}>
-                <span class="sleeve" />
-                <Vinyl
-                  seed={title}
-                  variant="thumbnail"
-                  transitionName={vinylTransitionName(track.id)}
-                />
-              </span>
+              <RecordSleeve seed={title} />
               <a href={trackUrl(track)} class="title">
                 {title}
               </a>
@@ -133,32 +118,14 @@ const base = import.meta.env.BASE_URL;
     gap: var(--space-1);
   }
 
-  /* A record half out of its sleeve, tinted with its label color. */
-  .cover {
-    display: flex;
-    align-items: center;
+  .record > :global(.record-sleeve) {
     margin-bottom: var(--space-3);
   }
 
-  .sleeve {
-    position: relative;
-    z-index: 1;
-    inline-size: 5rem;
-    aspect-ratio: 1;
-    border: var(--rule);
-    background: color-mix(in oklab, var(--label) 30%, var(--color-surface));
-  }
-
-  .cover > :global(.vinyl) {
-    inline-size: 4.5rem;
-    margin-left: -3rem;
-    transition: translate 300ms cubic-bezier(0.2, 0, 0, 1);
-  }
-
   /* Hovering or focusing a record slides it further out, ready to play. */
-  .record:hover .cover > :global(.vinyl),
-  .record:has(.title:focus-visible) .cover > :global(.vinyl) {
-    translate: 1.75rem 0;
+  .record:hover,
+  .record:has(.title:focus-visible) {
+    --record-out: 1;
   }
 
   .title {

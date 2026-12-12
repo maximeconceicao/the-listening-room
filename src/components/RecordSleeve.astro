@@ -1,0 +1,48 @@
+---
+import Vinyl from './Vinyl.astro';
+import { labelColor } from '../lib/label-color';
+
+interface Props {
+  /** Text whose hash picks the label color, passed on to the record: the track title. */
+  seed: string;
+}
+
+/*
+ * A record half out of its sleeve, tinted with its label color. Decorative.
+ * The parent sizes it with `--sleeve-size` (5rem by default), and slides the record further
+ * out, ready to play, by setting `--record-out: 1` (on hover or focus of its row, say).
+ */
+const { seed } = Astro.props;
+---
+
+<span class="record-sleeve" style={`--label: ${labelColor(seed)}`} aria-hidden="true">
+  <span class="sleeve"></span>
+  <Vinyl seed={seed} variant="thumbnail" />
+</span>
+
+<style>
+  .record-sleeve {
+    --size: var(--sleeve-size, 5rem);
+
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
+
+  .sleeve {
+    position: relative;
+    z-index: 1;
+    inline-size: var(--size);
+    aspect-ratio: 1;
+    border: var(--rule);
+    background: color-mix(in oklab, var(--label) 30%, var(--color-surface));
+  }
+
+  /* A third of the record shows past the sleeve; sliding out uncovers another third. */
+  .record-sleeve > :global(.vinyl) {
+    inline-size: calc(var(--size) * 0.9);
+    margin-left: calc(var(--size) * -0.6);
+    translate: calc(var(--size) * 0.35 * var(--record-out, 0)) 0;
+    transition: translate 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+</style>

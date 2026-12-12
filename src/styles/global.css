@@ -195,9 +195,8 @@ pre {
 /*
  * Native cross-document view transitions: no client router, so page scripts such as the
  * YouTube player run as on any page load. Browsers without support navigate as usual.
- * The turntable keeps its name and place on every page, and a track's record carries the
- * same name in the library and on its page (see Turntable.astro and Vinyl.astro), so the
- * record flies from its row onto the platter, and back to its row on return.
+ * The turntable keeps its name and place on every page (see Turntable.astro), so it stays
+ * put while the rest of the page cross-fades.
  */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
