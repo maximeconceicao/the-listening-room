@@ -46,7 +46,7 @@ A personal, curated working notebook rather than a public tab database: the cont
 ## Evidence on Hand
 
 - Real track: `src/content/tracks/biga-ranx--montagne/`.
-- Placeholder tracks: `src/content/tracks/cannonball-adderley--autumn-leaves/` (marked as an example to delete; its transcriptions are invented phrases with arbitrary timecodes) and `src/content/tracks/minimal-example/`. Do not treat these as real transcriptions.
+- Placeholder track: `src/content/tracks/cannonball-adderley--autumn-leaves/` (marked as an example to delete; its transcriptions are invented phrases with arbitrary timecodes). Do not treat it as a real transcription.
 - No testimonials, audience, or usage data; none should be invented.
 
 ## Product Principles

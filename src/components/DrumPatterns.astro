@@ -22,12 +22,6 @@ function editorUrl(pattern: DrumPattern): string {
 <section class="drums" aria-labelledby="drums-heading" data-drum-patterns data-bpm={tempo}>
   <h2 id="drums-heading">Batterie</h2>
 
-  <p class="intro eyebrow">
-    <span class="legend" aria-hidden="true">
-      <span class="mark hit"></span> coup <span class="mark accent"></span> accent
-    </span>
-  </p>
-
   {
     patterns.map((pattern, index) => {
       const headingId = `drum-pattern-${index + 1}`;
@@ -64,46 +58,6 @@ function editorUrl(pattern: DrumPattern): string {
 </script>
 
 <style>
-  .intro {
-    margin-top: var(--space-4);
-  }
-
-  .legend {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    white-space: nowrap;
-  }
-
-  /* The marks of the sheet, at the size of the text. */
-  .mark {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 0.9em;
-    block-size: 0.9em;
-  }
-
-  .mark::before {
-    content: '';
-    background: var(--color-ink);
-  }
-
-  .mark.hit::before {
-    inline-size: 56%;
-    block-size: 56%;
-    border-radius: 0.125rem;
-  }
-
-  .mark.accent {
-    margin-left: 0.6em;
-  }
-
-  .mark.accent::before {
-    inline-size: 100%;
-    block-size: 100%;
-    border-radius: 0.1875rem;
-  }
-
   .pattern {
     margin-top: var(--space-5);
   }

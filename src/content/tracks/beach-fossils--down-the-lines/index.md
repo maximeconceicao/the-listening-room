@@ -7,7 +7,7 @@ year: 2017
 genres: [Indie Rock,Dream Pop]
 tags: []
 key: Sol majeur
-scales: [Majeure, Ionien]
+scales: [Majeure]
 bpm: 80
 timeSignature: 4/4
 youtube: zdfjCivNxGY
