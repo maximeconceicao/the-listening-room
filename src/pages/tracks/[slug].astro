@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChordGrid from '../../components/ChordGrid.astro';
 import TrackHeader from '../../components/TrackHeader.astro';
 import Transcriptions from '../../components/Transcriptions.astro';
+import Transport from '../../components/Transport.astro';
 import YouTubePlayer from '../../components/YouTubePlayer.astro';
 import { getTracks, hasNotes, loadChordGrid, loadTranscriptions, type Track } from '../../lib/tracks';
 
@@ -22,6 +23,8 @@ const { title, artist, youtube } = track.data;
 const transcriptions = loadTranscriptions(track);
 const grid = loadChordGrid(track);
 const showNotes = hasNotes(track);
+/** Passages to play in the page's video bring the transport along. */
+const hasPassages = Boolean(youtube) && transcriptions.some(({ start }) => start);
 const { Content } = await render(track);
 ---
 
@@ -46,6 +49,8 @@ const { Content } = await render(track);
       )
     }
   </article>
+
+  {hasPassages && <Transport />}
 </BaseLayout>
 
 <style>

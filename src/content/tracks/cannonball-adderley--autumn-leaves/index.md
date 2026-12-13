@@ -4,7 +4,7 @@ artist: Cannonball Adderley
 added: 2026-12-10
 album: Somethin' Else
 year: 1958
-genres: [jazz]
+genres: [Jazz]
 tags: [standard, exemple]
 key: Sol mineur
 scales: [Mineur harmonique, Dorien]

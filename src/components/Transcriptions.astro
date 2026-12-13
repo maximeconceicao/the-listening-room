@@ -1,7 +1,9 @@
 ---
 import { tabSetup } from '../lib/facts';
+import { PAUSE_ICON, PLAY_ICON } from '../lib/icons';
 import { toSeconds } from '../lib/timecode';
 import type { Track, Transcription } from '../lib/tracks';
+import TimecodeRange from './TimecodeRange.astro';
 
 interface Props {
   track: Track;
@@ -19,6 +21,7 @@ function timecodeLink({ start, end }: Transcription) {
   const startSeconds = toSeconds(start);
   return {
     href: `https://www.youtube.com/watch?v=${youtube}&t=${startSeconds}s`,
+    timecodes: { start, end },
     start: startSeconds,
     end: end ? toSeconds(end) : undefined,
   };
@@ -38,32 +41,39 @@ function timecodeLink({ start, end }: Transcription) {
           <header class="transcription-header">
             <h3 id={headingId}>{transcription.title}</h3>
             {link && (
-              <a
-                class="key timecode"
-                href={link.href}
-                target="_blank"
-                rel="noopener"
+              <div
+                class="passage"
+                data-passage
+                data-title={transcription.title}
                 data-start={link.start}
                 data-end={link.end}
               >
-                <svg class="key-icon play" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8 5.5v13l10.5-6.5Z" />
-                </svg>
-                {transcription.end ? (
+                {/* Until the player is ready, or if it fails to load: open the passage on YouTube. */}
+                <a class="key timecode passage-link" href={link.href} target="_blank" rel="noopener">
+                  <svg class="key-icon solid" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={PLAY_ICON} />
+                  </svg>
                   <span>
-                    <span class="visually-hidden">Écouter de </span>
-                    {transcription.start}
-                    <span aria-hidden="true"> → </span>
-                    <span class="visually-hidden"> à </span>
-                    {transcription.end}
+                    <span class="visually-hidden">Écouter sur YouTube, </span>
+                    <TimecodeRange {...link.timecodes} />
                   </span>
-                ) : (
+                </a>
+                {/* Once the player is ready: play the passage here, press again to pause. */}
+                <button type="button" class="key timecode passage-toggle" data-action="toggle">
+                  <svg class="key-icon solid when-paused" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={PLAY_ICON} />
+                  </svg>
+                  <svg class="key-icon solid when-playing" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={PAUSE_ICON} />
+                  </svg>
                   <span>
-                    <span class="visually-hidden">Écouter à partir de </span>
-                    {transcription.start}
+                    <span class="visually-hidden" data-verb>
+                      Écouter,{' '}
+                    </span>
+                    <TimecodeRange {...link.timecodes} />
                   </span>
-                )}
-              </a>
+                </button>
+              </div>
             )}
           </header>
           <pre class="tab panel" tabindex="0" role="region" aria-label={`Tablature : ${transcription.title}`}>{transcription.tab}</pre>
@@ -94,13 +104,21 @@ function timecodeLink({ start, end }: Transcription) {
     margin-bottom: var(--space-3);
   }
 
-  /* Transport key (see `.key` in global.css): press it to play the passage. */
+  /*
+   * Transport key (see `.key` in global.css): press it to play the passage, again to pause.
+   * The link to YouTube stands in for it until the player is ready (see src/scripts/practice.ts).
+   */
   .timecode {
     font-variant-numeric: tabular-nums;
   }
 
-  .play {
-    fill: currentColor;
+  .passage-toggle,
+  :global(:root[data-player='ready']) .passage-link {
+    display: none;
+  }
+
+  :global(:root[data-player='ready']) .passage-toggle {
+    display: inline-flex;
   }
 
   /* The tab stays plain mono ink on sticker paper: read with the guitar in hand. */

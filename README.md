@@ -39,7 +39,7 @@ artist: Bill Evans Trio           # obligatoire
 added: 2026-12-09                 # obligatoire, sert au tri de la bibliothèque
 album: Sunday at the Village Vanguard
 year: 1961
-genres: [jazz]
+genres: [Jazz]
 tags: [jazz-waltz, à travailler]
 youtube: dH3GSrCmzC8              # ID de la vidéo uniquement, pas l'URL
 key: Fa majeur                    # texte libre, modulations comprises
@@ -61,7 +61,8 @@ Notes personnelles en Markdown.
 ```
 
 - Le corps du fichier contient les notes personnelles. **Leurs titres commencent à `###`**, car la section « Notes » de la page est déjà un titre de niveau 2.
-- Les timecodes demandent un `youtube`. Sur la fiche, un clic lance le passage dans la vidéo intégrée.
+- Les timecodes demandent un `youtube`. Sur la fiche, la touche d'un relevé lance son passage dans la vidéo intégrée, et le met en pause au second appui. Le passage s'arrête à `end`, s'il est donné.
+- Pendant la lecture, un lecteur reste en bas de l'écran : passage précédent ou suivant, retour au début du passage, lecture/pause (aussi la barre d'espace), boucle sur le passage, vitesse (1×, 0,75×, 0,5×).
 
 ### `chords.md`
 
@@ -80,14 +81,14 @@ form: Intro A A B A
 ```
 ````
 
-| Syntaxe        | Signification                                                                 |
-| :------------- | :---------------------------------------------------------------------------- |
-| `form: …`      | Ordre de jeu des sections. Facultatif : par défaut, l'ordre d'écriture.        |
-| `[Label]`      | Début d'une section, écrite une seule fois. Label en un seul mot (`[Pont2]`, `[Solo-piano]`). |
-| `\| … \|`      | Mesures. Plusieurs accords dans une mesure sont séparés par des espaces.     |
-| `%`            | Répète la mesure précédente.                                                  |
-| `N.C.`         | Pas d'accord.                                                                 |
-| `> … \|`       | Degrés de la ligne d'accords juste au-dessus (facultatif). Même nombre de mesures, un degré par accord. Sous `%` et `N.C.`, écrire `%` et `N.C.` : rien n'est affiché. |
+| Syntaxe   | Signification                                                                                                                                                          |
+| :-------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `form: …` | Ordre de jeu des sections. Facultatif : par défaut, l'ordre d'écriture.                                                                                                |
+| `[Label]` | Début d'une section, écrite une seule fois. Label en un seul mot (`[Pont2]`, `[Solo-piano]`).                                                                          |
+| `\| … \|` | Mesures. Plusieurs accords dans une mesure sont séparés par des espaces.                                                                                               |
+| `%`       | Répète la mesure précédente.                                                                                                                                           |
+| `N.C.`    | Pas d'accord.                                                                                                                                                          |
+| `> … \|`  | Degrés de la ligne d'accords juste au-dessus (facultatif). Même nombre de mesures, un degré par accord. Sous `%` et `N.C.`, écrire `%` et `N.C.` : rien n'est affiché. |
 
 Les altérations sont mises en forme à l'affichage : `Bbmaj7` → B♭maj7, `Am7b5` → Am7♭5, `bVII7` → ♭VII7.
 
@@ -109,10 +110,12 @@ src/
     tracks.ts           accès aux morceaux, chargement de chords.md et des .txt
     grid.ts             parseur de grille (testé dans grid.test.ts)
     timecode.ts         conversion des timecodes (testé dans timecode.test.ts)
+    passage.ts          règles de lecture d'un passage : fin, boucle, reprise, vitesse (testé dans passage.test.ts)
     facts.ts            infos de jeu affichées dans l'en-tête et au-dessus des relevés (testé dans facts.test.ts)
     order.ts            ordre de la bibliothèque, stable pour les ajouts du même jour (testé dans order.test.ts)
     view-transition.ts  nom partagé par le disque d'un morceau sur l'accueil et sur sa fiche (testé dans view-transition.test.ts)
-  components/           en-tête et platine, vinyle, lien retour, fiche technique (tonalité, tempo…), vidéo, relevés, grille
+  components/           en-tête et platine, vinyle, lien retour, fiche technique (tonalité, tempo…), vidéo, relevés, lecteur, grille
+  scripts/practice.ts   pilotage du lecteur YouTube par les touches des relevés et le lecteur
   layouts/BaseLayout.astro
   pages/
     index.astro         bibliothèque

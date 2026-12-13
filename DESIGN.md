@@ -16,6 +16,7 @@ colors:
   tomato: "#ff5e4e"
   tomato-shade: "#d8412f"
   mint: "#2fd39a"
+  mint-shade: "#1fae7d"
   cream: "#fff4dc"
   pilot-off: "#d9d1c1"
 typography:
@@ -189,7 +190,7 @@ A warm paper ground with ink, and a bright candy palette used only as sticker fi
 - **Sun** (#ffc93a) with **Sun Shade** (#f5ae1f): the highlighter under section headings and hovered links, the sun underline of links (Sun Shade), text selection, section letters in the chord grid, the library row hover wash (22% sun into sticker paper), the turntable's top face and its shade band.
 
 ### Secondary
-- **Mint** (#2fd39a): genre tags; the pilot light while a record plays.
+- **Mint** (#2fd39a) with **Mint Shade** (#1fae7d): genre tags; a play key while its passage plays, and its shade band; the pilot light while a record plays.
 - **Sky** (#d4e9f7) with **Sky Shade** (#8fbbdb): the setup tag (tuning, capo) above tabs; the turntable's platter, lathe ring and arm pivot.
 - **Tangerine** (#ff8a3a): list markers in notes; the turntable's front edge.
 - **Cream** (#fff4dc): quotes in notes; the tonearm tube and spindle.
@@ -259,7 +260,12 @@ The sticker objects draw at a thicker relative stroke (3.5 units on the 200 by 1
 ## Components
 
 ### Keys
-Pills to press, like the turntable's knob. Tomato fill, 2.5px ink outline, ink Fredoka 600 at 0.875rem, padding 0.5em 1.05em 0.62em, with a hard tomato-shade band inset along the bottom. Hover lightens the fill 14% toward white; active sinks 0.125em and halves the band (120ms, cubic-bezier(0.2, 0, 0, 1)). The quiet variant is sticker paper with a pilot-off band: the back key in the nav row. Icons are inline SVG at 1em in the key's ink (arrow, play, rewind). Uses: timecode keys (tabular numerals), the 404 return key, the back key.
+Pills to press, like the turntable's knob. Tomato fill, 2.5px ink outline, ink Fredoka 600 at 0.875rem, padding 0.5em 1.05em 0.62em, with a hard tomato-shade band inset along the bottom. Hover lightens the fill 14% toward white; active sinks 0.125em and halves the band (120ms, cubic-bezier(0.2, 0, 0, 1)). The quiet variant is sticker paper with a pilot-off band: the back key in the nav row. Icons are inline SVG at 1em in the key's ink (arrow, play, pause, previous, next, restart, loop, close); play, pause and the skips are filled (`.key-icon.solid`). Uses: timecode keys (tabular numerals), the transport, the 404 return key, the back key.
+
+States: a play key whose passage plays turns **mint** with a Mint Shade band (the pilot light) and shows the pause icon; a switch that is on (loop, a slowed speed) is filled **sun** with a Sun Shade band (`aria-pressed="true"` or `data-on`); a disabled key fades to 40% and stops reacting. An icon-only key (`.key-square`) narrows its side padding to 0.62em.
+
+### Transport
+The player of the passage being practiced, shown from the first press of a timecode key until closed: a panel fixed 1rem above the bottom of the screen, as wide as the page column, popping up with the sticker overshoot (420ms). It holds what plays (Fredoka title, muted tabular time and range, and an ink-outlined pill of progress filling with sun, absent for a passage without an end), the transport keys (previous, restart, play/pause in tomato, mint while playing, next) and the options (loop, disabled for a passage without an end; speed cycling 1×, 0,75×, 0,5×; close). Its keys are a size up (1rem) for a guitar in hand. One row from 52rem; below, what plays sits above the keys, with the options pushed right and wrapping onto their own row when the width runs out; below 36rem, keys return to 0.875rem and loop keeps its icon only. While it shows, the page gains bottom padding of its height so it never hides the notes.
 
 ### Tags
 Small pill stickers: 2px ink outline, Fredoka 500 0.875rem, padding 0.2em 0.8em 0.25em, filled through `--tag-fill`. Sticker paper for plain tags, mint (600) for genres so the difference does not rest on color alone, sky for the tuning and capo setup above tabs.

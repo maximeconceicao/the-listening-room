@@ -1,0 +1,26 @@
+---
+/** A passage's timecodes as shown on its key (`1:30 → 1:52`), and as read aloud. */
+interface Props {
+  start: string;
+  end?: string;
+}
+
+const { start, end } = Astro.props;
+---
+
+{
+  end ? (
+    <>
+      <span class="visually-hidden">de </span>
+      {start}
+      <span aria-hidden="true"> → </span>
+      <span class="visually-hidden"> à </span>
+      {end}
+    </>
+  ) : (
+    <>
+      <span class="visually-hidden">à partir de </span>
+      {start}
+    </>
+  )
+}

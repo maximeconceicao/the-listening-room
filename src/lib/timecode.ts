@@ -11,3 +11,12 @@ export function toSeconds(timecode: string): number {
   const minutes = minutesAfterHours ?? minutesAlone;
   return Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
 }
+
+/** Formats seconds as `m:ss`, or `h:mm:ss` from an hour on; fractions of a second are dropped. */
+export function formatTimecode(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = String(total % 60).padStart(2, '0');
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${secs}` : `${minutes}:${secs}`;
+}
