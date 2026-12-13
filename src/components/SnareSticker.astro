@@ -1,0 +1,330 @@
+---
+interface Props {
+  /**
+   * A small sticker, the easter egg linking to the sequencer from the library page: no
+   * view-transition name, as the turntable of that page holds it, and not played; its sticks
+   * tap once when the link is hovered or focused.
+   */
+  small?: boolean;
+}
+
+/*
+ * A cartoon snare drum with two sticks crossed over it, die-cut like a sticker: the sequencer's
+ * stand-in for the turntable, at the same place, size, tilt and view-transition name (see
+ * Turntable.astro), so going from a track to the sequencer, one turns into the other where it
+ * stands. Decorative: hidden from assistive technologies.
+ *
+ * The die-cut margin follows each piece: the drum, and each stick with its bead. A stick's margin
+ * is drawn apart, under the drum, and moves with its stick.
+ *
+ * While the sequencer plays, the sticks take turns: at each step that sounds, one bounces off the
+ * head, which gives a little; an accent bounces higher and sparks (src/scripts/snare-sticker.ts).
+ */
+
+/** The drum, seen from a little above: the head (an ellipse) on a shell `depth` tall. */
+const DRUM = { cx: 100, cy: 74, rx: 62, ry: 19, depth: 50 };
+/** Height of the tomato hoops, at the top and the bottom of the shell. */
+const HOOP = 8;
+
+const { cx, cy, rx, ry, depth } = DRUM;
+
+/** A band of the shell, from `from` to `to` below the head's center, front half only. */
+const band = (from: number, to: number) =>
+  `M${cx - rx} ${cy + from}V${cy + to}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy + to}V${cy + from}A${rx} ${ry} 0 0 1 ${cx - rx} ${cy + from}Z`;
+
+/** The seams between the hoops and the shell. */
+const seams = [HOOP, depth - HOOP].map((at) => `M${cx - rx} ${cy + at}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy + at}`).join('');
+
+/** The lugs on the front of the shell, following its curve. */
+const LUGS = [-45, -15, 15, 45].map((degrees) => {
+  const angle = (degrees * Math.PI) / 180;
+  return { x: cx + rx * Math.sin(angle), y: cy + depth / 2 + ry * Math.cos(angle) };
+});
+
+/** The sticks: butt end and tip. They cross over the head's back rim and rest their tips on it. */
+const STICKS = [
+  { name: 'left', butt: [32, 16], tip: [128, 76], side: 1 },
+  { name: 'right', butt: [168, 16], tip: [72, 76], side: -1 },
+].map((stick) => ({
+  ...stick,
+  path: `M${stick.butt.join(' ')}L${stick.tip.join(' ')}`,
+  /** Each stick turns on its butt end. */
+  origin: `transform-origin: ${stick.butt[0]}px ${stick.butt[1]}px`,
+  /** The three short lines that spark off the tip on an accent, pointing away from it. */
+  spark: (() => {
+    const [x, y] = stick.tip;
+    const s = stick.side;
+    return `M${x + s * 11} ${y - 10}l${s * 4} -4M${x + s * 14} ${y}h${s * 6}M${x + s * 11} ${y + 10}l${s * 4} 4`;
+  })(),
+}));
+
+const BEAD = { rx: 6.5, ry: 5.5 };
+
+const { small = false } = Astro.props;
+
+/** Ids of the clip paths, apart for each size, so that both can share a page. */
+const id = (name: string) => `snare${small ? '-small' : ''}-${name}`;
+---
+
+<div class:list={['snare', { small }]} aria-hidden="true" data-snare={small ? undefined : ''}>
+  <svg viewBox="0 0 200 160">
+    <defs>
+      <clipPath id={id('shade')}>
+        <rect x={cx + rx * 0.45} y="0" width={rx} height="160"></rect>
+      </clipPath>
+      <clipPath id={id('head')}>
+        <ellipse cx={cx} cy={cy} rx={rx - 6} ry={ry - 4.5}></ellipse>
+      </clipPath>
+    </defs>
+
+    {/* Die-cut margin: the white sticker paper around the drum, then around each stick. */}
+    <g class="die-cut">
+      <path d={band(0, depth)}></path>
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry}></ellipse>
+      {
+        STICKS.map(({ name, path, tip, origin }) => (
+          <g class="stick-cut" data-stick-cut={name} style={origin}>
+            <path class="die-cut-stick" d={path} />
+            <ellipse cx={tip[0]} cy={tip[1]} rx={BEAD.rx} ry={BEAD.ry} />
+          </g>
+        ))
+      }
+    </g>
+
+    {/* Shell: mint between two tomato hoops, then again in the shades on its right third. */}
+    <path class="shell" d={band(0, depth)}></path>
+    <path class="hoop" d={band(0, HOOP)}></path>
+    <path class="hoop" d={band(depth - HOOP, depth)}></path>
+    <g clip-path={`url(#${id('shade')})`}>
+      <path class="shell-shade" d={band(0, depth)}></path>
+      <path class="hoop-shade" d={band(0, HOOP)}></path>
+      <path class="hoop-shade" d={band(depth - HOOP, depth)}></path>
+    </g>
+    <path class="seam" d={seams}></path>
+    {LUGS.map(({ x, y }) => <rect class="lug" x={x - 3.5} y={y - 8} width="7" height="16" rx="3.5" />)}
+    <path class="glint" d={`M${cx - rx + 8} ${cy + HOOP + 9}v${depth - HOOP * 2 - 14}`}></path>
+    <path class="line" d={band(0, depth)}></path>
+
+    {/* Head: the top hoop's rim, then the cream skin shaded at its back right, which gives on a stroke. */}
+    <ellipse class="hoop" cx={cx} cy={cy} rx={rx} ry={ry}></ellipse>
+    <g class="skin">
+      <g clip-path={`url(#${id('head')})`}>
+        <ellipse class="skin-shade" cx={cx} cy={cy} rx={rx - 6} ry={ry - 4.5}></ellipse>
+        <ellipse class="skin-face" cx={cx - 5} cy={cy + 3} rx={rx - 6} ry={ry - 4.5}></ellipse>
+      </g>
+      <ellipse class="line thin" cx={cx} cy={cy} rx={rx - 6} ry={ry - 4.5}></ellipse>
+    </g>
+    <ellipse class="line" cx={cx} cy={cy} rx={rx} ry={ry}></ellipse>
+
+    {/* Sticks: sun wood in an ink outline, a bead at the tip. */}
+    {
+      STICKS.map(({ name, path, tip, origin }) => (
+        <g class="stick" data-stick={name} style={origin}>
+          <path class="stick-edge" d={path} />
+          <path class="stick-wood" d={path} />
+          <ellipse class="bead" cx={tip[0]} cy={tip[1]} rx={BEAD.rx} ry={BEAD.ry} />
+        </g>
+      ))
+    }
+
+    {/* Sparks, with their own paper edge: they stay where the tip strikes while the stick lifts. */}
+    {
+      STICKS.map(({ name, spark }) => (
+        <g class="spark" data-spark={name}>
+          <path class="spark-edge" d={spark} />
+          <path class="spark-ink" d={spark} />
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  .snare {
+    /* Short names for the sticker palette of global.css, as in Turntable.astro. */
+    --sticker: var(--color-paper);
+    --sun: var(--color-sun);
+    --tomato: var(--color-tomato);
+    --tomato-shade: var(--color-tomato-shade);
+    --mint: var(--color-mint);
+    --mint-shade: var(--color-mint-shade);
+    --cream: var(--color-cream);
+    --off: var(--color-off);
+    --ink: var(--color-ink);
+    --stroke: 3.5;
+
+    flex: none;
+    inline-size: clamp(7.5rem, 3rem + 16vw, 14rem);
+    aspect-ratio: 5 / 4;
+    container-type: inline-size;
+    /* Stuck on by hand: a little off square, like the turntable it stands in for. */
+    rotate: -3deg;
+    view-transition-name: turntable;
+    view-transition-class: turntable;
+  }
+
+  /* The small one: its link sets its tilt. */
+  .snare.small {
+    inline-size: 3rem;
+    rotate: none;
+    view-transition-name: none;
+  }
+
+  /* Hovering or focusing its link, the sticks tap once, the left then the right. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(a:is(:hover, :focus-visible)) .small :is(.stick, .stick-cut) {
+      animation: tap 380ms cubic-bezier(0.2, 0, 0.4, 1);
+    }
+
+    :global(a:is(:hover, :focus-visible)) .small :is([data-stick='right'], [data-stick-cut='right']) {
+      animation-delay: 160ms;
+    }
+  }
+
+  [data-stick='left'],
+  [data-stick-cut='left'] {
+    --lift: -14deg;
+  }
+
+  [data-stick='right'],
+  [data-stick-cut='right'] {
+    --lift: 14deg;
+  }
+
+  @keyframes tap {
+    45% {
+      rotate: var(--lift);
+    }
+  }
+
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-width: none;
+    overflow: visible;
+    /* The sticker lifts off the paper a little: a tight contact shadow and a soft one. */
+    filter: drop-shadow(0 0.4cqi 0.3cqi color-mix(in oklab, var(--ink) 22%, transparent))
+      drop-shadow(0 2.5cqi 3cqi color-mix(in oklab, var(--ink) 14%, transparent));
+  }
+
+  :is(rect, ellipse, path) {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 7 of paper outside each ink outline: the drum's is 3.5 wide, so 7 + 1.75 on each side. */
+  .die-cut :is(path, ellipse) {
+    fill: var(--sticker);
+    stroke: var(--sticker);
+    stroke-width: 17.5;
+  }
+
+  .die-cut .die-cut-stick {
+    fill: none;
+    stroke-width: 26;
+  }
+
+  /* The bead's ink outline is thicker than the margin's reach from its fill: a little more paper. */
+  .stick-cut ellipse {
+    stroke-width: 17;
+  }
+
+  /* A stick and its margin turn together on the butt end, set inline in the drawing's units. */
+  :is(.stick, .stick-cut) {
+    transform-box: view-box;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: var(--stroke);
+  }
+
+  .line.thin {
+    stroke-width: 2.2;
+  }
+
+  .shell {
+    fill: var(--mint);
+  }
+
+  .shell-shade {
+    fill: var(--mint-shade);
+  }
+
+  .hoop {
+    fill: var(--tomato);
+  }
+
+  .hoop-shade {
+    fill: var(--tomato-shade);
+  }
+
+  .seam {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+
+  .lug {
+    fill: var(--cream);
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+
+  .glint {
+    fill: none;
+    stroke: var(--sticker);
+    stroke-width: 3.5;
+  }
+
+  .skin {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  .skin-shade {
+    fill: var(--off);
+  }
+
+  .skin-face {
+    fill: var(--cream);
+  }
+
+  .stick-edge {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 12;
+  }
+
+  .stick-wood {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 6;
+  }
+
+  .bead {
+    fill: var(--sun);
+    stroke: var(--ink);
+    stroke-width: 2.6;
+  }
+
+  .spark {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  .spark-edge {
+    fill: none;
+    stroke: var(--sticker);
+    stroke-width: 9;
+  }
+
+  .spark-ink {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.6;
+  }
+</style>

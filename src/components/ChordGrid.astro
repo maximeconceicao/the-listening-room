@@ -14,7 +14,7 @@ const { form, sections } = Astro.props.grid;
   <div class="form">
     <span class="eyebrow" id="form-label">Structure</span>
     <ol class="form-sequence" role="list" aria-labelledby="form-label">
-      {form.map((label) => <li>{label}</li>)}
+      {form.map((label) => <li class="rehearsal-mark">{label}</li>)}
     </ol>
   </div>
 
@@ -22,7 +22,7 @@ const { form, sections } = Astro.props.grid;
   {
     sections.map(({ label, bars }) => (
       <div class="section">
-        <h3 class="section-label">{label}</h3>
+        <h3 class="rehearsal-mark section-label">{label}</h3>
         <ol class="bars" role="list" aria-label={`Section ${label}, ${bars.length} mesures`}>
           {bars.map(({ chords, degrees }) => (
             <li class="bar">
@@ -66,30 +66,13 @@ const { form, sections } = Astro.props.grid;
     margin-block: var(--space-4) var(--space-5);
   }
 
-  /* Section letters are small stickers, like rehearsal marks on a score. */
+  /* Section letters are small stickers, like rehearsal marks on a score (`.rehearsal-mark`). */
   .form-sequence {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     padding: 0;
     list-style: none;
-  }
-
-  .form-sequence li,
-  .section-label {
-    display: inline-grid;
-    place-items: center;
-    min-width: 2.25rem;
-    min-height: 2.25rem;
-    padding-inline: var(--space-2);
-    border: 2px solid var(--color-ink);
-    border-radius: var(--radius-sm);
-    background: var(--color-paper);
-    font-family: var(--font-display);
-    font-size: var(--text-base);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0;
   }
 
   /* The bars sit on one sheet of sticker paper; the chords on it stay plain. */
@@ -107,11 +90,12 @@ const { form, sections } = Astro.props.grid;
 
   /* In the sheet, the letter of each section is filled sun, the mark to find your place by. */
   .section-label {
+    --mark-fill: var(--color-sun);
+
     align-self: start;
     justify-self: start;
     max-width: 100%;
     margin-top: 0.375rem;
-    background: var(--color-sun);
     overflow-wrap: anywhere;
   }
 

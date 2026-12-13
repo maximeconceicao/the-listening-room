@@ -26,7 +26,8 @@ const hasAfter = Astro.slots.has('after');
   <div class="nav"><slot name="nav" /></div>
   <div class:list={['stage', { 'has-after': hasAfter }]}>
     <div class="heading"><slot /></div>
-    <Turntable record={record} />
+    {/* The `object` slot stands in for the turntable: the snare of the sequencer. */}
+    <slot name="object"><Turntable record={record} /></slot>
     {hasAfter && <div class="after"><slot name="after" /></div>}
   </div>
 </div>
@@ -50,10 +51,10 @@ const hasAfter = Astro.slots.has('after');
   }
 
   /*
-   * Wide screens: the turntable spans both rows, so the text after the heading follows it
-   * closely instead of waiting for the bottom of the turntable.
+   * Wide screens: the turntable, or what the `object` slot puts in its place, spans both rows,
+   * so the text after the heading follows it closely instead of waiting for its bottom.
    */
-  .has-after > :global(.turntable) {
+  .has-after > :global(:not(.heading, .after)) {
     grid-row: span 2;
   }
 
@@ -62,7 +63,7 @@ const hasAfter = Astro.slots.has('after');
   }
 
   @media (max-width: 40rem) {
-    .has-after > :global(.turntable) {
+    .has-after > :global(:not(.heading, .after)) {
       grid-row: auto;
     }
 

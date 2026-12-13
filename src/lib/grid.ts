@@ -9,6 +9,7 @@
  * Any mistake throws a `GridSyntaxError` carrying the line number in the file,
  * so the build fails with an actionable message.
  */
+import { ContentSyntaxError, fencedBlock, LABEL, LABEL_LINE } from './content-syntax';
 
 export interface Bar {
   /** Chord symbols, as written (`%` and `N.C.` included). */
@@ -32,45 +33,20 @@ export interface ChordGrid {
 export const REPEAT_BAR = '%';
 export const NO_CHORD = 'N.C.';
 
-export class GridSyntaxError extends Error {
-  readonly line: number | undefined;
-
-  constructor(message: string, line?: number) {
-    super(line ? `line ${line}: ${message}` : message);
-    this.name = 'GridSyntaxError';
-    this.line = line;
-  }
+export class GridSyntaxError extends ContentSyntaxError {
+  override name = 'GridSyntaxError';
 }
 
-const FENCE_OPEN = /^```grid\s*$/;
-const FENCE_CLOSE = /^```\s*$/;
-const SECTION = /^\[([^\]]*)\]$/;
-/** Labels are single words, since `form:` lists them separated by spaces. */
-const SECTION_LABEL = /^\S+$/;
 const FORM = /^form:(.*)$/;
 const DEGREES = /^>(.*)$/;
 
 export function parseChordGrid(source: string): ChordGrid {
-  const lines = source.split(/\r?\n/);
-  const start = lines.findIndex((line) => FENCE_OPEN.test(line.trim()));
-  if (start === -1) {
-    throw new GridSyntaxError('no ```grid block found');
-  }
-
   let form: string[] | undefined;
   const sections: GridSection[] = [];
-  let closed = false;
   /** Bars of the line right above, when it is a line of chords not yet annotated. */
   let annotatable: Bar[] | undefined;
 
-  for (let index = start + 1; index < lines.length; index++) {
-    const lineNumber = index + 1;
-    const line = lines[index].trim();
-
-    if (FENCE_CLOSE.test(line)) {
-      closed = true;
-      break;
-    }
+  for (const { text: line, number: lineNumber } of fencedBlock(source, 'grid', GridSyntaxError)) {
     const lineAbove = annotatable;
     annotatable = undefined;
     if (line === '') continue;
@@ -83,10 +59,10 @@ export function parseChordGrid(source: string): ChordGrid {
       continue;
     }
 
-    const sectionMatch = SECTION.exec(line);
+    const sectionMatch = LABEL_LINE.exec(line);
     if (sectionMatch) {
       const label = sectionMatch[1].trim();
-      if (!SECTION_LABEL.test(label)) {
+      if (!LABEL.test(label)) {
         throw new GridSyntaxError(`section label [${label}] must be a single word, e.g. [Pont2] or [Solo-piano]`, lineNumber);
       }
       if (sections.some((section) => section.label === label)) {
@@ -115,7 +91,6 @@ export function parseChordGrid(source: string): ChordGrid {
     throw new GridSyntaxError(`unrecognized line "${line}"`, lineNumber);
   }
 
-  if (!closed) throw new GridSyntaxError('the ```grid block is not closed');
   if (sections.length === 0) throw new GridSyntaxError('the grid has no section');
 
   for (const section of sections) {

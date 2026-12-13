@@ -21,6 +21,7 @@ import {
   type Passage,
 } from '../lib/passage';
 import { formatTimecode } from '../lib/timecode';
+import { isPageSpace } from './keyboard';
 
 /** The subset of the YouTube IFrame API used here. */
 interface YouTubePlayer {
@@ -345,13 +346,9 @@ function setUp(iframe: HTMLIFrameElement, transport: HTMLElement, passages: Pass
     player?.setPlaybackRate(nextSpeed(rate));
   });
 
-  // Space plays and pauses the current passage, unless something focusable has the focus
-  // (a control, a field, a tab, which Space scrolls).
+  // Space plays and pauses the current passage.
   document.addEventListener('keydown', (event) => {
-    if (event.key !== ' ' || event.repeat || !active || !player) return;
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest('a, button, input, select, textarea, summary, iframe, [tabindex], [contenteditable]')) return;
+    if (!isPageSpace(event) || !active || !player) return;
     event.preventDefault();
     toggle();
   });

@@ -1,0 +1,263 @@
+/**
+ * The sequencer page (src/pages/sequencer.astro): edit one drum pattern on the grid, listen to
+ * it, and export it as a `drums.md`.
+ *
+ * The pattern comes, in that order, from the URL (`#tempo=…&drums=…`, set by the "Modifier" key
+ * of a pattern on a track's page), from this browser's storage (the last session), or starts
+ * empty. Every change is saved to the storage.
+ */
+import {
+  cycleStep,
+  DEFAULT_BPM,
+  emptyPattern,
+  INSTRUMENTS,
+  isInstrumentCode,
+  MAX_BPM,
+  MIN_BPM,
+  parseDrumPatterns,
+  serializeDrumPatterns,
+  silentSteps,
+  STEP_COUNT,
+  withAllInstruments,
+  type DrumPattern,
+} from '../lib/drums';
+import { DrumMachine } from './drum-machine';
+import { stepLight } from './drum-sheet';
+import { isPageSpace } from './keyboard';
+import { snarePlayer } from './snare-sticker';
+
+const STORAGE_KEY = 'the-listening-room:sequencer';
+
+interface State {
+  /** One row per instrument, in the order of `INSTRUMENTS`. */
+  pattern: DrumPattern;
+  bpm: number;
+}
+
+const root = document.querySelector<HTMLElement>('[data-sequencer]');
+if (root) setUp(root);
+
+function setUp(root: HTMLElement): void {
+  const find = <T extends Element>(selector: string): T => {
+    const element = root.querySelector<T>(selector);
+    if (!element) throw new Error(`Sequencer: missing ${selector}`);
+    return element;
+  };
+
+  const playKey = find<HTMLButtonElement>('[data-action="play"]');
+  const bpmInput = find<HTMLInputElement>('[data-field="bpm"]');
+  const message = find<HTMLElement>('[data-message]');
+  const sheet = find<HTMLElement>('[data-drum-sheet]');
+  const cells = [...sheet.querySelectorAll<HTMLButtonElement>('button.step')];
+  const light = stepLight(sheet);
+  /** The snare sticker of the masthead, which plays along. */
+  const sticker = document.querySelector('[data-snare]');
+  const snare = sticker ? snarePlayer(sticker) : undefined;
+  const machine = new DrumMachine();
+
+  const state = initialState();
+  let focused = 0;
+
+  render();
+
+  root.addEventListener('click', (event) => {
+    const action = (event.target as Element).closest<HTMLElement>('[data-action]')?.dataset.action;
+    switch (action) {
+      case 'clear':
+        for (const row of state.pattern.rows) row.steps = silentSteps();
+        return changed();
+      case 'play':
+        return togglePlay();
+      case 'download':
+        return download();
+      case 'copy':
+        return copy();
+    }
+  });
+
+  bpmInput.addEventListener('change', () => {
+    state.bpm = bpmInput.value ? tempo(bpmInput.value) : state.bpm;
+    machine.update(state.pattern, state.bpm);
+    changed();
+  });
+
+  // ---------- Grid ----------
+
+  sheet.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    const audition = target.closest<HTMLElement>('[data-audition]')?.dataset.audition;
+    if (audition !== undefined) {
+      if (isInstrumentCode(audition)) machine.trigger(audition);
+      return;
+    }
+
+    const cell = target.closest<HTMLButtonElement>('button.step');
+    if (!cell) return;
+    const row = state.pattern.rows[Number(cell.dataset.row)];
+    const step = Number(cell.dataset.step);
+    row.steps[step] = cycleStep(row.steps[step]);
+    const value = row.steps[step];
+    if (!machine.playing && value !== 'rest') machine.trigger(row.instrument, value);
+    focus(cells.indexOf(cell), false);
+    // Clicked with the mouse: let go of the focus, so that Space plays the pattern again.
+    if (event.detail > 0) cell.blur();
+    changed();
+  });
+
+  // Arrows move through the grid; only the cell last reached is in the tab order.
+  sheet.addEventListener('keydown', (event) => {
+    const index = cells.indexOf(event.target as HTMLButtonElement);
+    if (index === -1) return;
+    const row = Math.floor(index / STEP_COUNT);
+    const step = index % STEP_COUNT;
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [row, (step + STEP_COUNT - 1) % STEP_COUNT],
+      ArrowRight: [row, (step + 1) % STEP_COUNT],
+      ArrowUp: [(row + INSTRUMENTS.length - 1) % INSTRUMENTS.length, step],
+      ArrowDown: [(row + 1) % INSTRUMENTS.length, step],
+      Home: [row, 0],
+      End: [row, STEP_COUNT - 1],
+    };
+    const move = moves[event.key];
+    if (!move) return;
+    event.preventDefault();
+    focus(move[0] * STEP_COUNT + move[1], true);
+  });
+
+  function focus(index: number, moveFocus: boolean): void {
+    cells[focused].tabIndex = -1;
+    focused = index;
+    cells[focused].tabIndex = 0;
+    if (moveFocus) cells[focused].focus();
+  }
+
+  // ---------- Playback ----------
+
+  function togglePlay(): void {
+    if (machine.playing) {
+      machine.stop();
+      return;
+    }
+    playKey.dataset.state = 'playing';
+    machine.play(state.pattern, state.bpm, (step) => {
+      light(step);
+      if (step === undefined) {
+        delete playKey.dataset.state;
+        return;
+      }
+      snare?.(state.pattern, step, state.bpm);
+    });
+  }
+
+  // Space plays and stops, as on the track page's transport.
+  document.addEventListener('keydown', (event) => {
+    if (!isPageSpace(event)) return;
+    event.preventDefault();
+    togglePlay();
+  });
+
+  // ---------- Export ----------
+
+  function exported(): string {
+    return serializeDrumPatterns([state.pattern]);
+  }
+
+  function download(): void {
+    const url = URL.createObjectURL(new Blob([exported()], { type: 'text/markdown' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'drums.md';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    say('Fichier drums.md téléchargé.');
+  }
+
+  function copy(): void {
+    // No clipboard API outside a secure origin (e.g. the dev server opened from another device).
+    if (!navigator.clipboard) {
+      say('La copie est indisponible ici : téléchargez le fichier.', 'error');
+      return;
+    }
+    navigator.clipboard.writeText(exported()).then(
+      () => say('Copié dans le presse-papiers.'),
+      () => say('La copie a échoué : téléchargez le fichier.', 'error'),
+    );
+  }
+
+  function say(text: string, tone?: 'error'): void {
+    message.textContent = text;
+    if (tone) message.dataset.tone = tone;
+    else delete message.dataset.tone;
+  }
+
+  // ---------- State ----------
+
+  function changed(): void {
+    render();
+    save(state);
+  }
+
+  function render(): void {
+    bpmInput.value = String(state.bpm);
+
+    state.pattern.rows.forEach((row, rowIndex) => {
+      row.steps.forEach((step, stepIndex) => {
+        const cell = cells[rowIndex * STEP_COUNT + stepIndex];
+        cell.dataset.state = step;
+        cell.setAttribute('aria-pressed', String(step !== 'rest'));
+        const name = INSTRUMENTS[rowIndex].name;
+        cell.setAttribute('aria-label', `${name}, pas ${stepIndex + 1}${step === 'accent' ? ', accent' : ''}`);
+      });
+    });
+  }
+}
+
+function initialState(): State {
+  const fromUrl = readUrl();
+  if (fromUrl) {
+    // Loaded once and saved at once: a reload then finds this pattern, and its edits, in the storage.
+    history.replaceState(null, '', location.pathname + location.search);
+    save(fromUrl);
+    return fromUrl;
+  }
+  return readStorage() ?? { pattern: emptyPattern(), bpm: DEFAULT_BPM };
+}
+
+function readUrl(): State | undefined {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const drums = params.get('drums');
+  if (!drums) return undefined;
+  try {
+    return { pattern: firstPattern(drums), bpm: tempo(params.get('tempo')) };
+  } catch {
+    return undefined;
+  }
+}
+
+function readStorage(): State | undefined {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as { drums: string; bpm: number } | null;
+    if (!saved) return undefined;
+    return { pattern: firstPattern(saved.drums), bpm: tempo(String(saved.bpm)) };
+  } catch {
+    return undefined;
+  }
+}
+
+/** The first pattern of a `drums.md`, in the sequencer's shape. Throws if the text is invalid. */
+function firstPattern(drums: string): DrumPattern {
+  return withAllInstruments(parseDrumPatterns(drums)[0]);
+}
+
+function save({ pattern, bpm }: State): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ drums: serializeDrumPatterns([pattern]), bpm }));
+  } catch {
+    // Storage blocked or full: the session still works, it just won't be there next time.
+  }
+}
+
+function tempo(value: string | null): number {
+  const bpm = Math.round(Number(value));
+  return Number.isFinite(bpm) && bpm > 0 ? Math.min(MAX_BPM, Math.max(MIN_BPM, bpm)) : DEFAULT_BPM;
+}

@@ -3,11 +3,12 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChordGrid from '../../components/ChordGrid.astro';
+import DrumPatterns from '../../components/DrumPatterns.astro';
 import TrackHeader from '../../components/TrackHeader.astro';
 import Transcriptions from '../../components/Transcriptions.astro';
 import Transport from '../../components/Transport.astro';
 import YouTubePlayer from '../../components/YouTubePlayer.astro';
-import { getTracks, hasNotes, loadChordGrid, loadTranscriptions, type Track } from '../../lib/tracks';
+import { getTracks, hasNotes, loadChordGrid, loadDrumPatterns, loadTranscriptions, type Track } from '../../lib/tracks';
 
 export const getStaticPaths = (async () => {
   const tracks = await getTracks();
@@ -19,9 +20,10 @@ interface Props {
 }
 
 const { track } = Astro.props;
-const { title, artist, youtube } = track.data;
+const { title, artist, youtube, bpm } = track.data;
 const transcriptions = loadTranscriptions(track);
 const grid = loadChordGrid(track);
+const drumPatterns = loadDrumPatterns(track);
 const showNotes = hasNotes(track);
 /** Passages to play in the page's video bring the transport along. */
 const hasPassages = Boolean(youtube) && transcriptions.some(({ start }) => start);
@@ -37,6 +39,8 @@ const { Content } = await render(track);
     {transcriptions.length > 0 && <Transcriptions track={track} transcriptions={transcriptions} />}
 
     {grid && <ChordGrid grid={grid} />}
+
+    {drumPatterns && <DrumPatterns patterns={drumPatterns} bpm={bpm} />}
 
     {
       showNotes && (

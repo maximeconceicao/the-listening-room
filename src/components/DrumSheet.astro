@@ -1,0 +1,295 @@
+---
+import { instrumentName, STEP_COUNT, STEPS_PER_BEAT, type DrumPattern, type DrumRow } from '../lib/drums';
+
+interface Props {
+  pattern: DrumPattern;
+  /** The sequencer's grid: every step is a button, every instrument auditions its sound. */
+  editable?: boolean;
+}
+
+/*
+ * The grid of a drum pattern, like the step keys of a drum machine: one line per instrument,
+ * sixteen steps grouped by beat. A rest is a dot of the notebook, a hit a small ink square, an
+ * accent a full one. While the pattern plays, the step that sounds is lit (`.is-current`, set by
+ * src/scripts/drum-sheet.ts).
+ */
+const { pattern, editable = false } = Astro.props;
+const beats = Array.from({ length: STEP_COUNT / STEPS_PER_BEAT }, (_, beat) =>
+  Array.from({ length: STEPS_PER_BEAT }, (_, offset) => beat * STEPS_PER_BEAT + offset),
+);
+
+/** What a screen reader hears for a line of the read-only grid. */
+function summary({ instrument, steps }: DrumRow): string {
+  const at = (kind: string) =>
+    steps.flatMap((step, index) => (step === kind ? [String(index + 1)] : [])).join(', ');
+  const hits = at('hit');
+  const accents = at('accent');
+  const parts = [hits && `coups aux pas ${hits}`, accents && `accents aux pas ${accents}`].filter(Boolean);
+  return `${instrumentName(instrument)} : ${parts.length > 0 ? parts.join(' ; ') : 'silence'}.`;
+}
+---
+
+<div class:list={['drum-sheet panel', { editable }]} data-drum-sheet>
+  <div class="grid">
+    <div class="line beat-numbers" aria-hidden="true">
+      <span></span>
+      {beats.map((_, beat) => <span class="beat-number">{beat + 1}</span>)}
+    </div>
+    <ul class="lines" role="list">
+      {
+        pattern.rows.map((row, rowIndex) => {
+          const name = instrumentName(row.instrument);
+          return (
+            <li class="line">
+              {editable ? (
+                <button type="button" class="instrument" data-audition={row.instrument} title="Écouter le son">
+                  <span class="name">{name}</span>
+                  <span class="visually-hidden">, écouter le son</span>
+                </button>
+              ) : (
+                <span class="instrument" aria-hidden="true">
+                  <span class="name">{name}</span>
+                  <span class="code">{row.instrument}</span>
+                </span>
+              )}
+              {beats.map((steps) => (
+                <span class="beat" aria-hidden={editable ? undefined : 'true'}>
+                  {steps.map((index) =>
+                    editable ? (
+                      <button
+                        type="button"
+                        class="step"
+                        data-row={rowIndex}
+                        data-step={index}
+                        data-state={row.steps[index]}
+                        aria-pressed={row.steps[index] === 'rest' ? 'false' : 'true'}
+                        aria-label={`${name}, pas ${index + 1}`}
+                        tabindex={rowIndex === 0 && index === 0 ? 0 : -1}
+                      />
+                    ) : (
+                      <span class="step" data-step={index} data-state={row.steps[index]} />
+                    ),
+                  )}
+                </span>
+              ))}
+              {!editable && <span class="visually-hidden">{summary(row)}</span>}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  /*
+   * The sheet fits its grid, so steps keep the size of a fingertip on wide screens instead of
+   * stretching to the column. `--cell` caps a step; it shrinks with the width below that.
+   */
+  .drum-sheet {
+    --name: 8.5rem;
+    --cell: 2.25rem;
+    --step-gap: 0.25rem;
+    --beat-gap: 0.5rem;
+
+    width: fit-content;
+    max-width: 100%;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .lines {
+    display: grid;
+    gap: var(--space-1);
+    padding: 0;
+    list-style: none;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: var(--name) repeat(4, minmax(0, calc(4 * var(--cell) + 3 * var(--step-gap))));
+    align-items: center;
+    column-gap: var(--beat-gap);
+  }
+
+  .beat-numbers {
+    margin-bottom: var(--space-1);
+  }
+
+  /* Over the first step of its beat: count "1, 2, 3, 4" across the bar. */
+  .beat-number {
+    padding-left: 0.4em;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-muted);
+  }
+
+  .instrument {
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .code {
+    display: none;
+    font-weight: 600;
+  }
+
+  /* Every other beat sits on a faint band, as the step keys of a drum machine come in groups of four. */
+  .beat {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--step-gap);
+    padding: 0.1875rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .beat:nth-child(odd of .beat) {
+    background: color-mix(in oklab, var(--color-off) 28%, var(--color-paper));
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 0.375rem;
+    transition: background-color 80ms ease-out;
+  }
+
+  .step::before {
+    content: '';
+    display: block;
+    border-radius: 0.25rem;
+  }
+
+  /* A rest is a dot of the notebook; the one on the beat is darker, to count by. */
+  .step[data-state='rest']::before {
+    inline-size: 0.3125rem;
+    block-size: 0.3125rem;
+    border-radius: 50%;
+    background: var(--color-dot);
+  }
+
+  .step[data-step='0'][data-state='rest']::before,
+  .step[data-step='4'][data-state='rest']::before,
+  .step[data-step='8'][data-state='rest']::before,
+  .step[data-step='12'][data-state='rest']::before {
+    background: var(--color-muted);
+  }
+
+  .step[data-state='hit']::before {
+    inline-size: 56%;
+    block-size: 56%;
+    background: var(--color-ink);
+  }
+
+  .step[data-state='accent']::before {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 0.375rem;
+    background: var(--color-ink);
+  }
+
+  /* The step that sounds, lit like the pilot light of the turntable. */
+  .step.is-current {
+    background: color-mix(in oklab, var(--color-mint) 55%, var(--color-paper));
+  }
+
+  /* ---------- Sequencer ---------- */
+
+  /* Full size whatever the width: on a phone, its scroller scrolls it sideways (see sequencer.astro). */
+  .editable {
+    --cell: 2.375rem;
+
+    width: max-content;
+    max-width: none;
+  }
+
+  .editable .line {
+    grid-template-columns: var(--name) repeat(4, calc(4 * var(--cell) + 3 * var(--step-gap)));
+  }
+
+  /* Each instrument name auditions its sound: a quiet press, like the labels of a drum machine. */
+  button.instrument {
+    justify-self: start;
+    padding: 0.3em 0.6em;
+    margin-left: -0.6em;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  button.instrument:hover {
+    background: color-mix(in oklab, var(--color-sun) 40%, var(--color-paper));
+  }
+
+  button.step {
+    padding: 0;
+    border: 1.5px solid var(--color-line);
+    background: var(--color-paper);
+    cursor: pointer;
+  }
+
+  button.step:hover {
+    border-color: var(--color-ink);
+  }
+
+  button.step[data-state='accent'] {
+    border-color: var(--color-ink);
+  }
+
+  button.step[data-state='accent']::before {
+    inline-size: calc(100% + 3px);
+    block-size: calc(100% + 3px);
+  }
+
+  button.step:focus-visible {
+    z-index: 1;
+    outline-offset: 2px;
+  }
+
+  /* Phones: the read-only grid trades names for codes and shrinks its steps to fit the column. */
+  @media (max-width: 40rem) {
+    .drum-sheet:not(.editable) {
+      --name: 1.75rem;
+      --step-gap: 0.125rem;
+      --beat-gap: 0.25rem;
+
+      width: auto;
+      padding: var(--space-3) var(--space-2);
+    }
+
+    .drum-sheet:not(.editable) .name {
+      display: none;
+    }
+
+    .drum-sheet:not(.editable) .code {
+      display: inline;
+    }
+
+    .drum-sheet:not(.editable) .beat {
+      padding: 0.125rem;
+    }
+
+    .drum-sheet:not(.editable) .step {
+      border-radius: 0.25rem;
+    }
+
+    .drum-sheet:not(.editable) .step[data-state='rest']::before {
+      inline-size: 0.25rem;
+      block-size: 0.25rem;
+    }
+
+    .drum-sheet:not(.editable) .beat-number {
+      padding-left: 0.2em;
+    }
+  }
+</style>

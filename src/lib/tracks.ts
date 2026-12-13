@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { parseDrumPatterns, type DrumPattern } from './drums';
 import { parseChordGrid, type ChordGrid } from './grid';
 import { compareNewestFirst } from './order';
 
@@ -10,6 +11,13 @@ export type Track = CollectionEntry<'tracks'>;
  * these files watched in dev, so editing them reloads the page.
  */
 const chordFiles = import.meta.glob<string>('/src/content/tracks/*/chords.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+/** Raw text of every drums.md, keyed like `chordFiles`. */
+const drumFiles = import.meta.glob<string>('/src/content/tracks/*/drums.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -48,6 +56,19 @@ export function loadChordGrid(track: Track): ChordGrid | undefined {
     return parseChordGrid(source);
   } catch (error) {
     throw new Error(`Invalid chord grid in ${file}`, { cause: error });
+  }
+}
+
+/** Parsed `drums.md` of a track, or `undefined` when the track has none. */
+export function loadDrumPatterns(track: Track): DrumPattern[] | undefined {
+  const file = trackFilePath(track, 'drums.md');
+  const source = drumFiles[file];
+  if (source === undefined) return undefined;
+
+  try {
+    return parseDrumPatterns(source);
+  } catch (error) {
+    throw new Error(`Invalid drum patterns in ${file}`, { cause: error });
   }
 }
 

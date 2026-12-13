@@ -1,0 +1,127 @@
+---
+import { DEFAULT_BPM, serializeDrumPatterns, type DrumPattern } from '../lib/drums';
+import { PAUSE_ICON, PLAY_ICON } from '../lib/icons';
+import DrumSheet from './DrumSheet.astro';
+
+interface Props {
+  patterns: DrumPattern[];
+  /** The track's tempo, played by the listen keys (`DEFAULT_BPM` when the track has none). */
+  bpm?: number;
+}
+
+const { patterns, bpm } = Astro.props;
+const tempo = bpm ?? DEFAULT_BPM;
+
+/** The sequencer, opened with this pattern and the track's tempo loaded (see src/scripts/sequencer.ts). */
+function editorUrl(pattern: DrumPattern): string {
+  const params = new URLSearchParams({ tempo: String(tempo), drums: serializeDrumPatterns([pattern]) });
+  return `${import.meta.env.BASE_URL}sequencer/#${params}`;
+}
+---
+
+<section class="drums" aria-labelledby="drums-heading" data-drum-patterns data-bpm={tempo}>
+  <h2 id="drums-heading">Batterie</h2>
+
+  <p class="intro eyebrow">
+    Une mesure en doubles croches{bpm ? `, à ${bpm} BPM` : ''}.
+    <span class="legend" aria-hidden="true">
+      <span class="mark hit"></span> coup <span class="mark accent"></span> accent
+    </span>
+  </p>
+
+  {
+    patterns.map((pattern, index) => {
+      const headingId = `drum-pattern-${index + 1}`;
+      return (
+        <article class="pattern" aria-labelledby={headingId} data-drum-pattern={JSON.stringify(pattern)}>
+          <header class="pattern-header">
+            <h3 id={headingId} class="rehearsal-mark pattern-label">
+              {pattern.label}
+            </h3>
+            <button type="button" class="key listen" data-action="listen">
+              <svg class="key-icon solid when-paused" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={PLAY_ICON} />
+              </svg>
+              <svg class="key-icon solid when-playing" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={PAUSE_ICON} />
+              </svg>
+              <span class="when-paused">Écouter</span>
+              <span class="when-playing">Arrêter</span>
+              <span class="visually-hidden">le pattern {pattern.label}</span>
+            </button>
+            <a class="key key-quiet edit" href={editorUrl(pattern)}>
+              Modifier<span class="visually-hidden"> le pattern {pattern.label} dans le séquenceur</span>
+            </a>
+          </header>
+          <DrumSheet pattern={pattern} />
+        </article>
+      );
+    })
+  }
+</section>
+
+<script>
+  import '../scripts/drum-patterns';
+</script>
+
+<style>
+  .intro {
+    margin-top: var(--space-4);
+  }
+
+  .legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-left: 0.75em;
+    white-space: nowrap;
+  }
+
+  /* The marks of the sheet, at the size of the text. */
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 0.9em;
+    block-size: 0.9em;
+  }
+
+  .mark::before {
+    content: '';
+    background: var(--color-ink);
+  }
+
+  .mark.hit::before {
+    inline-size: 56%;
+    block-size: 56%;
+    border-radius: 0.125rem;
+  }
+
+  .mark.accent {
+    margin-left: 0.6em;
+  }
+
+  .mark.accent::before {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 0.1875rem;
+  }
+
+  .pattern {
+    margin-top: var(--space-5);
+  }
+
+  .pattern-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  /* The name of the pattern, filled sun like the sections in the chord grid's sheet. */
+  .pattern-label {
+    --mark-fill: var(--color-sun);
+
+    overflow-wrap: anywhere;
+  }
+</style>

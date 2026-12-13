@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "../components/Masthead.astro";
 import RecordSleeve from "../components/RecordSleeve.astro";
+import SnareSticker from "../components/SnareSticker.astro";
 import { getTracks, trackUrl } from "../lib/tracks";
 
 const SITE_NAME = "The Listening Room";
@@ -20,6 +21,13 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
         et notes de travail.
       </p>
     </Masthead>
+    {/*
+     * An easter egg: the sequencer's snare, small, stuck on the notebook under the turntable,
+     * without a word. Found, it straightens up and taps its sticks.
+     */}
+    <a class="easter-egg" href={`${import.meta.env.BASE_URL}sequencer/`} aria-label="Séquenceur de batterie" title="Séquenceur">
+      <SnareSticker small />
+    </a>
   </header>
 
   <section class="library" aria-labelledby="library-heading">
@@ -69,11 +77,41 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
 
 <style>
   .intro {
+    position: relative;
     padding-bottom: var(--space-6);
   }
 
   h1 {
     font-size: var(--text-3xl);
+  }
+
+  /*
+   * The easter egg: a small sticker on the notebook, a little askew, in the header's bottom
+   * padding under the turntable, where neither the lede nor the library ever reaches (it is
+   * 2.4rem tall, 3rem wide at 5:4, the padding 4rem). Hovered or focused, it straightens up and
+   * grows a little, and its sticks tap (see SnareSticker.astro). No highlighter: it is not a
+   * text link.
+   */
+  .easter-egg {
+    position: absolute;
+    right: 8%;
+    bottom: var(--space-2);
+    rotate: 12deg;
+    transition:
+      rotate 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .easter-egg:hover {
+    background: none;
+  }
+
+  /* With reduced motion, it stays as it is: only the focus outline shows. */
+  @media (prefers-reduced-motion: no-preference) {
+    .easter-egg:is(:hover, :focus-visible) {
+      rotate: 0deg;
+      scale: 1.2;
+    }
   }
 
   /* A small label over the list, without the highlighter of the section headings. */

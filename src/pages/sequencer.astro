@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BackLink from '../components/BackLink.astro';
+import SnareSticker from '../components/SnareSticker.astro';
+import DrumSheet from '../components/DrumSheet.astro';
+import Masthead from '../components/Masthead.astro';
+import { PAUSE_ICON, PLAY_ICON } from '../lib/icons';
+import { emptyPattern, MAX_BPM, MIN_BPM } from '../lib/drums';
+
+/*
+ * A step sequencer to write a drum pattern of a track, one at a time: build it on the grid,
+ * listen, then export the `drums.md` to drop in the track's folder. Driven by
+ * src/scripts/sequencer.ts; the grid is rendered here empty, the script fills it from the URL
+ * or the browser's storage.
+ */
+---
+
+<BaseLayout title="Séquenceur" description="Écrire un pattern de batterie sur 16 pas et l'exporter en drums.md.">
+  <header class="intro">
+    <Masthead>
+      <BackLink slot="nav" />
+      <SnareSticker slot="object" />
+      <h1>Séquenceur</h1>
+      <p slot="after" class="lede">
+        Un clic sur un pas&nbsp;: coup, deux&nbsp;: accent, trois&nbsp;: silence. Un clic sur un instrument pour l'entendre, Espace pour lancer la lecture.
+      </p>
+    </Masthead>
+  </header>
+
+  <section aria-labelledby="patterns-heading" data-sequencer>
+    <h2 id="patterns-heading">Pattern</h2>
+
+    <div class="board">
+      <div class="controls">
+        <button type="button" class="key key-big" data-action="play">
+          <svg class="key-icon solid when-paused" viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON}></path></svg>
+          <svg class="key-icon solid when-playing" viewBox="0 0 24 24" aria-hidden="true"><path d={PAUSE_ICON}></path></svg>
+          <span class="when-paused">Écouter</span>
+          <span class="when-playing">Arrêter</span>
+        </button>
+        <label class="field">
+          <span class="eyebrow">Tempo</span>
+          <input type="number" data-field="bpm" min={MIN_BPM} max={MAX_BPM} step="1" inputmode="numeric" />
+          <span class="unit">BPM</span>
+        </label>
+        <p class="message" data-message role="status"></p>
+        <div class="tools">
+          <button type="button" class="key key-quiet" data-action="clear">Effacer</button>
+          <button type="button" class="key" data-action="download" title="Télécharger drums.md">Télécharger</button>
+          <button type="button" class="key key-quiet" data-action="copy" title="Copier drums.md">Copier</button>
+        </div>
+      </div>
+
+      <div class="scroller">
+        <DrumSheet pattern={emptyPattern()} editable />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../scripts/sequencer';
+</script>
+
+<style>
+  .intro {
+    padding-bottom: var(--space-6);
+  }
+
+  /*
+   * The controls and the grid share one width, the grid's, so the keys at the end of the row
+   * line up with its right edge. The row adds nothing to that width (`contain`): it wraps inside.
+   */
+  .board {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-block: var(--space-4) var(--space-3);
+    contain: inline-size;
+  }
+
+  /* Clear, download, copy: grouped a touch tighter than the rest of the row, pushed to its end. */
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  /* The play key is a size up, for a hand that also holds a guitar. */
+  .key-big {
+    font-size: 1rem;
+  }
+
+  /* "Tempo [120] BPM" on one line, centered with the keys around it. */
+  .field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .unit {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .field input {
+    width: 5em;
+    min-width: 0;
+    padding: 0.35em 0.6em;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  /*
+   * The grid keeps its size; on a phone it scrolls sideways inside the column. No
+   * `max-width: 100%` here: it would cap the scroller at the board's width, while its padding
+   * (room for the panel's shade, offset by the negative margin) needs that much more.
+   */
+  .scroller {
+    padding: 0.25rem 0.25rem var(--space-3);
+    margin: -0.25rem;
+    overflow-x: auto;
+  }
+
+  .message {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .message[data-tone='error']::before {
+    content: 'Erreur';
+    display: inline-block;
+    padding: 0.15em 0.6em 0.2em;
+    margin-right: 0.5em;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-sm);
+    background: var(--color-tomato);
+    font-weight: 600;
+  }
+</style>
