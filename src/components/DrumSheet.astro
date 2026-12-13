@@ -32,7 +32,7 @@ function summary({ instrument, steps }: DrumRow): string {
 <div class:list={['drum-sheet panel', { editable }]} data-drum-sheet>
   <div class="grid">
     <div class="line beat-numbers" aria-hidden="true">
-      <span></span>
+      <span class="pinned"></span>
       {beats.map((_, beat) => <span class="beat-number">{beat + 1}</span>)}
     </div>
     <ul class="lines" role="list">
@@ -42,10 +42,13 @@ function summary({ instrument, steps }: DrumRow): string {
           return (
             <li class="line">
               {editable ? (
-                <button type="button" class="instrument" data-audition={row.instrument} title="Écouter le son">
-                  <span class="name">{name}</span>
-                  <span class="visually-hidden">, écouter le son</span>
-                </button>
+                <span class="pinned">
+                  <button type="button" class="instrument" data-audition={row.instrument} title="Écouter le son">
+                    <span class="name">{name}</span>
+                    <span class="code" aria-hidden="true">{row.instrument}</span>
+                    <span class="visually-hidden">, écouter le son</span>
+                  </button>
+                </span>
               ) : (
                 <span class="instrument" aria-hidden="true">
                   <span class="name">{name}</span>
@@ -202,16 +205,54 @@ function summary({ instrument, steps }: DrumRow): string {
 
   /* ---------- Sequencer ---------- */
 
-  /* Full size whatever the width: on a phone, its scroller scrolls it sideways (see sequencer.astro). */
+  /*
+   * Steps keep their full size whatever the width. When the bar is wider than the column (tablet,
+   * phone), the panel scrolls it sideways, one beat at a time, under the instrument column pinned
+   * on its left. On a wide screen nothing scrolls, and the sheet looks the same as without it.
+   * The panel's inline padding moves inside: on the left into the pinned column, so steps slide
+   * under it rather than under a gap; on the right onto the grid, so the last beat clears the edge.
+   */
   .editable {
     --cell: 2.375rem;
+    --pad: var(--space-4);
 
     width: max-content;
-    max-width: none;
+    max-width: 100%;
+    padding-inline: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline-start: calc(var(--pad) + var(--name) + var(--beat-gap));
+    /* Two quick taps on a step make an accent: they must not zoom the page. */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .editable .grid {
+    width: max-content;
+    padding-inline-end: var(--pad);
   }
 
   .editable .line {
-    grid-template-columns: var(--name) repeat(4, calc(4 * var(--cell) + 3 * var(--step-gap)));
+    grid-template-columns: calc(var(--pad) + var(--name)) repeat(4, calc(4 * var(--cell) + 3 * var(--step-gap)));
+  }
+
+  .editable .beat {
+    scroll-snap-align: start;
+  }
+
+  /* Paper under the column, and over the gap after it, so the steps passing below stay hidden. */
+  .editable .pinned {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    min-width: 0;
+    padding-inline-start: var(--pad);
+    background: var(--color-paper);
+    box-shadow: var(--beat-gap) 0 0 var(--color-paper);
   }
 
   /* Each instrument name auditions its sound: a quiet press, like the labels of a drum machine. */
@@ -290,6 +331,33 @@ function summary({ instrument, steps }: DrumRow): string {
 
     .drum-sheet:not(.editable) .beat-number {
       padding-left: 0.2em;
+    }
+
+    /*
+     * The sequencer keeps its full-size steps and gives the room back from the names: the pinned
+     * column shows the codes, as the read-only grid does, while screen readers still hear the name.
+     */
+    .editable {
+      --name: 2.25rem;
+      --pad: var(--space-3);
+    }
+
+    .editable .name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .editable .code {
+      display: inline;
+    }
+
+    /* The code is short: the key to hear it takes the row's full height, for a fingertip. */
+    .editable button.instrument {
+      align-self: stretch;
     }
   }
 </style>
