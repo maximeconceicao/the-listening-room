@@ -5,11 +5,18 @@
  *
  * Steps are scheduled slightly ahead on the audio clock, so timing holds when the main thread
  * is busy; the step callback lights the grid when the step actually sounds.
+ *
+ * Every sound builds its own small graph of nodes, disconnected as soon as it has rung out: left
+ * connected, the nodes of a loop playing for long pile up and the browser ends up stuttering.
  */
 import { DEFAULT_BPM, STEP_COUNT, STEPS_PER_BEAT, type DrumPattern, type InstrumentCode, type Step } from '../lib/drums';
 
-/** How far ahead steps are scheduled, in seconds, and how often the scheduler wakes up, in ms. */
-const LOOKAHEAD = 0.12;
+/**
+ * How far ahead steps are scheduled, in seconds. The lead absorbs a main thread stalled for some
+ * 200 ms; an edit made while the loop plays is heard that much later at most.
+ */
+const LOOKAHEAD = 0.25;
+/** How often the scheduler wakes up, in ms. */
 const TICK = 25;
 
 const LEVEL: Record<Exclude<Step, 'rest'>, number> = { hit: 0.55, accent: 1 };
@@ -20,6 +27,13 @@ const METAL = [205.3, 304.4, 369.6, 522.7, 540, 800];
 /** Called with the step that sounds, then with `undefined` once the machine stops. */
 export type StepListener = (step: number | undefined) => void;
 
+/** The nodes of one sound, and the source that stops last: when it ends, the sound has rung out. */
+interface Hit {
+  nodes: AudioNode[];
+  last: AudioScheduledSourceNode | undefined;
+  end: number;
+}
+
 export class DrumMachine {
   #context: AudioContext | undefined;
   #output: AudioNode | undefined;
@@ -28,6 +42,8 @@ export class DrumMachine {
   #bus: GainNode | undefined;
   /** Gates of the open hi-hats, with their start time: a later hi-hat cuts them, as on a real kit. */
   #openHats: { gate: GainNode; start: number }[] = [];
+  /** The sound `#voice` is building: every node created meanwhile joins it. */
+  #hit: Hit | undefined;
 
   #pattern: DrumPattern | undefined;
   #bpm = DEFAULT_BPM;
@@ -120,9 +136,13 @@ export class DrumMachine {
     while (this.#nextTime < context.currentTime + LOOKAHEAD) {
       const step = this.#step;
       const time = this.#nextTime;
-      for (const row of pattern.rows) {
-        const value = row.steps[step];
-        if (value !== 'rest') this.#voice(row.instrument, time, LEVEL[value]);
+      // A step already gone by, the scheduler having woken up late, is dropped: played now, it
+      // would come out cut short, with a click. A step missed is heard less than a step mangled.
+      if (time >= context.currentTime) {
+        for (const row of pattern.rows) {
+          const value = row.steps[step];
+          if (value !== 'rest') this.#voice(row.instrument, time, LEVEL[value]);
+        }
       }
       setTimeout(
         () => {
@@ -135,7 +155,23 @@ export class DrumMachine {
     }
   }
 
+  /** Plays one sound at `time`, then disconnects all its nodes once its last source has ended. */
   #voice(instrument: InstrumentCode, time: number, level: number): void {
+    const hit: Hit = { nodes: [], last: undefined, end: -Infinity };
+    this.#hit = hit;
+    try {
+      this.#sound(instrument, time, level);
+    } finally {
+      this.#hit = undefined;
+    }
+    if (hit.last) {
+      hit.last.onended = () => {
+        for (const node of hit.nodes) node.disconnect();
+      };
+    }
+  }
+
+  #sound(instrument: InstrumentCode, time: number, level: number): void {
     switch (instrument) {
       case 'BD':
         return this.#drum(time, level, 150, 45, 0.11, 0.5);
@@ -157,7 +193,7 @@ export class DrumMachine {
         return;
       case 'OH': {
         this.#chokeOpenHats(time);
-        const gate = new GainNode(this.#context!, { gain: 1 });
+        const gate = this.#node(new GainNode(this.#context!, { gain: 1 }));
         gate.connect(this.#destination());
         this.#openHats.push({ gate, start: time });
         this.#metal(time, level * 0.35, 0.45, 7500, gate);
@@ -198,7 +234,7 @@ export class DrumMachine {
   /** Three quick bursts of filtered noise, then a short tail: hands clapping slightly apart. */
   #clap(time: number, level: number): void {
     const context = this.#context!;
-    const gate = new GainNode(context, { gain: 0 });
+    const gate = this.#node(new GainNode(context, { gain: 0 }));
     gate.connect(this.#destination());
     const peak = level * 0.7;
     for (let burst = 0; burst < 3; burst++) {
@@ -234,7 +270,7 @@ export class DrumMachine {
 
   /** A gain that rises in 2 ms to `peak`, then fades out in `decay` seconds. */
   #envelope(time: number, peak: number, decay: number, destination = this.#destination()): GainNode {
-    const gain = new GainNode(this.#context!, { gain: 0 });
+    const gain = this.#node(new GainNode(this.#context!, { gain: 0 }));
     gain.gain.setValueAtTime(0, time);
     gain.gain.linearRampToValueAtTime(peak, time + 0.002);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
@@ -243,7 +279,7 @@ export class DrumMachine {
   }
 
   #filter(type: BiquadFilterType, frequency: number, destination: AudioNode, Q = 1): BiquadFilterNode {
-    const filter = new BiquadFilterNode(this.#context!, { type, frequency, Q });
+    const filter = this.#node(new BiquadFilterNode(this.#context!, { type, frequency, Q }));
     filter.connect(destination);
     return filter;
   }
@@ -251,15 +287,31 @@ export class DrumMachine {
   #tone(type: OscillatorType, frequency: number, time: number, duration: number, destination: AudioNode): OscillatorNode {
     const oscillator = new OscillatorNode(this.#context!, { type, frequency });
     oscillator.connect(destination);
-    oscillator.start(time);
-    oscillator.stop(time + duration);
-    return oscillator;
+    return this.#source(oscillator, time, duration);
   }
 
   #noiseBurst(time: number, duration: number, destination: AudioNode): void {
     const source = new AudioBufferSourceNode(this.#context!, { buffer: this.#noise });
     source.connect(destination);
+    this.#source(source, time, duration);
+  }
+
+  /** Adds `node` to the sound being built, to be disconnected with it. */
+  #node<T extends AudioNode>(node: T): T {
+    this.#hit?.nodes.push(node);
+    return node;
+  }
+
+  /** Starts `source` at `time` for `duration` seconds, keeping track of which source ends last. */
+  #source<T extends AudioScheduledSourceNode>(source: T, time: number, duration: number): T {
+    this.#node(source);
     source.start(time);
     source.stop(time + duration);
+    const hit = this.#hit;
+    if (hit && time + duration >= hit.end) {
+      hit.last = source;
+      hit.end = time + duration;
+    }
+    return source;
   }
 }
