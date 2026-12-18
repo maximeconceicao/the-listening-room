@@ -1,5 +1,5 @@
 /**
- * Playback rules for a transcribed passage of the track's video: when to loop, stop or let go,
+ * Playback rules for a passage of the track's video (a section of the structure, a transcription): when to loop, stop or let go,
  * where to resume, how far along it is. Pure functions of the player's current time, so the
  * player script (src/scripts/practice.ts) only has to apply them.
  */

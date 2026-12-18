@@ -4,11 +4,20 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChordGrid from '../../components/ChordGrid.astro';
 import DrumPatterns from '../../components/DrumPatterns.astro';
+import Structure from '../../components/Structure.astro';
 import TrackHeader from '../../components/TrackHeader.astro';
 import Transcriptions from '../../components/Transcriptions.astro';
 import Transport from '../../components/Transport.astro';
 import YouTubePlayer from '../../components/YouTubePlayer.astro';
-import { getTracks, hasNotes, loadChordGrid, loadDrumPatterns, loadTranscriptions, type Track } from '../../lib/tracks';
+import {
+  getTracks,
+  hasNotes,
+  loadChordGrid,
+  loadDrumPatterns,
+  loadStructure,
+  loadTranscriptions,
+  type Track,
+} from '../../lib/tracks';
 
 export const getStaticPaths = (async () => {
   const tracks = await getTracks();
@@ -24,9 +33,10 @@ const { title, artist, youtube, bpm } = track.data;
 const transcriptions = loadTranscriptions(track);
 const grid = loadChordGrid(track);
 const drumPatterns = loadDrumPatterns(track);
+const structure = loadStructure(track);
 const showNotes = hasNotes(track);
-/** Passages to play in the page's video bring the transport along. */
-const hasPassages = Boolean(youtube) && transcriptions.some(({ start }) => start);
+/** Passages to play in the page's video (sections, timecoded transcriptions) bring the transport along. */
+const hasPassages = Boolean(youtube) && (structure !== undefined || transcriptions.some(({ start }) => start));
 const { Content } = await render(track);
 ---
 
@@ -35,6 +45,8 @@ const { Content } = await render(track);
     <TrackHeader track={track} />
 
     {youtube && <YouTubePlayer videoId={youtube} title={`${title} — ${artist}`} />}
+
+    {youtube && structure && <Structure sections={structure} youtube={youtube} />}
 
     {transcriptions.length > 0 && <Transcriptions track={track} transcriptions={transcriptions} />}
 

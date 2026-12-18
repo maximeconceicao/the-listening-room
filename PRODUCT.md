@@ -19,7 +19,7 @@ All devices matter (desktop or laptop, tablet on a music stand, phone); none tak
 
 ## Product Purpose
 
-A digital garden for studying music: each track gets a page with its metadata (key, scales, tempo, time signature, tuning, capo), a chord grid and song structure, ASCII guitar transcriptions synced to timecodes in a YouTube video, and personal working notes. The library page lists every track, sorted by the date it was added. Success means the owner can quickly find a track and practice or study it without friction.
+A digital garden for studying music: each track gets a page with its metadata (key, scales, tempo, time signature, tuning, capo), a chord grid and its form, the song structure (intro, verse, chorus… timed in the video), ASCII guitar transcriptions synced to timecodes in a YouTube video, and personal working notes. The library page lists every track, sorted by the date it was added. Success means the owner can quickly find a track and practice or study it without friction.
 
 ## Positioning
 
@@ -27,7 +27,7 @@ A personal, curated working notebook rather than a public tab database: the cont
 
 ## Operating Context
 
-- New tracks are added by creating a folder `artist--title` in `src/content/tracks/` with an `index.md` (frontmatter + notes), an optional `chords.md`, and `tabs/*.txt` ASCII tabs: exports of Guitar Pro files for long transcriptions, or files written in the tab editor page for short ones (riffs, phrases, fixes).
+- New tracks are added by creating a folder `artist--title` in `src/content/tracks/` with an `index.md` (frontmatter + notes), an optional `chords.md`, `drums.md` and `structure.md`, and `tabs/*.txt` ASCII tabs: exports of Guitar Pro files for long transcriptions, or files written in the tab editor page for short ones (riffs, phrases, fixes).
 - Two in-browser tools write content files without a backend: the sequencer (`drums.md`) and the tab editor (`tabs/*.txt`). Their work in progress stays in the browser; the owner downloads or copies the file and commits it.
 - Practice happens alongside the instrument, with the page's YouTube player playing the passage a transcription covers (start and end timecodes).
 

@@ -28,4 +28,4 @@ Morceau d'exemple pour illustrer le format d'une fiche. **À supprimer** une foi
 - Enchaînements II–V–I majeur puis mineur.
 - Viser les tierces sur les changements d'accords.
 
-> Les relevés ci-dessus sont des phrases inventées, pas des transcriptions, et leurs timecodes sont arbitraires.
+> Les relevés ci-dessus sont des phrases inventées, pas des transcriptions, et leurs timecodes sont arbitraires, comme ceux de la structure.

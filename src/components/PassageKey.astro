@@ -1,0 +1,80 @@
+---
+import { PAUSE_ICON, PLAY_ICON } from '../lib/icons';
+import { toSeconds } from '../lib/timecode';
+import TimecodeRange from './TimecodeRange.astro';
+
+/**
+ * The key that plays a transcription's passage in the page's video, and pauses it when pressed
+ * again; driven by src/scripts/practice.ts.
+ */
+interface Props {
+  /** The track's YouTube video ID. */
+  youtube: string;
+  /** What plays, as the transport shows it. */
+  title: string;
+  /** Timecodes, as written in the content. */
+  start: string;
+  end?: string;
+}
+
+const { youtube, title, start, end } = Astro.props;
+const startSeconds = toSeconds(start);
+---
+
+<div
+  class="passage"
+  data-passage
+  data-title={title}
+  data-start={startSeconds}
+  data-end={end ? toSeconds(end) : undefined}
+>
+  {/* Until the player is ready, or if it fails to load: open the passage on YouTube. */}
+  <a
+    class="key timecode passage-link"
+    href={`https://www.youtube.com/watch?v=${youtube}&t=${startSeconds}s`}
+    target="_blank"
+    rel="noopener"
+  >
+    <svg class="key-icon solid" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PLAY_ICON} />
+    </svg>
+    <span>
+      <span class="visually-hidden">Écouter sur YouTube, </span>
+      <TimecodeRange start={start} end={end} />
+    </span>
+  </a>
+  {/* Once the player is ready: play the passage here, press again to pause. */}
+  <button type="button" class="key timecode passage-toggle" data-action="toggle">
+    <svg class="key-icon solid when-paused" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PLAY_ICON} />
+    </svg>
+    <svg class="key-icon solid when-playing" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PAUSE_ICON} />
+    </svg>
+    <span>
+      <span class="visually-hidden" data-verb>
+        Écouter,{' '}
+      </span>
+      <TimecodeRange start={start} end={end} />
+    </span>
+  </button>
+</div>
+
+<style>
+  /*
+   * Transport key (see `.key` in global.css): press it to play the passage, again to pause.
+   * The link to YouTube stands in for it until the player is ready (see src/scripts/practice.ts).
+   */
+  .timecode {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .passage-toggle,
+  :global(:root[data-player='ready']) .passage-link {
+    display: none;
+  }
+
+  :global(:root[data-player='ready']) .passage-toggle {
+    display: inline-flex;
+  }
+</style>

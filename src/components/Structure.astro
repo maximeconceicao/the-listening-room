@@ -1,0 +1,244 @@
+---
+import { PAUSE_ICON, PLAY_ICON } from '../lib/icons';
+import type { SectionKind, SongSection } from '../lib/structure';
+import { formatTimecode } from '../lib/timecode';
+
+interface Props {
+  sections: SongSection[];
+  /** The track's YouTube video ID: every section plays in it. */
+  youtube: string;
+}
+
+const { sections, youtube } = Astro.props;
+/** The parser never returns an empty structure: it needs a section before `Fin`. */
+const length = sections[sections.length - 1].end - sections[0].start;
+
+/**
+ * The fill of each kind of section, the same on every track: the sections that carry the song
+ * (refrain, theme) in sun, the frame (intro, outro) in pilot off. The name is always written
+ * on it, so nothing rests on color alone.
+ */
+const FILLS: Record<SectionKind, string> = {
+  Intro: 'var(--color-off)',
+  Couplet: 'var(--color-sky)',
+  'Pré-refrain': 'var(--color-cream)',
+  Refrain: 'var(--color-sun)',
+  Pont: 'var(--color-tangerine)',
+  Thème: 'var(--color-sun)',
+  Solo: 'var(--color-mint)',
+  Interlude: 'var(--color-paper)',
+  Break: 'var(--color-tomato)',
+  Outro: 'var(--color-off)',
+};
+
+/** What the transport shows while a section plays. */
+function passageTitle({ kind, note }: SongSection): string {
+  return note ? `${kind} — ${note}` : kind;
+}
+---
+
+<section class="structure" aria-labelledby="structure-heading">
+  <h2 id="structure-heading">Structure</h2>
+
+  {/* The song from top to bottom, each section as tall as its share of it, its note beside it. */}
+  <ol class="timeline" role="list">
+    {
+      sections.map((section) => {
+        const start = formatTimecode(section.start);
+        const end = formatTimecode(section.end);
+        return (
+          <li
+            class="row"
+            style={{ '--fill': FILLS[section.kind], '--share': (section.end - section.start) / length }}
+            data-passage
+            data-title={passageTitle(section)}
+            data-start={section.start}
+            data-end={section.end}
+          >
+            {/* Until the player is ready, or if it fails to load: the section opens on YouTube. */}
+            <a
+              class="segment passage-link"
+              href={`https://www.youtube.com/watch?v=${youtube}&t=${section.start}s`}
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="name">
+                <span class="visually-hidden">Écouter sur YouTube, </span>
+                {section.kind}
+              </span>
+              <span class="time">
+                {start}
+                <span class="visually-hidden"> à {end}</span>
+              </span>
+            </a>
+            {/* Once the player is ready: the section plays here, press again to pause (see src/scripts/practice.ts). */}
+            <button type="button" class="segment passage-toggle" data-action="toggle">
+              <span class="name">
+                <span class="visually-hidden" data-verb>
+                  Écouter,{' '}
+                </span>
+                {section.kind}
+              </span>
+              <span class="time">
+                <span class="icons" aria-hidden="true">
+                  <svg class="icon when-paused" viewBox="0 0 24 24">
+                    <path d={PLAY_ICON} />
+                  </svg>
+                  <svg class="icon when-playing" viewBox="0 0 24 24">
+                    <path d={PAUSE_ICON} />
+                  </svg>
+                </span>
+                {start}
+                <span class="visually-hidden"> à {end}</span>
+              </span>
+            </button>
+            {section.note && <p class="note">{section.note}</p>}
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>
+
+<style>
+  /* The strip on the left, the notes beside it. */
+  .timeline {
+    display: grid;
+    grid-template-columns: minmax(10rem, 16rem) 1fr;
+    column-gap: var(--space-4);
+    max-width: 48rem;
+    margin-top: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* As tall as the section's share of the song, enough for its name at least. */
+  .row {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    min-height: max(3rem, calc(var(--share) * 36rem));
+  }
+
+  /*
+   * One strip of sticker paper cut into the sections: the outline around the whole strip,
+   * 2px ink lines between the sections.
+   */
+  .segment {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-inline: var(--line);
+    border-top: 2px solid var(--color-ink);
+    background: var(--fill);
+    color: var(--color-ink);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .row:first-child .segment {
+    border-top: var(--line);
+    border-start-start-radius: var(--radius);
+    border-start-end-radius: var(--radius);
+  }
+
+  .row:last-child .segment {
+    border-bottom: var(--line);
+    border-end-start-radius: var(--radius);
+    border-end-end-radius: var(--radius);
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .time {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    padding-block: var(--space-2);
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* Pressing a section plays it: the strip lightens under the pointer, like a key. */
+  button.segment {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .segment:hover {
+      background: color-mix(in oklab, var(--fill), white 22%);
+    }
+  }
+
+  /* The focus ring stays inside the section, off the ink lines between sections. */
+  .segment:focus-visible {
+    outline-offset: -6px;
+  }
+
+  /* The section on the transport, playing or paused, is marked by an ink bar along its left edge. */
+  .segment:is([data-state='playing'], [data-state='paused']) {
+    box-shadow: inset 0.375rem 0 0 var(--color-ink);
+  }
+
+  /*
+   * The play icon shows on the section under the pointer or the focus, the pause icon on the one
+   * that plays. Both keep their room when hidden, so the timecode never moves.
+   */
+  .icons {
+    display: inline-grid;
+  }
+
+  .icon {
+    grid-area: 1 / 1;
+    inline-size: 0.875em;
+    block-size: 0.875em;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+
+  .segment:not(:hover, :focus-visible) .when-paused,
+  .segment[data-state='playing'] .when-paused,
+  .segment:not([data-state='playing']) .when-playing {
+    visibility: hidden;
+  }
+
+  /* The link to YouTube stands in for the button until the player is ready. */
+  .passage-toggle,
+  :global(:root[data-player='ready']) .passage-link {
+    display: none;
+  }
+
+  :global(:root[data-player='ready']) .passage-toggle {
+    display: flex;
+  }
+
+  @media (max-width: 36rem) {
+    .timeline {
+      grid-template-columns: 8.5rem 1fr;
+      column-gap: var(--space-3);
+    }
+
+    .segment {
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+  }
+</style>

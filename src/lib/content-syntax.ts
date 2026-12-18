@@ -1,6 +1,7 @@
 /**
- * What the parsers of a track's files (`chords.md`, `drums.md`) share: the error they throw, the
- * fenced block they read, and the `[Label]` lines that start a section or a pattern.
+ * What the parsers of a track's files (`chords.md`, `drums.md`, `structure.md`) share: the error
+ * they throw, the fenced block they read, and the `[Label]` lines that start a section of the grid
+ * or a drum pattern.
  */
 
 /** A mistake in a content file, its message prefixed with the line number when it points at one. */

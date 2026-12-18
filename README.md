@@ -24,6 +24,7 @@ src/content/tracks/bill-evans--waltz-for-debby/
   index.md        ← métadonnées (frontmatter) + notes personnelles
   chords.md       ← grille d'accords et structure (facultatif)
   drums.md        ← patterns de batterie sur 16 pas (facultatif)
+  structure.md    ← sections du morceau dans la vidéo : intro, couplet, refrain… (facultatif)
   tabs/
     theme.gp      ← source Guitar Pro (jamais publiée par le site)
     theme.txt     ← export ASCII, affiché sur la fiche
@@ -138,6 +139,30 @@ Instruments : `BD` grosse caisse, `SD` caisse claire, `RS` rimshot, `CP` clap, `
 
 Sur la fiche, chaque pattern a une touche « Écouter » qui le joue en boucle au `bpm` du morceau (100 sans `bpm`), avec des sons de boîte à rythmes synthétisés dans le navigateur.
 
+### `structure.md`
+
+La structure s'écrit dans un bloc ` ```structure ` ; tout ce qui est hors du bloc est ignoré. Une ligne par section : où elle commence dans la vidéo, ce qu'elle est, puis une note facultative. Elle demande un `youtube`.
+
+````md
+```structure
+0:00   Intro   vamp en Sol mineur
+0:35   Thème   Miles, sourdine
+1:55   Solo    Cannonball
+7:35   Thème
+8:50   Outro
+10:30  Fin
+```
+````
+
+| Syntaxe            | Signification                                                                                                     |
+| :----------------- | :---------------------------------------------------------------------------------------------------------------- |
+| `0:35`             | Début de la section (m:ss ou h:mm:ss). Chaque section finit où commence la suivante : les timecodes vont croissant. |
+| `Thème`            | Ce qu'est la section : `Intro`, `Couplet`, `Pré-refrain`, `Refrain`, `Pont`, `Thème`, `Solo`, `Interlude`, `Break` ou `Outro`. Majuscules indifférentes. |
+| `Miles, sourdine`  | Note libre, facultative : le reste de la ligne.                                                                   |
+| `10:30 Fin`        | Dernière ligne, obligatoire : la fin de la dernière section.                                                      |
+
+Sur la fiche, la structure suit la vidéo : une frise verticale où chaque section est aussi haute que sa part du morceau, d'une couleur par type de section, avec son début et sa note à côté. Cliquer sur une section la lance dans la vidéo ; le lecteur permet ensuite de la boucler ou de la ralentir.
+
 #### Le séquenceur
 
 La page `/sequencer/` sert à écrire ces fichiers sans taper la syntaxe, un pattern à la fois : une grille de 16 pas par instrument, la lecture en boucle, puis le téléchargement ou la copie du `drums.md` à poser dans le dossier du morceau. Pour un fichier à plusieurs patterns, on les écrit l'un après l'autre et on les met à la suite dans le même bloc. Sur une fiche, la touche « Modifier » d'un pattern l'ouvre dans le séquenceur au tempo du morceau. Le travail en cours reste dans le navigateur d'une visite à l'autre.
@@ -148,7 +173,8 @@ Le build échoue avec un message explicite si :
 - un champ du frontmatter est invalide (URL YouTube au lieu de l'ID, `end` avant `start`…) ;
 - un fichier `.txt` déclaré est introuvable ;
 - la grille est mal formée (section inconnue dans `form:`, mesure vide…). Le message donne le numéro de ligne ;
-- un pattern de batterie est mal formé (instrument inconnu, autre chose que 16 pas…). Le message donne aussi le numéro de ligne.
+- un pattern de batterie est mal formé (instrument inconnu, autre chose que 16 pas…). Le message donne aussi le numéro de ligne ;
+- la structure est mal formée (section inconnue, timecodes qui ne croissent pas, ligne `Fin` absente…) ou le morceau n'a pas de `youtube`. Le message donne aussi le numéro de ligne.
 
 ## Structure du code
 
@@ -156,18 +182,19 @@ Le build échoue avec un message explicite si :
 src/
   content.config.ts     schéma du frontmatter
   lib/
-    tracks.ts           accès aux morceaux, chargement de chords.md et des .txt
-    content-syntax.ts   bloc ``` et erreurs avec numéro de ligne, communs aux deux parseurs (testé dans content-syntax.test.ts)
+    tracks.ts           accès aux morceaux, chargement de chords.md, drums.md, structure.md et des .txt
+    content-syntax.ts   bloc ``` et erreurs avec numéro de ligne, communs aux parseurs (testé dans content-syntax.test.ts)
     grid.ts             parseur de grille (testé dans grid.test.ts)
     drums.ts            lecture et écriture des patterns de batterie (testé dans drums.test.ts)
+    structure.ts        parseur de la structure (testé dans structure.test.ts)
     tab.ts              lecture, écriture et édition des tablatures ASCII (testé dans tab.test.ts)
     timecode.ts         conversion des timecodes (testé dans timecode.test.ts)
     passage.ts          règles de lecture d'un passage : fin, boucle, reprise, vitesse (testé dans passage.test.ts)
     facts.ts            infos de jeu affichées dans l'en-tête et au-dessus des relevés (testé dans facts.test.ts)
     order.ts            ordre de la bibliothèque, stable pour les ajouts du même jour (testé dans order.test.ts)
-  components/           en-tête et platine, vinyle, lien retour, fiche technique (tonalité, tempo…), vidéo, relevés, lecteur, grille, batterie
+  components/           en-tête et platine, vinyle, lien retour, fiche technique (tonalité, tempo…), vidéo, structure, relevés, touche de passage, lecteur, grille, batterie
   scripts/
-    practice.ts         pilotage du lecteur YouTube par les touches des relevés et le lecteur
+    practice.ts         pilotage du lecteur YouTube par les touches des sections, des relevés et le lecteur
     keyboard.ts         la touche Espace qui lance et arrête la lecture, commune à la fiche et au séquenceur
     drum-machine.ts     boîte à rythmes Web Audio, partagée par les fiches et le séquenceur
     drum-sheet.ts       allume le pas joué sur une grille de batterie

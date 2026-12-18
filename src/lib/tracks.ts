@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { parseDrumPatterns, type DrumPattern } from './drums';
 import { parseChordGrid, type ChordGrid } from './grid';
 import { compareNewestFirst } from './order';
+import { parseStructure, type SongSection } from './structure';
 
 export type Track = CollectionEntry<'tracks'>;
 
@@ -18,6 +19,13 @@ const chordFiles = import.meta.glob<string>('/src/content/tracks/*/chords.md', {
 
 /** Raw text of every drums.md, keyed like `chordFiles`. */
 const drumFiles = import.meta.glob<string>('/src/content/tracks/*/drums.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+/** Raw text of every structure.md, keyed like `chordFiles`. */
+const structureFiles = import.meta.glob<string>('/src/content/tracks/*/structure.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -69,6 +77,23 @@ export function loadDrumPatterns(track: Track): DrumPattern[] | undefined {
     return parseDrumPatterns(source);
   } catch (error) {
     throw new Error(`Invalid drum patterns in ${file}`, { cause: error });
+  }
+}
+
+/**
+ * Parsed `structure.md` of a track, or `undefined` when the track has none. Its timecodes play
+ * in the track's video, so a structure without a `youtube` video ID fails the build.
+ */
+export function loadStructure(track: Track): SongSection[] | undefined {
+  const file = trackFilePath(track, 'structure.md');
+  const source = structureFiles[file];
+  if (source === undefined) return undefined;
+  if (!track.data.youtube) throw new Error(`Invalid structure in ${file}: its timecodes require a "youtube" video ID`);
+
+  try {
+    return parseStructure(source);
+  } catch (error) {
+    throw new Error(`Invalid structure in ${file}`, { cause: error });
   }
 }
 

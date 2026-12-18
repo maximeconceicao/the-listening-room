@@ -1,7 +1,7 @@
 /**
  * Practicing passages with the page's YouTube player (see YouTubePlayer.astro).
  *
- * Each passage key (`[data-passage]`, Transcriptions.astro) plays its passage and pauses it when
+ * Each passage key (`[data-passage]`, PassageKey.astro: a section of the structure, a transcription) plays its passage and pauses it when
  * pressed again. The transport (`[data-transport]`, Transport.astro) appears with the first
  * passage played and controls the current one: previous and next, back to its start, play and
  * pause (also the Space bar), loop, speed. A passage pauses at its end, or starts over when
