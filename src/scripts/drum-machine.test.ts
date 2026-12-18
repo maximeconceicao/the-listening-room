@@ -1,78 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyPattern, INSTRUMENTS, STEP_COUNT, type DrumPattern } from '../lib/drums';
 import { DrumMachine } from './drum-machine';
-
-/*
- * Node has no Web Audio: a stand-in that records what the machine does with its nodes, and an
- * audio clock the test moves by hand.
- */
-let clock = 0;
-/** Every node created, in order. */
-let created: FakeNode[] = [];
-
-const param = () => ({
-  setValueAtTime: () => undefined,
-  linearRampToValueAtTime: () => undefined,
-  exponentialRampToValueAtTime: () => undefined,
-  setTargetAtTime: () => undefined,
-});
-
-class FakeNode {
-  connected = false;
-  constructor() {
-    created.push(this);
-  }
-  connect<T>(destination: T): T {
-    this.connected = true;
-    return destination;
-  }
-  disconnect(): void {
-    this.connected = false;
-  }
-}
-
-class FakeGain extends FakeNode {
-  gain = param();
-}
-
-/** An oscillator or a buffer source. */
-class FakeScheduled extends FakeNode {
-  startAt = 0;
-  stopAt = 0;
-  onended: (() => void) | null = null;
-  frequency = param();
-  start(time: number): void {
-    this.startAt = time;
-  }
-  stop(time: number): void {
-    this.stopAt = time;
-  }
-}
-
-class FakeContext {
-  sampleRate = 100;
-  destination = {};
-  get currentTime(): number {
-    return clock;
-  }
-  createBuffer(_channels: number, length: number) {
-    return { getChannelData: () => new Float32Array(length) };
-  }
-  resume(): Promise<void> {
-    return Promise.resolve();
-  }
-}
+import { audio, sources, stubWebAudio } from './fake-web-audio';
 
 beforeEach(() => {
-  clock = 0;
-  created = [];
   vi.useFakeTimers();
-  vi.stubGlobal('AudioContext', FakeContext);
-  vi.stubGlobal('GainNode', FakeGain);
-  vi.stubGlobal('DynamicsCompressorNode', FakeNode);
-  vi.stubGlobal('BiquadFilterNode', FakeNode);
-  vi.stubGlobal('OscillatorNode', FakeScheduled);
-  vi.stubGlobal('AudioBufferSourceNode', FakeScheduled);
+  stubWebAudio();
 });
 
 afterEach(() => {
@@ -80,17 +13,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const sources = (nodes: FakeNode[]) => nodes.filter((node): node is FakeScheduled => node instanceof FakeScheduled);
-
 describe('DrumMachine', () => {
   it.each(INSTRUMENTS.map(({ code }) => code))('disconnects every node of a %s once its last source has ended', (code) => {
     const machine = new DrumMachine();
     machine.trigger('BD'); // Builds the audio context and its master output first.
-    const [compressor, master] = created;
-    created = [];
+    const [compressor, master] = audio.created;
+    audio.created = [];
 
     machine.trigger(code);
-    const nodes = [...created];
+    const nodes = [...audio.created];
     const ending = sources(nodes).filter((source) => source.onended);
 
     expect(nodes.length).toBeGreaterThan(0);
@@ -114,15 +45,15 @@ describe('DrumMachine', () => {
     // At 120 BPM a step lasts 0.125 s: steps 0 and 1 fall at 0.05 and 0.175, step 2 at 0.3.
     machine.play(pattern, 120, listener);
     // The bus of the loop, made right after the context's compressor and master.
-    const bus = created[2];
-    created = [];
+    const bus = audio.created[2];
+    audio.created = [];
 
     // The main thread stalls: the scheduler wakes up 0.05 s after step 2 should have sounded.
-    clock = 0.35;
+    audio.clock = 0.35;
     vi.advanceTimersByTime(25);
 
     // Step 2 is dropped; the next two, still ahead, sound.
-    const starts = [...new Set(sources(created).map((source) => source.startAt))].sort((a, b) => a - b);
+    const starts = [...new Set(sources(audio.created).map((source) => source.startAt))].sort((a, b) => a - b);
     expect(starts).toHaveLength(2);
     expect(starts[0]).toBeCloseTo(0.425);
     expect(starts[1]).toBeCloseTo(0.55);
@@ -132,8 +63,8 @@ describe('DrumMachine', () => {
     expect(listener).toHaveBeenCalledWith(2);
 
     // The hits played on the loop's bus clean up after themselves, and leave the bus in place.
-    for (const source of sources(created)) source.onended?.();
-    expect(created.filter((node) => node.connected)).toEqual([]);
+    for (const source of sources(audio.created)) source.onended?.();
+    expect(audio.created.filter((node) => node.connected)).toEqual([]);
     expect(bus.connected).toBe(true);
     machine.stop();
   });

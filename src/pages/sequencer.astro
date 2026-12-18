@@ -4,18 +4,18 @@ import BackLink from '../components/BackLink.astro';
 import SnareSticker from '../components/SnareSticker.astro';
 import DrumSheet from '../components/DrumSheet.astro';
 import Masthead from '../components/Masthead.astro';
-import { PAUSE_ICON, PLAY_ICON } from '../lib/icons';
+import { CHEVRON_ICON, PAUSE_ICON, PLAY_ICON } from '../lib/icons';
 import { emptyPattern, MAX_BPM, MIN_BPM } from '../lib/drums';
 
 /*
  * A step sequencer to write a drum pattern of a track, one at a time: build it on the grid,
- * listen, then export the `drums.md` to drop in the track's folder. Driven by
- * src/scripts/sequencer.ts; the grid is rendered here empty, the script fills it from the URL
- * or the browser's storage.
+ * listen, then export the `drums.md` to drop in the track's folder, or the bar as a WAV loop.
+ * Driven by src/scripts/sequencer.ts; the grid is rendered here empty, the script fills it from
+ * the URL or the browser's storage.
  */
 ---
 
-<BaseLayout title="Séquenceur" description="Écrire un pattern de batterie sur 16 pas et l'exporter en drums.md.">
+<BaseLayout title="Séquenceur" description="Écrire un pattern de batterie sur 16 pas et l'exporter en drums.md ou en boucle audio WAV.">
   <header class="intro">
     <Masthead>
       <BackLink slot="nav" />
@@ -48,7 +48,27 @@ import { emptyPattern, MAX_BPM, MIN_BPM } from '../lib/drums';
         <p class="message" data-message role="status"></p>
         <div class="tools">
           <button type="button" class="key key-quiet" data-action="clear">Effacer</button>
-          <button type="button" class="key" data-action="download" title="Télécharger drums.md">Télécharger</button>
+          <div class="download" data-download>
+            <button
+              type="button"
+              class="key"
+              data-action="download"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="download-menu"
+            >
+              Télécharger
+              <svg class="key-icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d={CHEVRON_ICON}></path></svg>
+            </button>
+            <div class="menu" id="download-menu" role="menu" aria-label="Format du téléchargement" hidden>
+              <button type="button" class="menu-item" role="menuitem" tabindex="-1" data-action="download-text">
+                Texte <span class="menu-hint">.md</span>
+              </button>
+              <button type="button" class="menu-item" role="menuitem" tabindex="-1" data-action="download-audio">
+                Audio <span class="menu-hint">.wav</span>
+              </button>
+            </div>
+          </div>
           <button type="button" class="key key-quiet" data-action="copy" title="Copier drums.md">Copier</button>
         </div>
       </div>
@@ -101,6 +121,69 @@ import { emptyPattern, MAX_BPM, MIN_BPM } from '../lib/drums';
     align-items: center;
     gap: var(--space-2);
     margin-inline-start: auto;
+  }
+
+  /*
+   * Download opens a small menu of the two formats under it, over what follows: a paper card
+   * lifted off the page, like the transport bar on a phone.
+   */
+  .download {
+    position: relative;
+  }
+
+  .key[aria-expanded] .chevron {
+    transition: rotate 120ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .key[aria-expanded='true'] .chevron {
+    rotate: 180deg;
+  }
+
+  .menu {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-2));
+    inset-inline-start: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 100%;
+    padding: var(--space-1);
+    border: var(--line);
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    box-shadow: var(--lift);
+  }
+
+  .menu[hidden] {
+    display: none;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.55em 0.75em;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink);
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .menu-item:hover,
+  .menu-item:focus-visible {
+    background: var(--color-off);
+  }
+
+  .menu-hint {
+    font-weight: 500;
+    color: var(--color-muted);
   }
 
   /* The play key is a size up, for a hand that also holds a guitar. */

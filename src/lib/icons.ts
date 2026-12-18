@@ -32,3 +32,6 @@ export const UNDO_ICON = 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11';
 
 /** Erases the symbol before the cursor. */
 export const BACKSPACE_ICON = 'M9 5.5h11v13H9l-6-6.5Zm3.5 4 5 5m0-5-5 5';
+
+/** Opens a menu under its key. */
+export const CHEVRON_ICON = 'M6 9.5l6 6 6-6';

@@ -1,6 +1,6 @@
 /**
  * The sequencer page (src/pages/sequencer.astro): edit one drum pattern on the grid, listen to
- * it, and export it as a `drums.md`.
+ * it, and export it as a `drums.md`, or as a WAV file of one bar that loops seamlessly.
  *
  * The pattern comes, in that order, from the URL (`#tempo=…&drums=…`, set by the "Modifier" key
  * of a pattern on a track's page), from this browser's storage (the last session), or starts
@@ -21,9 +21,11 @@ import {
   withAllInstruments,
   type DrumPattern,
 } from '../lib/drums';
+import { encodeWav } from '../lib/wav';
 import { DrumMachine } from './drum-machine';
 import { stepLight } from './drum-sheet';
 import { isPageSpace } from './keyboard';
+import { renderLoop, SAMPLE_RATE } from './render-pattern';
 import { snarePlayer } from './snare-sticker';
 
 const STORAGE_KEY = 'the-listening-room:sequencer';
@@ -47,6 +49,10 @@ function setUp(root: HTMLElement): void {
   const playKey = find<HTMLButtonElement>('[data-action="play"]');
   const bpmInput = find<HTMLInputElement>('[data-field="bpm"]');
   const message = find<HTMLElement>('[data-message]');
+  const download = find<HTMLElement>('[data-download]');
+  const menuKey = find<HTMLButtonElement>('[data-action="download"]');
+  const menu = find<HTMLElement>('[role="menu"]');
+  const menuItems = [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
   const sheet = find<HTMLElement>('[data-drum-sheet]');
   const cells = [...sheet.querySelectorAll<HTMLButtonElement>('button.step')];
   const light = stepLight(sheet);
@@ -69,7 +75,21 @@ function setUp(root: HTMLElement): void {
       case 'play':
         return togglePlay();
       case 'download':
-        return download();
+        // Opened with the keyboard, the focus goes to the first item. Clicked with the mouse, the key
+        // lets go of the focus, as a cell of the grid does: on the key, Space would open and close
+        // the menu, and in it download a file, instead of playing the pattern.
+        if (menu.hidden) openMenu(event.detail === 0 ? 0 : undefined);
+        else closeMenu(event.detail === 0);
+        if (event.detail > 0) menuKey.blur();
+        return;
+      case 'download-text':
+        // Chosen with the keyboard, the focus goes back to the key; with the mouse, it lets go, so
+        // that Space plays the pattern again.
+        closeMenu(event.detail === 0);
+        return downloadText();
+      case 'download-audio':
+        closeMenu(event.detail === 0);
+        return void downloadAudio();
       case 'copy':
         return copy();
     }
@@ -156,20 +176,103 @@ function setUp(root: HTMLElement): void {
     togglePlay();
   });
 
+  // ---------- Download menu ----------
+
+  /** Opens the menu of the formats, the focus on its item at `index` (-1: the last), if any. */
+  function openMenu(index: number | undefined): void {
+    menu.hidden = false;
+    menuKey.setAttribute('aria-expanded', 'true');
+    if (index !== undefined) menuItems.at(index)?.focus();
+  }
+
+  function closeMenu(focusKey: boolean): void {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    menuKey.setAttribute('aria-expanded', 'false');
+    if (focusKey) menuKey.focus();
+  }
+
+  // Down and Up open the menu from its key, on the first item and on the last.
+  menuKey.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    openMenu(event.key === 'ArrowDown' ? 0 : -1);
+  });
+
+  // Escape closes it, wherever the focus is: opened with the mouse, the menu doesn't hold it. The
+  // focus goes back to the key only from the menu, so that Space plays again after the mouse.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || menu.hidden) return;
+    event.preventDefault();
+    closeMenu(download.contains(document.activeElement));
+  });
+
+  // In the menu, the arrows move through the items; Tab closes it, and goes on from the key.
+  menu.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') {
+      closeMenu(true);
+      return;
+    }
+    const index = menuItems.indexOf(event.target as HTMLButtonElement);
+    const count = menuItems.length;
+    const moves: Record<string, number> = {
+      ArrowDown: (index + 1) % count,
+      ArrowUp: (index + count - 1) % count,
+      Home: 0,
+      End: count - 1,
+    };
+    const move = moves[event.key];
+    if (move === undefined) return;
+    event.preventDefault();
+    menuItems[move].focus();
+  });
+
+  // A click anywhere else closes it.
+  document.addEventListener('click', (event) => {
+    if (!download.contains(event.target as Node)) closeMenu(false);
+  });
+
   // ---------- Export ----------
 
   function exported(): string {
     return serializeDrumPatterns([state.pattern]);
   }
 
-  function download(): void {
-    const url = URL.createObjectURL(new Blob([exported()], { type: 'text/markdown' }));
+  function downloadText(): void {
+    saveFile(new Blob([exported()], { type: 'text/markdown' }), 'drums.md');
+  }
+
+  /** Whether a bar is being rendered: chosen again meanwhile, Audio does nothing. */
+  let rendering = false;
+
+  /** Renders one bar of the pattern, offline, and saves it as a WAV file named after its tempo. */
+  async function downloadAudio(): Promise<void> {
+    if (rendering) return;
+    if (typeof OfflineAudioContext === 'undefined') {
+      say("L'export audio est indisponible dans ce navigateur.", 'error');
+      return;
+    }
+    const name = `drums-${state.bpm}bpm.wav`;
+    rendering = true;
+    say('Rendu de la boucle…');
+    try {
+      const samples = await renderLoop(state.pattern, state.bpm);
+      saveFile(new Blob([encodeWav(samples, SAMPLE_RATE)], { type: 'audio/wav' }), name);
+    } catch {
+      say("L'export audio a échoué.", 'error');
+    } finally {
+      rendering = false;
+    }
+  }
+
+  function saveFile(blob: Blob, name: string): void {
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'drums.md';
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    say('Fichier drums.md téléchargé.');
+    say(`Fichier ${name} téléchargé.`);
   }
 
   function copy(): void {

@@ -1,0 +1,229 @@
+/*
+ * The voices of the drum machine, every one synthesized with the Web Audio API (no samples to
+ * load). They play into any audio context: the live one of the drum machine (drum-machine.ts), or
+ * an offline one that renders a pattern to a file (render-pattern.ts).
+ *
+ * Every sound builds its own small graph of nodes, disconnected as soon as it has rung out: left
+ * connected, the nodes of a loop playing for long pile up and the browser ends up stuttering.
+ */
+import type { InstrumentCode, Step } from '../lib/drums';
+
+export const LEVEL: Record<Exclude<Step, 'rest'>, number> = { hit: 0.55, accent: 1 };
+
+/** How long the crash rings, in seconds. */
+const CRASH_DECAY = 1.4;
+
+/** How long the longest sound rings, in seconds: the crash. */
+export const LONGEST_DECAY = CRASH_DECAY;
+
+/** The six detuned square waves of an analog cymbal, in Hz. */
+const METAL = [205.3, 304.4, 369.6, 522.7, 540, 800];
+
+/** The nodes of one sound, and the source that stops last: when it ends, the sound has rung out. */
+interface Hit {
+  nodes: AudioNode[];
+  last: AudioScheduledSourceNode | undefined;
+  end: number;
+}
+
+/**
+ * Where every voice of a context ends up: a master gain into a compressor, into the speakers (or
+ * the file). Returns the master, the node voices play into.
+ */
+export function masterChain(context: BaseAudioContext): AudioNode {
+  const compressor = new DynamicsCompressorNode(context, { threshold: -10, ratio: 4 });
+  const master = new GainNode(context, { gain: 0.8 });
+  master.connect(compressor).connect(context.destination);
+  return master;
+}
+
+/** Two seconds of white noise, the source of snares, claps and cymbals. */
+export function noiseBuffer(context: BaseAudioContext): AudioBuffer {
+  const noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+  const samples = noise.getChannelData(0);
+  for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+  return noise;
+}
+
+export class DrumVoices {
+  readonly #context: BaseAudioContext;
+  readonly #noise: AudioBuffer;
+  /** Gates of the open hi-hats, with their start time: a later hi-hat cuts them, as on a real kit. */
+  #openHats: { gate: GainNode; start: number }[] = [];
+  /** The sound `play` is building: every node created meanwhile joins it. */
+  #hit: Hit | undefined;
+  /** Where the sound `play` is building goes: read through `#out`. */
+  #destination: AudioNode | undefined;
+
+  constructor(context: BaseAudioContext) {
+    this.#context = context;
+    this.#noise = noiseBuffer(context);
+  }
+
+  /** Plays one sound at `time` into `destination`, then disconnects all its nodes once its last source has ended. */
+  play(instrument: InstrumentCode, time: number, level: number, destination: AudioNode): void {
+    const hit: Hit = { nodes: [], last: undefined, end: -Infinity };
+    this.#hit = hit;
+    this.#destination = destination;
+    try {
+      this.#sound(instrument, time, level);
+    } finally {
+      this.#hit = undefined;
+      this.#destination = undefined;
+    }
+    if (hit.last) {
+      hit.last.onended = () => {
+        for (const node of hit.nodes) node.disconnect();
+      };
+    }
+  }
+
+  /** Forgets the open hi-hats still ringing: the loop that played them has been faded out. */
+  reset(): void {
+    this.#openHats = [];
+  }
+
+  /** Where the sound being built goes. */
+  #out(): AudioNode {
+    if (!this.#destination) throw new Error('DrumVoices: no sound being built');
+    return this.#destination;
+  }
+
+  #sound(instrument: InstrumentCode, time: number, level: number): void {
+    switch (instrument) {
+      case 'BD':
+        return this.#drum(time, level, 150, 45, 0.11, 0.5);
+      case 'SD':
+        this.#tone('triangle', 185, time, 0.12, this.#envelope(time, level * 0.5, 0.12));
+        this.#noiseBurst(time, 0.22, this.#filter('highpass', 1400, this.#envelope(time, level * 0.6, 0.22)));
+        return;
+      case 'RS': {
+        const out = this.#filter('highpass', 400, this.#envelope(time, level * 0.5, 0.045));
+        this.#tone('triangle', 1700, time, 0.05, out);
+        this.#tone('square', 455, time, 0.05, out);
+        return;
+      }
+      case 'CP':
+        return this.#clap(time, level);
+      case 'CH':
+        this.#chokeOpenHats(time);
+        this.#metal(time, level * 0.35, 0.05, 7500);
+        return;
+      case 'OH': {
+        this.#chokeOpenHats(time);
+        const gate = this.#node(new GainNode(this.#context, { gain: 1 }));
+        gate.connect(this.#out());
+        this.#openHats.push({ gate, start: time });
+        this.#metal(time, level * 0.35, 0.45, 7500, gate);
+        return;
+      }
+      case 'LT':
+        return this.#drum(time, level * 0.8, 105, 70, 0.3, 0.45);
+      case 'MT':
+        return this.#drum(time, level * 0.8, 155, 105, 0.25, 0.4);
+      case 'HT':
+        return this.#drum(time, level * 0.8, 215, 150, 0.2, 0.35);
+      case 'CR':
+        this.#noiseBurst(time, CRASH_DECAY, this.#filter('highpass', 5000, this.#envelope(time, level * 0.35, CRASH_DECAY)));
+        this.#metal(time, level * 0.15, 1.2, 4000);
+        return;
+      case 'RD':
+        return this.#metal(time, level * 0.22, 0.9, 3200, this.#out(), 6000);
+      case 'CB': {
+        const out = this.#filter('bandpass', 800, this.#envelope(time, level * 0.35, 0.3), 3);
+        this.#tone('square', 540, time, 0.3, out);
+        this.#tone('square', 800, time, 0.3, out);
+        return;
+      }
+      default: {
+        const unknown: never = instrument;
+        throw new Error(`No voice for ${String(unknown)}`);
+      }
+    }
+  }
+
+  /** A pitched membrane: a sine wave falling from `from` to `to` Hz in `sweep` seconds. */
+  #drum(time: number, level: number, from: number, to: number, sweep: number, decay: number): void {
+    const oscillator = this.#tone('sine', from, time, decay, this.#envelope(time, level, decay));
+    oscillator.frequency.setValueAtTime(from, time);
+    oscillator.frequency.exponentialRampToValueAtTime(to, time + sweep);
+  }
+
+  /** Three quick bursts of filtered noise, then a short tail: hands clapping slightly apart. */
+  #clap(time: number, level: number): void {
+    const gate = this.#node(new GainNode(this.#context, { gain: 0 }));
+    gate.connect(this.#out());
+    const peak = level * 0.7;
+    for (let burst = 0; burst < 3; burst++) {
+      const start = time + burst * 0.011;
+      gate.gain.setValueAtTime(peak, start);
+      gate.gain.exponentialRampToValueAtTime(peak * 0.1, start + 0.009);
+    }
+    gate.gain.setValueAtTime(peak, time + 0.033);
+    gate.gain.exponentialRampToValueAtTime(0.0001, time + 0.25);
+    this.#noiseBurst(time, 0.26, this.#filter('bandpass', 1100, gate, 0.9));
+  }
+
+  /** The cymbal source of an analog drum machine, for hi-hats, crash and ride. */
+  #metal(time: number, level: number, decay: number, highpass: number, destination = this.#out(), band = 10000): void {
+    const out = this.#filter('bandpass', band, this.#filter('highpass', highpass, this.#envelope(time, level, decay, destination)), 0.8);
+    for (const frequency of METAL) this.#tone('square', frequency, time, decay, out);
+  }
+
+  /**
+   * Cuts the open hi-hats that started before `time`. Those scheduled ahead, or on the same step,
+   * are left alone: a hit only cuts what already rings.
+   */
+  #chokeOpenHats(time: number): void {
+    const ringing = this.#openHats.filter(({ start }) => start < time);
+    for (const { gate } of ringing) gate.gain.setTargetAtTime(0, time, 0.008);
+    this.#openHats = this.#openHats.filter((openHat) => !ringing.includes(openHat));
+  }
+
+  /** A gain that rises in 2 ms to `peak`, then fades out in `decay` seconds. */
+  #envelope(time: number, peak: number, decay: number, destination = this.#out()): GainNode {
+    const gain = this.#node(new GainNode(this.#context, { gain: 0 }));
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(peak, time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+    gain.connect(destination);
+    return gain;
+  }
+
+  #filter(type: BiquadFilterType, frequency: number, destination: AudioNode, Q = 1): BiquadFilterNode {
+    const filter = this.#node(new BiquadFilterNode(this.#context, { type, frequency, Q }));
+    filter.connect(destination);
+    return filter;
+  }
+
+  #tone(type: OscillatorType, frequency: number, time: number, duration: number, destination: AudioNode): OscillatorNode {
+    const oscillator = new OscillatorNode(this.#context, { type, frequency });
+    oscillator.connect(destination);
+    return this.#source(oscillator, time, duration);
+  }
+
+  #noiseBurst(time: number, duration: number, destination: AudioNode): void {
+    const source = new AudioBufferSourceNode(this.#context, { buffer: this.#noise });
+    source.connect(destination);
+    this.#source(source, time, duration);
+  }
+
+  /** Adds `node` to the sound being built, to be disconnected with it. */
+  #node<T extends AudioNode>(node: T): T {
+    this.#hit?.nodes.push(node);
+    return node;
+  }
+
+  /** Starts `source` at `time` for `duration` seconds, keeping track of which source ends last. */
+  #source<T extends AudioScheduledSourceNode>(source: T, time: number, duration: number): T {
+    this.#node(source);
+    source.start(time);
+    source.stop(time + duration);
+    const hit = this.#hit;
+    if (hit && time + duration >= hit.end) {
+      hit.last = source;
+      hit.end = time + duration;
+    }
+    return source;
+  }
+}
