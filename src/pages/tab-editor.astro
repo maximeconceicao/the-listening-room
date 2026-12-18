@@ -1,0 +1,391 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BackLink from '../components/BackLink.astro';
+import GuitarSticker from '../components/GuitarSticker.astro';
+import Masthead from '../components/Masthead.astro';
+import { ARROW_ICON, BACKSPACE_ICON, UNDO_ICON } from '../lib/icons';
+
+/*
+ * A tab editor to write a transcription guitar in hand: a note at a time, typed between two
+ * phrases played, then exported as the `.txt` to drop in a track's `tabs/` folder. Driven by
+ * src/scripts/tab-editor.ts, which fills the sheet from the URL or the browser's storage.
+ *
+ * On a touch screen, a pad of keys stands in for the keyboard, stuck to the bottom of the screen
+ * while the sheet shows.
+ */
+
+/** The pad's symbols, with what a screen reader says for those that are not a fret. */
+const FRETS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+const SYMBOLS = [
+  { symbol: 'h', name: 'hammer-on' },
+  { symbol: 'p', name: 'pull-off' },
+  { symbol: 'b', name: 'bend' },
+  { symbol: '/', name: 'slide montant' },
+  { symbol: '\\', name: 'slide descendant' },
+  { symbol: '~', name: 'vibrato' },
+  { symbol: 'x', name: 'note étouffée' },
+  { symbol: '-', name: 'vide' },
+  { symbol: '|', name: 'barre de mesure', command: 'bar' },
+];
+const ARROWS = [
+  { command: 'left', name: 'Colonne précédente', turn: 0 },
+  { command: 'up', name: 'Corde au-dessus', turn: 90 },
+  { command: 'down', name: 'Corde en dessous', turn: -90 },
+  { command: 'right', name: 'Colonne suivante', turn: 180 },
+];
+---
+
+<BaseLayout title="Tablature" description="Écrire un relevé de guitare en tablature ASCII et l'exporter en .txt.">
+  <header class="intro">
+    <Masthead>
+      <BackLink slot="nav" />
+      <GuitarSticker slot="object" />
+      <h1>Tablature</h1>
+      <p slot="after" class="lede">
+        Un chiffre pour une frette, les flèches pour changer de corde ou de colonne. Le relevé reste dans ce
+        navigateur jusqu'à l'export.
+      </p>
+    </Masthead>
+  </header>
+
+  <section aria-labelledby="tab-heading" data-tab-editor>
+    <h2 id="tab-heading">Relevé</h2>
+
+    <div class="board">
+      <div class="controls">
+        <p class="message" data-message role="status"></p>
+        <div class="tools">
+          <button type="button" class="key key-quiet undo" data-command="undo" title="Annuler" disabled>
+            <svg class="key-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={UNDO_ICON}></path></svg>
+            <span class="undo-label">Annuler</span>
+          </button>
+          <button type="button" class="key key-quiet" data-command="clear">Effacer</button>
+          <button type="button" class="key" data-command="download" title="Télécharger le .txt">Télécharger</button>
+          <button type="button" class="key key-quiet" data-command="copy" title="Copier le .txt">Copier</button>
+        </div>
+      </div>
+
+      {/* Filled by the script: the strings' names pinned on the left, the strings scrolling under them. */}
+      <div class="sheet panel" data-sheet>
+        <div class="names" aria-hidden="true" data-names></div>
+        <div
+          class="strings"
+          tabindex="0"
+          role="application"
+          aria-roledescription="tablature"
+          aria-label="Relevé"
+          aria-describedby="tab-help"
+          data-strings
+        >
+          <span class="band" aria-hidden="true"></span>
+          <span class="cursor" aria-hidden="true"></span>
+          <div class="lines" aria-hidden="true" data-lines></div>
+        </div>
+      </div>
+
+      <p class="help" id="tab-help">
+        <span><kbd>0</kbd>–<kbd>9</kbd> <kbd>h</kbd> <kbd>p</kbd> <kbd>b</kbd> <kbd>/</kbd> <kbd>~</kbd> <kbd>x</kbd> écrire</span>
+        <span><kbd>Espace</kbd> avancer</span>
+        <span><kbd>|</kbd> barre de mesure</span>
+        <span><kbd>+</kbd> insérer une colonne</span>
+        <span><kbd>Maj</kbd> + <kbd>⌫</kbd> retirer la colonne</span>
+        <span><kbd>⌘</kbd> + <kbd>Z</kbd> annuler</span>
+        <span><kbd>⌘</kbd> + <kbd>V</kbd> coller un .txt</span>
+      </p>
+
+      <div class="pad" data-pad>
+        {
+          FRETS.map((fret) => (
+            <button type="button" class="key key-quiet" data-command={`write:${fret}`}>
+              {fret}
+            </button>
+          ))
+        }
+        {
+          SYMBOLS.map(({ symbol, name, command }) => (
+            <button type="button" class="key key-quiet symbol" data-command={command ?? `write:${symbol}`} aria-label={name}>
+              {symbol}
+            </button>
+          ))
+        }
+        <button type="button" class="key key-quiet" data-command="backspace" aria-label="Effacer la note précédente">
+          <svg class="key-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={BACKSPACE_ICON}></path></svg>
+        </button>
+        {
+          ARROWS.map(({ command, name, turn }) => (
+            <button type="button" class="key key-quiet" data-command={command} aria-label={name}>
+              <svg class="key-icon" viewBox="0 0 24 24" aria-hidden="true" style={`rotate: ${turn}deg`}>
+                <path d={ARROW_ICON} />
+              </svg>
+            </button>
+          ))
+        }
+        <button type="button" class="key key-quiet wide" data-command="insert">
+          Insérer<span class="visually-hidden"> une colonne</span>
+        </button>
+        <button type="button" class="key key-quiet wide" data-command="remove">
+          Retirer<span class="visually-hidden"> la colonne</span>
+        </button>
+      </div>
+
+      <p class="visually-hidden" aria-live="polite" data-position></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../scripts/tab-editor';
+</script>
+
+<style>
+  .intro {
+    padding-bottom: var(--space-6);
+  }
+
+  /*
+   * The controls, the sheet and the help share one width, the sheet's, up to the column: a long
+   * tab scrolls sideways inside its panel.
+   */
+  .board {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-block: var(--space-4) var(--space-3);
+    contain: inline-size;
+  }
+
+  /* Undo, clear, download, copy: pushed to the end of the row. */
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  .message {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .message[data-tone='error']::before {
+    content: 'Erreur';
+    display: inline-block;
+    padding: 0.15em 0.6em 0.2em;
+    margin-right: 0.5em;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-sm);
+    background: var(--color-tomato);
+    font-weight: 600;
+  }
+
+  /* ---------- Sheet ---------- */
+
+  /*
+   * Plain ink Plex Mono on sticker paper, as on a track's page, a size up so a fingertip finds a
+   * column. A column is 1ch wide and a string `--row` tall: the script places the cursor with them.
+   */
+  .sheet {
+    --row: 1.75rem;
+    --pad: var(--space-4);
+
+    display: flex;
+    width: max-content;
+    max-width: 100%;
+    padding-block: var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    font-family: var(--font-mono);
+    font-size: 1.125rem;
+    line-height: var(--row);
+    white-space: pre;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The strings' names stay on the left, on paper, while the strings scroll under them. */
+  .names {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    flex: none;
+    padding-inline-start: var(--pad);
+    background: var(--color-paper);
+  }
+
+  .strings {
+    position: relative;
+    flex: none;
+    margin-inline-end: var(--pad);
+    border-radius: 0.25rem;
+    cursor: text;
+  }
+
+  /* The sheet itself takes the focus ring: a second frame inside the panel would crowd the strings. */
+  .strings:focus-visible {
+    outline: none;
+  }
+
+  .sheet:has(.strings:focus-visible) {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  .lines {
+    position: relative;
+    z-index: 1;
+  }
+
+  /*
+   * The column under the cursor, on the faint band of the drum sheet's beats, so a chord reads at
+   * a glance; the cursor itself is filled sun, as the site's text selection.
+   */
+  .band,
+  .cursor {
+    position: absolute;
+    top: 0;
+    left: calc(var(--column, 0) * 1ch);
+    width: 1ch;
+    border-radius: 0.25rem;
+  }
+
+  .band {
+    height: 100%;
+    background: color-mix(in oklab, var(--color-off) 40%, var(--color-paper));
+  }
+
+  .cursor {
+    top: calc(var(--string, 0) * var(--row));
+    height: var(--row);
+    background: var(--color-sun);
+    scroll-margin-inline: 5ch;
+  }
+
+  /* ---------- Help and pad ---------- */
+
+  .help {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-muted);
+    contain: inline-size;
+  }
+
+  kbd {
+    padding: 0 0.35em;
+    border: 1.5px solid var(--color-line);
+    border-radius: 0.3rem;
+    background: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+  }
+
+  /* Ten frets, ten symbols, then the arrows and the column keys: a grid of ten. */
+  .pad {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-1);
+    padding: var(--space-2);
+    border: var(--line);
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    box-shadow: var(--lift);
+    touch-action: manipulation;
+  }
+
+  .pad .key {
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding-inline: 0;
+    font-size: 1rem;
+  }
+
+  /* The tab's own symbols keep the tab's face. */
+  .pad .symbol {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .pad .wide {
+    grid-column: span 3;
+  }
+
+  /* A keyboard at hand: the help shows, the pad hides. A touch screen: the other way round. */
+  @media (pointer: coarse) {
+    .help {
+      display: none;
+    }
+
+    /*
+     * The pad stays stuck to the bottom of the screen while the sheet shows, like the transport of
+     * the sequencer on phones, and lands in place at the end of the board.
+     */
+    .pad {
+      position: sticky;
+      bottom: max(var(--space-3), env(safe-area-inset-bottom));
+      z-index: 3;
+      margin-top: var(--space-3);
+    }
+
+    /* Brought into view, the cursor stops above the pad (three rows of keys), not under it. */
+    .cursor {
+      scroll-margin-block: var(--space-4) 13rem;
+    }
+  }
+
+  @media not (pointer: coarse) {
+    .pad {
+      display: none;
+    }
+  }
+
+  /*
+   * Phones: the keys and their message open the board, on one row, undo keeping its icon only;
+   * the sheet a little smaller.
+   */
+  @media (max-width: 40rem) {
+    .tools {
+      margin-inline-start: 0;
+    }
+
+    .tools .key {
+      padding-inline: 0.85em;
+    }
+
+    .tools .undo {
+      padding-inline: 0.62em;
+    }
+
+    .undo-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .message:empty {
+      display: none;
+    }
+
+    .sheet {
+      --row: 1.625rem;
+      --pad: var(--space-3);
+
+      font-size: 1rem;
+    }
+  }
+</style>

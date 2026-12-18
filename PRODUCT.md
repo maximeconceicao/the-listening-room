@@ -27,7 +27,8 @@ A personal, curated working notebook rather than a public tab database: the cont
 
 ## Operating Context
 
-- New tracks are added by creating a folder `artist--title` in `src/content/tracks/` with an `index.md` (frontmatter + notes), an optional `chords.md`, and `tabs/*.txt` ASCII exports of Guitar Pro files.
+- New tracks are added by creating a folder `artist--title` in `src/content/tracks/` with an `index.md` (frontmatter + notes), an optional `chords.md`, and `tabs/*.txt` ASCII tabs: exports of Guitar Pro files for long transcriptions, or files written in the tab editor page for short ones (riffs, phrases, fixes).
+- Two in-browser tools write content files without a backend: the sequencer (`drums.md`) and the tab editor (`tabs/*.txt`). Their work in progress stays in the browser; the owner downloads or copies the file and commits it.
 - Practice happens alongside the instrument, with the page's YouTube player playing the passage a transcription covers (start and end timecodes).
 
 ## Capabilities and Constraints
@@ -53,5 +54,5 @@ A personal, curated working notebook rather than a public tab database: the cont
 
 1. The owner's practice comes first; public visitors are a side effect.
 2. Usable with a guitar in hand: transcriptions, chords and the player must be readable and reachable without fiddling.
-3. Content is plain Markdown in Git; the site never needs a backend or an editor.
+3. Content is plain Markdown and text in Git; the site never needs a backend. Its tools (sequencer, tab editor) only produce files to commit, and stay simple: enough to write with an instrument in hand, never a replacement for Guitar Pro.
 4. Works equally on desktop, tablet and phone.

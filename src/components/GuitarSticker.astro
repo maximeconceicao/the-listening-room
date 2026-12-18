@@ -1,0 +1,253 @@
+---
+interface Props {
+  /**
+   * A small sticker, the easter egg linking to the tab editor from the library page: no
+   * view-transition name, as the turntable of that page holds it, and not played; its strings
+   * ring once, one after the other, when the link is hovered or focused.
+   */
+  small?: boolean;
+}
+
+/*
+ * A cartoon electric guitar lying across the sticker, die-cut like one: the tab editor's stand-in
+ * for the turntable, at the same place, size, tilt and view-transition name (see Turntable.astro
+ * and SnareSticker.astro), so going from the library to the editor, one turns into the other where
+ * it stands. Decorative: hidden from assistive technologies.
+ *
+ * Drawn lying flat, headstock to the right, then turned as a whole: inside the turned group, a
+ * string runs along x, so it vibrates along y. While the editor is used, the string a note is
+ * written on rings (src/scripts/guitar-sticker.ts).
+ */
+
+/** Where the guitar lies on the 200 × 160 sticker, and its slant. */
+const PLACE = 'translate(98 82) rotate(-30)';
+
+/** Double-cutaway body, its horns reaching toward the neck. */
+const BODY =
+  'M-24 -10C-18 -14 -12 -21 -10 -26C-8 -32 -15 -35 -22 -31C-30 -25 -36 -24 -44 -28' +
+  'C-58 -38 -82 -36 -88 -20C-94 -6 -93 12 -86 24C-78 38 -56 40 -44 31C-37 26 -31 27 -25 31' +
+  'C-17 37 -8 35 -9 28C-10 22 -16 15 -24 10Z';
+
+/** The pickguard: cream, under the strings, around the pickups. */
+const GUARD = 'M-24 -9C-30 -17 -46 -19 -55 -12C-63 -5 -64 11 -57 20C-50 28 -35 26 -26 15Z';
+
+/** The neck, from inside the body to the nut, and the headstock flaring after it. */
+const NECK = { x: -30, end: 60, half: 8 };
+const HEAD = 'M59 -8L86 -13C91 -13.5 94 -11 94 -6V6C94 11 91 13.5 86 13L59 8Z';
+
+/** Frets, closer together toward the body. */
+const FRETS = [50, 41, 33, 26, 20, 14, 9, 4];
+
+/** Tuning pegs, three on each side of the headstock. */
+const PEGS = [68, 77, 86].flatMap((x) => [
+  { x, y: -6.5 },
+  { x, y: 6.5 },
+]);
+
+/** Strings, high e at the top of the neck: from the bridge to the nut, 2.6 apart. */
+const BRIDGE = -64;
+const STRINGS = Array.from({ length: 6 }, (_, index) => ({ index, y: -6.5 + index * 2.6 }));
+
+const { small = false } = Astro.props;
+
+/** Ids of the clip paths, apart for each size, so that both can share a page. */
+const id = (name: string) => `guitar${small ? '-small' : ''}-${name}`;
+const neckPath = `M${NECK.x} ${-NECK.half}H${NECK.end}V${NECK.half}H${NECK.x}Z`;
+---
+
+<div class:list={['guitar', { small }]} aria-hidden="true" data-guitar={small ? undefined : ''}>
+  <svg viewBox="0 0 200 160">
+    <defs>
+      <clipPath id={id('body')}>
+        <path d={BODY}></path>
+      </clipPath>
+      <clipPath id={id('neck')}>
+        <path d={`${neckPath}${HEAD}`}></path>
+      </clipPath>
+    </defs>
+
+    <g transform={PLACE}>
+      {/* Die-cut margin: the white sticker paper around the body, the neck and the headstock. */}
+      <g class="die-cut">
+        <path d={BODY}></path>
+        <path d={neckPath}></path>
+        <path d={HEAD}></path>
+      </g>
+
+      {/* Body: sky, its lower edge in Sky Shade; the cream pickguard, its pickups and knobs. */}
+      <path class="body" d={BODY}></path>
+      <g clip-path={`url(#${id('body')})`}>
+        <rect class="body-shade" x="-100" y="22" width="100" height="30"></rect>
+      </g>
+      <path class="guard" d={GUARD}></path>
+      <rect class="pickup" x="-38" y="-10" width="7" height="20" rx="2.5"></rect>
+      <rect class="pickup" x="-52" y="-10" width="7" height="20" rx="2.5"></rect>
+      <rect class="bridge" x={BRIDGE - 4} y="-10" width="7" height="20" rx="2"></rect>
+      <circle class="knob" cx="-58" cy="21" r="3.6"></circle>
+      <circle class="knob" cx="-69" cy="13" r="3.6"></circle>
+      <path class="glint" d="M-82 -14C-79 -24 -70 -30 -60 -30"></path>
+      <path class="line" d={BODY}></path>
+
+      {/* Neck and headstock: sun wood, their lower edge in Sun Shade; frets, nut and pegs. */}
+      <path class="wood" d={`${neckPath}${HEAD}`}></path>
+      <g clip-path={`url(#${id('neck')})`}>
+        <rect class="wood-shade" x={NECK.x} y="4.5" width="130" height="12"></rect>
+      </g>
+      <path class="fret" d={FRETS.map((x) => `M${x} ${-NECK.half}V${NECK.half}`).join('')}></path>
+      <rect class="nut" x="57" y={-NECK.half} width="3" height={NECK.half * 2}></rect>
+      {PEGS.map(({ x, y }) => <circle class="peg" cx={x} cy={y} r="2.6" />)}
+      <path class="line" d={neckPath}></path>
+      <path class="line" d={HEAD}></path>
+
+      {/* Strings, each its own group so it can ring alone. */}
+      {
+        STRINGS.map(({ index, y }) => (
+          <path class="string" data-string={index} style={`--i: ${index}`} d={`M${BRIDGE} ${y}H${NECK.end - 2}`} />
+        ))
+      }
+    </g>
+  </svg>
+</div>
+
+<style>
+  .guitar {
+    /* Short names for the sticker palette of global.css, as in Turntable.astro. */
+    --sticker: var(--color-paper);
+    --sun: var(--color-sun);
+    --sun-shade: var(--color-sun-shade);
+    --sky: var(--color-sky);
+    --sky-shade: var(--color-sky-shade);
+    --tomato: var(--color-tomato);
+    --cream: var(--color-cream);
+    --off: var(--color-off);
+    --ink: var(--color-ink);
+    --stroke: 3.5;
+
+    flex: none;
+    inline-size: clamp(7.5rem, 3rem + 16vw, 14rem);
+    aspect-ratio: 5 / 4;
+    container-type: inline-size;
+    /* Stuck on by hand: a little off square, like the turntable it stands in for. */
+    rotate: -3deg;
+    view-transition-name: turntable;
+    view-transition-class: turntable;
+  }
+
+  /* The small one: its link sets its tilt. */
+  .guitar.small {
+    inline-size: 3rem;
+    rotate: none;
+    view-transition-name: none;
+  }
+
+  /* Hovering or focusing its link, the strings ring once, from the high one down: a strum. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(a:is(:hover, :focus-visible)) .small .string {
+      animation: ring 300ms cubic-bezier(0.2, 0, 0.4, 1) calc(var(--i) * 35ms);
+    }
+  }
+
+  @keyframes ring {
+    20% {
+      translate: 0 1.4px;
+    }
+    45% {
+      translate: 0 -1.1px;
+    }
+    70% {
+      translate: 0 0.6px;
+    }
+  }
+
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-width: none;
+    overflow: visible;
+    /* The sticker lifts off the paper a little: a tight contact shadow and a soft one. */
+    filter: drop-shadow(0 0.4cqi 0.3cqi color-mix(in oklab, var(--ink) 22%, transparent))
+      drop-shadow(0 2.5cqi 3cqi color-mix(in oklab, var(--ink) 14%, transparent));
+  }
+
+  :is(rect, circle, path) {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 7 of paper outside each ink outline: the outline is 3.5 wide, so 7 + 1.75 on each side. */
+  .die-cut path {
+    fill: var(--sticker);
+    stroke: var(--sticker);
+    stroke-width: 17.5;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: var(--stroke);
+  }
+
+  .body {
+    fill: var(--sky);
+  }
+
+  .body-shade {
+    fill: var(--sky-shade);
+  }
+
+  .guard {
+    fill: var(--cream);
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+
+  .pickup {
+    fill: var(--ink);
+  }
+
+  .bridge {
+    fill: var(--off);
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+
+  .knob,
+  .peg {
+    fill: var(--tomato);
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+
+  .glint {
+    fill: none;
+    stroke: var(--sticker);
+    stroke-width: 3.5;
+  }
+
+  .wood {
+    fill: var(--sun);
+  }
+
+  .wood-shade {
+    fill: var(--sun-shade);
+  }
+
+  .fret {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+  }
+
+  .nut {
+    fill: var(--cream);
+    stroke: var(--ink);
+    stroke-width: 1.6;
+  }
+
+  .string {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.1;
+  }
+</style>

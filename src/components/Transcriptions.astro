@@ -1,6 +1,7 @@
 ---
 import { tabSetup } from '../lib/facts';
 import { PAUSE_ICON, PLAY_ICON } from '../lib/icons';
+import { parseTab } from '../lib/tab';
 import { toSeconds } from '../lib/timecode';
 import type { Track, Transcription } from '../lib/tracks';
 import TimecodeRange from './TimecodeRange.astro';
@@ -26,6 +27,20 @@ function timecodeLink({ start, end }: Transcription) {
     end: end ? toSeconds(end) : undefined,
   };
 }
+
+/**
+ * The tab editor, opened with this transcription and its file name (see src/scripts/tab-editor.ts).
+ * None for a tab the editor cannot read, e.g. an export with lines of text between the strings.
+ */
+function editorUrl({ tab, file }: Transcription): string | undefined {
+  try {
+    parseTab(tab);
+  } catch {
+    return undefined;
+  }
+  const params = new URLSearchParams({ tab, file: file.split('/').at(-1) ?? file });
+  return `${import.meta.env.BASE_URL}tab-editor/#${params}`;
+}
 ---
 
 <section class="transcriptions" aria-labelledby="transcriptions-heading">
@@ -35,46 +50,54 @@ function timecodeLink({ start, end }: Transcription) {
   {
     transcriptions.map((transcription, index) => {
       const link = timecodeLink(transcription);
+      const edit = editorUrl(transcription);
       const headingId = `transcription-${index + 1}`;
       return (
         <article class="transcription" aria-labelledby={headingId}>
           <header class="transcription-header">
             <h3 id={headingId}>{transcription.title}</h3>
-            {link && (
-              <div
-                class="passage"
-                data-passage
-                data-title={transcription.title}
-                data-start={link.start}
-                data-end={link.end}
-              >
-                {/* Until the player is ready, or if it fails to load: open the passage on YouTube. */}
-                <a class="key timecode passage-link" href={link.href} target="_blank" rel="noopener">
-                  <svg class="key-icon solid" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={PLAY_ICON} />
-                  </svg>
-                  <span>
-                    <span class="visually-hidden">Écouter sur YouTube, </span>
-                    <TimecodeRange {...link.timecodes} />
-                  </span>
-                </a>
-                {/* Once the player is ready: play the passage here, press again to pause. */}
-                <button type="button" class="key timecode passage-toggle" data-action="toggle">
-                  <svg class="key-icon solid when-paused" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={PLAY_ICON} />
-                  </svg>
-                  <svg class="key-icon solid when-playing" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={PAUSE_ICON} />
-                  </svg>
-                  <span>
-                    <span class="visually-hidden" data-verb>
-                      Écouter,{' '}
+            <div class="transcription-keys">
+              {link && (
+                <div
+                  class="passage"
+                  data-passage
+                  data-title={transcription.title}
+                  data-start={link.start}
+                  data-end={link.end}
+                >
+                  {/* Until the player is ready, or if it fails to load: open the passage on YouTube. */}
+                  <a class="key timecode passage-link" href={link.href} target="_blank" rel="noopener">
+                    <svg class="key-icon solid" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={PLAY_ICON} />
+                    </svg>
+                    <span>
+                      <span class="visually-hidden">Écouter sur YouTube, </span>
+                      <TimecodeRange {...link.timecodes} />
                     </span>
-                    <TimecodeRange {...link.timecodes} />
-                  </span>
-                </button>
-              </div>
-            )}
+                  </a>
+                  {/* Once the player is ready: play the passage here, press again to pause. */}
+                  <button type="button" class="key timecode passage-toggle" data-action="toggle">
+                    <svg class="key-icon solid when-paused" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={PLAY_ICON} />
+                    </svg>
+                    <svg class="key-icon solid when-playing" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={PAUSE_ICON} />
+                    </svg>
+                    <span>
+                      <span class="visually-hidden" data-verb>
+                        Écouter,{' '}
+                      </span>
+                      <TimecodeRange {...link.timecodes} />
+                    </span>
+                  </button>
+                </div>
+              )}
+              {edit && (
+                <a class="key key-quiet" href={edit}>
+                  Modifier<span class="visually-hidden"> le relevé {transcription.title} dans l'éditeur de tablature</span>
+                </a>
+              )}
+            </div>
           </header>
           <pre class="tab panel" tabindex="0" role="region" aria-label={`Tablature : ${transcription.title}`}>{transcription.tab}</pre>
         </article>
@@ -102,6 +125,14 @@ function timecodeLink({ start, end }: Transcription) {
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
     margin-bottom: var(--space-3);
+  }
+
+  /* The passage's play key, then the quiet key to edit the tab. */
+  .transcription-keys {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
   }
 
   /*

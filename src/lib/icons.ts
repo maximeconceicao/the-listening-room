@@ -23,3 +23,12 @@ export const LOOP_ICON = 'M17 3l3.5 3.5L17 10M4 11v-.5a4 4 0 0 1 4-4h12M7 21l-3.
 
 /** Close. */
 export const CLOSE_ICON = 'M6.5 6.5l11 11M17.5 6.5l-11 11';
+
+/** An arrow pointing left; the tab editor's pad turns it for the other directions. */
+export const ARROW_ICON = 'M19 12H5m6-6-6 6 6 6';
+
+/** Undo the last edit. */
+export const UNDO_ICON = 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11';
+
+/** Erases the symbol before the cursor. */
+export const BACKSPACE_ICON = 'M9 5.5h11v13H9l-6-6.5Zm3.5 4 5 5m0-5-5 5';

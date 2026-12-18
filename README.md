@@ -65,6 +65,22 @@ Notes personnelles en Markdown.
 - Les timecodes demandent un `youtube`. Sur la fiche, la touche d'un relevé lance son passage dans la vidéo intégrée, et le met en pause au second appui. Le passage s'arrête à `end`, s'il est donné.
 - Pendant la lecture, un lecteur reste en bas de l'écran : passage précédent ou suivant, retour au début du passage, lecture/pause (aussi la barre d'espace), boucle sur le passage, vitesse (1×, 0,75×, 0,5×).
 
+#### L'éditeur de tablature
+
+La page `/tab-editor/` (le sticker guitare de la bibliothèque) sert à écrire un relevé guitare en main, sans Guitar Pro : une note à la fois, puis le téléchargement ou la copie du `.txt` à poser dans `tabs/`. Le texte n'est pas interprété : c'est une grille de caractères, une ligne par corde, et chaque insertion ou suppression de colonne s'applique à toutes les cordes pour garder l'alignement.
+
+- Au clavier :
+  - un chiffre ou un symbole (`h p b r / \ ~ x ( )`) s'écrit sous le curseur, qui avance ; `-` efface la note sous le curseur et avance ;
+  - les flèches changent de corde ou de colonne, Début et Fin vont au bout de la ligne, Espace avance (au-delà de la fin, une mesure vide s'ajoute) ;
+  - ⌫ efface la note précédente, Suppr celle sous le curseur ;
+  - `|` insère une barre de mesure (sur une barre, le curseur la passe), `+` insère une colonne vide, Maj + ⌫ retire la colonne ;
+  - ⌘ + Z (Ctrl + Z) annule, jusqu'aux 200 dernières modifications ; il n'y a pas de rétablissement ;
+  - coller une tablature ASCII (un export Guitar Pro par exemple) remplace le relevé, copier depuis la feuille copie tout le relevé.
+- Sur un écran tactile, un pavé de touches reste en bas de l'écran à la place du clavier : les chiffres, `h p b / \ ~ x`, `-` et `|`, l'effacement de la note précédente, les flèches, Insérer et Retirer une colonne. `r`, `(` et `)` ne s'écrivent qu'au clavier.
+- Sur une fiche, la touche « Modifier » d'un relevé l'ouvre dans l'éditeur, et le fichier téléchargé garde son nom (sinon `releve.txt`). Elle n'apparaît que si l'éditeur sait lire le `.txt` : 4 à 8 cordes `e|…`, les mêmes dans chaque bloc, sans lignes de texte entre elles.
+- Attention : « Modifier » remplace aussitôt le relevé en cours dans le navigateur. « Annuler » le rétablit tant que la page reste ouverte, mais il est perdu au rechargement, à l'ouverture d'un autre relevé ou après 200 modifications. Exporter le relevé en cours avant.
+- Le relevé en cours reste dans ce navigateur d'une visite à l'autre, rien n'est envoyé ailleurs. À l'export, les lignes sont recoupées aux barres de mesure (80 colonnes au plus, sauf une mesure plus longue) : les notes ne changent pas, les retours à la ligne peuvent bouger.
+
 ### `chords.md`
 
 La grille s'écrit dans un bloc ` ```grid ` ; tout ce qui est hors du bloc est ignoré.
@@ -144,6 +160,7 @@ src/
     content-syntax.ts   bloc ``` et erreurs avec numéro de ligne, communs aux deux parseurs (testé dans content-syntax.test.ts)
     grid.ts             parseur de grille (testé dans grid.test.ts)
     drums.ts            lecture et écriture des patterns de batterie (testé dans drums.test.ts)
+    tab.ts              lecture, écriture et édition des tablatures ASCII (testé dans tab.test.ts)
     timecode.ts         conversion des timecodes (testé dans timecode.test.ts)
     passage.ts          règles de lecture d'un passage : fin, boucle, reprise, vitesse (testé dans passage.test.ts)
     facts.ts            infos de jeu affichées dans l'en-tête et au-dessus des relevés (testé dans facts.test.ts)
@@ -157,10 +174,13 @@ src/
     drum-patterns.ts    touches « Écouter » des patterns sur la fiche
     sequencer.ts        édition, lecture et export du séquenceur
     snare-sticker.ts    anime la caisse claire du séquenceur pendant la lecture
+    tab-editor.ts       édition et export de l'éditeur de tablature
+    guitar-sticker.ts   fait vibrer les cordes de la guitare à chaque note écrite
   layouts/BaseLayout.astro
   pages/
     index.astro         bibliothèque
     sequencer.astro     séquenceur de batterie
+    tab-editor.astro    éditeur de tablature
     tracks/[slug].astro fiche morceau
     404.astro           page introuvable
   styles/global.css     palette, typographie, espacements, filets
