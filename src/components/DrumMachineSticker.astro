@@ -1,0 +1,259 @@
+---
+interface Props {
+  /**
+   * A small sticker, the easter egg linking to the sequencer from the library page: no
+   * view-transition name, as the turntable of that page holds it, and not played; its pads light
+   * in a wave once when the link is hovered or focused.
+   */
+  small?: boolean;
+}
+
+/*
+ * A cartoon drum machine, die-cut like a sticker: the sequencer's stand-in for the turntable, at
+ * the same place, size, tilt and view-transition name (see Turntable.astro). A sky box with sixteen
+ * pads, four rows of four, one row per beat as in the sequencer's grid, each row its own candy;
+ * beside them a small cream screen, two tomato knobs and a speaker grille. Decorative: hidden from
+ * assistive technologies.
+ *
+ * While the sequencer plays, the pad of the step lights up, like the running light of a step
+ * sequencer, and a step that sounds presses its pad (src/scripts/drum-machine-sticker.ts).
+ */
+
+/** The box: its top face, then the front edge below `FRONT`, in Sky Shade. */
+const BODY = { x: 22, y: 28, width: 156, height: 108, radius: 14 };
+const FRONT = 120;
+
+/** The pads: a 4 by 4 grid at the left of the box, row by row from the top left. */
+const PAD = { size: 16, gap: 4, x: 34, y: 38, radius: 3.5, band: 3.5 };
+const ROWS = ['tomato', 'tangerine', 'sun', 'mint'] as const;
+const PADS = ROWS.flatMap((color, row) =>
+  [0, 1, 2, 3].map((column) => ({
+    index: row * 4 + column,
+    color,
+    x: PAD.x + column * (PAD.size + PAD.gap),
+    y: PAD.y + row * (PAD.size + PAD.gap),
+    /** Its place in the wave of the small sticker: diagonals light together. */
+    wave: row + column,
+  })),
+);
+
+/** The screen's bars, like a level meter. */
+const BARS = [8, 4, 10, 6].map((height, index) => ({ x: 130 + index * 8, height }));
+
+const { small = false } = Astro.props;
+
+/** Id of the clip path, apart for each size, so that both can share a page. */
+const id = (name: string) => `drum-machine${small ? '-small' : ''}-${name}`;
+const { x, y, width, height, radius } = BODY;
+---
+
+<div class:list={['drum-machine', { small }]} aria-hidden="true" data-drum-machine-sticker={small ? undefined : ''}>
+  <svg viewBox="0 0 200 160">
+    <defs>
+      <clipPath id={id('front')}>
+        <rect x="0" y={FRONT} width="200" height="40"></rect>
+      </clipPath>
+    </defs>
+
+    {/* Die-cut margin: the white sticker paper around the box. */}
+    <rect class="die-cut" x={x} y={y} width={width} height={height} rx={radius}></rect>
+
+    {/* Box: sky top face, its front edge in Sky Shade, a paper glint at the top left. */}
+    <rect class="body" x={x} y={y} width={width} height={height} rx={radius}></rect>
+    <rect class="body-shade" x={x} y={y} width={width} height={height} rx={radius} clip-path={`url(#${id('front')})`}></rect>
+    <path class="seam" d={`M${x} ${FRONT}H${x + width}`}></path>
+    <path class="glint" d={`M${x + 7} ${y + 22}v-4a9 9 0 0 1 9 -9h16`}></path>
+    <rect class="line" x={x} y={y} width={width} height={height} rx={radius}></rect>
+
+    {/* Pads: each a small key, its shade band at the bottom, the face sinking into it when pressed. */}
+    {
+      PADS.map((pad) => (
+        <g class={`pad ${pad.color}`} data-pad={pad.index}>
+          <rect class="pad-shade" x={pad.x} y={pad.y} width={PAD.size} height={PAD.size} rx={PAD.radius} />
+          <rect class="pad-face" x={pad.x} y={pad.y} width={PAD.size} height={PAD.size - PAD.band} rx={PAD.radius} />
+          <rect class="pad-line" x={pad.x} y={pad.y} width={PAD.size} height={PAD.size} rx={PAD.radius} />
+          <rect
+            class="lit"
+            x={pad.x}
+            y={pad.y}
+            width={PAD.size}
+            height={PAD.size}
+            rx={PAD.radius}
+            style={`--wave: ${pad.wave}`}
+          />
+        </g>
+      ))
+    }
+
+    {/* Screen, knobs and grille, at the right of the pads. */}
+    <rect class="screen" x="124" y="38" width="42" height="22" rx="4"></rect>
+    {BARS.map((bar) => <path class="bar" d={`M${bar.x} 54v-${bar.height}`} />)}
+    <circle class="knob" cx="134" cy="78" r="8"></circle>
+    <circle class="knob" cx="156" cy="78" r="8"></circle>
+    <path class="knob-mark" d="M134 78l-4 -5M156 78l3 -6"></path>
+    <path class="grille" d="M127 98h36M127 104h36M127 110h36"></path>
+  </svg>
+</div>
+
+<style>
+  .drum-machine {
+    /* Short names for the sticker palette of global.css, as in Turntable.astro. */
+    --sticker: var(--color-paper);
+    --sky: var(--color-sky);
+    --sky-shade: var(--color-sky-shade);
+    --tomato: var(--color-tomato);
+    --tomato-shade: var(--color-tomato-shade);
+    --tangerine: var(--color-tangerine);
+    --tangerine-shade: color-mix(in oklab, var(--color-tangerine), var(--color-ink) 18%);
+    --sun: var(--color-sun);
+    --sun-shade: var(--color-sun-shade);
+    --mint: var(--color-mint);
+    --mint-shade: var(--color-mint-shade);
+    --cream: var(--color-cream);
+    --ink: var(--color-ink);
+    --stroke: 3.5;
+
+    flex: none;
+    inline-size: clamp(7.5rem, 3rem + 16vw, 14rem);
+    aspect-ratio: 5 / 4;
+    container-type: inline-size;
+    /* Stuck on by hand: a little off square, like the turntable it stands in for. */
+    rotate: -3deg;
+    view-transition-name: turntable;
+    view-transition-class: turntable;
+  }
+
+  /* The small one: its link sets its tilt. */
+  .drum-machine.small {
+    inline-size: 3rem;
+    rotate: none;
+    view-transition-name: none;
+  }
+
+  /* Hovering or focusing its link, the pads light once in a wave, from the top left corner. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(a:is(:hover, :focus-visible)) .small .lit {
+      animation: wave 360ms cubic-bezier(0.2, 0, 0.4, 1) calc(var(--wave) * 45ms);
+    }
+  }
+
+  @keyframes wave {
+    35% {
+      opacity: 0.75;
+    }
+  }
+
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-width: none;
+    overflow: visible;
+    /* The sticker lifts off the paper a little: a tight contact shadow and a soft one. */
+    filter: drop-shadow(0 0.4cqi 0.3cqi color-mix(in oklab, var(--ink) 22%, transparent))
+      drop-shadow(0 2.5cqi 3cqi color-mix(in oklab, var(--ink) 14%, transparent));
+  }
+
+  :is(rect, circle, path) {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 7 of paper outside the ink outline: it is 3.5 wide, so 7 + 1.75 on each side. */
+  .die-cut {
+    fill: var(--sticker);
+    stroke: var(--sticker);
+    stroke-width: 17.5;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: var(--stroke);
+  }
+
+  .body {
+    fill: var(--sky);
+  }
+
+  .body-shade {
+    fill: var(--sky-shade);
+  }
+
+  .seam {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+
+  .glint {
+    fill: none;
+    stroke: var(--sticker);
+    stroke-width: 3.5;
+  }
+
+  .tomato {
+    --pad: var(--tomato);
+    --pad-shade: var(--tomato-shade);
+  }
+
+  .tangerine {
+    --pad: var(--tangerine);
+    --pad-shade: var(--tangerine-shade);
+  }
+
+  .sun {
+    --pad: var(--sun);
+    --pad-shade: var(--sun-shade);
+  }
+
+  .mint {
+    --pad: var(--mint);
+    --pad-shade: var(--mint-shade);
+  }
+
+  .pad-shade {
+    fill: var(--pad-shade);
+  }
+
+  .pad-face {
+    fill: var(--pad);
+  }
+
+  .pad-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+
+  /* The running light: sticker paper over the pad, shown a moment at its step. */
+  .lit {
+    fill: var(--sticker);
+    opacity: 0;
+  }
+
+  .screen {
+    fill: var(--cream);
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+
+  .bar {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3.5;
+  }
+
+  .knob {
+    fill: var(--tomato);
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+
+  .knob-mark,
+  .grille {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+</style>

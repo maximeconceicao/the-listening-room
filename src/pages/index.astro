@@ -3,7 +3,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "../components/Masthead.astro";
 import RecordSleeve from "../components/RecordSleeve.astro";
 import SnareSticker from "../components/SnareSticker.astro";
+import DrumMachineSticker from "../components/DrumMachineSticker.astro";
 import GuitarSticker from "../components/GuitarSticker.astro";
+import { rhythmsUrl } from "../lib/rhythms";
 import { getTracks, trackUrl } from "../lib/tracks";
 
 const SITE_NAME = "The Listening Room";
@@ -23,12 +25,16 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
       </p>
     </Masthead>
     {/*
-     * Two easter eggs: the sequencer's snare and the tab editor's guitar, small, stuck on the
-     * notebook under the turntable, without a word. Found, the snare straightens up and taps its
-     * sticks, the guitar is strummed.
+     * Three easter eggs, small, stuck on the notebook under the turntable, without a word: the
+     * rhythm library's snare, the sequencer's drum machine and the tab editor's guitar. Found, the
+     * snare straightens up and taps its sticks, the drum machine's pads light in a wave, the
+     * guitar is strummed.
      */}
-    <a class="easter-egg" href={`${import.meta.env.BASE_URL}sequencer/`} aria-label="Séquenceur de batterie" title="Séquenceur">
+    <a class="easter-egg" href={rhythmsUrl()} aria-label="Rythmes" title="Rythmes">
       <SnareSticker small />
+    </a>
+    <a class="easter-egg drum-machine-egg" href={`${import.meta.env.BASE_URL}sequencer/`} aria-label="Séquenceur de batterie" title="Séquenceur">
+      <DrumMachineSticker small />
     </a>
     <a class="easter-egg guitar-egg" href={`${import.meta.env.BASE_URL}tab-editor/`} aria-label="Éditeur de tablature" title="Tablature">
       <GuitarSticker small />
@@ -94,8 +100,8 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
    * The easter eggs: small stickers on the notebook, a little askew, in the header's bottom
    * padding under the turntable, where neither the lede nor the library ever reaches (each is
    * 2.4rem tall, 3rem wide at 5:4, the padding 4rem). Hovered or focused, one straightens up and
-   * grows a little, and its sticks tap or its strings ring (see SnareSticker.astro and
-   * GuitarSticker.astro). No highlighter: they are not text links.
+   * grows a little, and its sticks tap, its pads light or its strings ring (see SnareSticker.astro,
+   * DrumMachineSticker.astro and GuitarSticker.astro). No highlighter: they are not text links.
    */
   .easter-egg {
     position: absolute;
@@ -107,9 +113,14 @@ const countLabel = `${tracks.length} morceau${tracks.length > 1 ? "x" : ""}`;
       scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  /* The guitar, left of the snare, tilted the other way. */
-  .guitar-egg {
+  /* The drum machine, left of the snare, tilted the other way; the guitar further left. */
+  .drum-machine-egg {
     right: calc(8% + 3.75rem);
+    rotate: -6deg;
+  }
+
+  .guitar-egg {
+    right: calc(8% + 7.5rem);
     rotate: -9deg;
   }
 

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BackLink from '../components/BackLink.astro';
-import SnareSticker from '../components/SnareSticker.astro';
+import DrumMachineSticker from '../components/DrumMachineSticker.astro';
 import DrumSheet from '../components/DrumSheet.astro';
 import Masthead from '../components/Masthead.astro';
 import { CHEVRON_ICON, PAUSE_ICON, PLAY_ICON } from '../lib/icons';
@@ -19,7 +19,7 @@ import { emptyPattern, MAX_BPM, MIN_BPM } from '../lib/drums';
   <header class="intro">
     <Masthead>
       <BackLink slot="nav" />
-      <SnareSticker slot="object" />
+      <DrumMachineSticker slot="object" />
       <h1>Séquenceur</h1>
       <p slot="after" class="lede">
         Un clic sur un pas&nbsp;: coup, deux&nbsp;: accent, trois&nbsp;: silence. Un clic sur un instrument pour l'entendre, Espace pour lancer la lecture.

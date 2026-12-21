@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { parseDrumPatterns, type DrumPattern } from './drums';
+import { entryFilePath, loadDrumFile } from './content-files';
+import type { DrumPattern } from './drums';
 import { parseChordGrid, type ChordGrid } from './grid';
 import { compareNewestFirst } from './order';
 
@@ -48,7 +49,7 @@ export function trackUrl(track: Track): string {
 
 /** Parsed `chords.md` of a track, or `undefined` when the track has none. */
 export function loadChordGrid(track: Track): ChordGrid | undefined {
-  const file = trackFilePath(track, 'chords.md');
+  const file = entryFilePath(track, 'chords.md');
   const source = chordFiles[file];
   if (source === undefined) return undefined;
 
@@ -61,37 +62,17 @@ export function loadChordGrid(track: Track): ChordGrid | undefined {
 
 /** Parsed `drums.md` of a track, or `undefined` when the track has none. */
 export function loadDrumPatterns(track: Track): DrumPattern[] | undefined {
-  const file = trackFilePath(track, 'drums.md');
-  const source = drumFiles[file];
-  if (source === undefined) return undefined;
-
-  try {
-    return parseDrumPatterns(source);
-  } catch (error) {
-    throw new Error(`Invalid drum patterns in ${file}`, { cause: error });
-  }
+  return loadDrumFile(drumFiles, entryFilePath(track, 'drums.md'));
 }
 
 /** Transcriptions declared in the frontmatter, with their tab text. Fails the build if a file is missing. */
 export function loadTranscriptions(track: Track): Transcription[] {
   return track.data.transcriptions.map((transcription) => {
-    const file = trackFilePath(track, transcription.file);
+    const file = entryFilePath(track, transcription.file);
     const tab = tabFiles[file];
     if (tab === undefined) {
       throw new Error(`Transcription "${transcription.title}" of track "${track.id}": file not found ${file}`);
     }
     return { ...transcription, tab: tab.trimEnd() };
   });
-}
-
-/** Whether the track's page shows a Notes section: its `index.md` has a body beyond the frontmatter. */
-export function hasNotes(track: Track): boolean {
-  return Boolean(track.body?.trim());
-}
-
-/** Path of a file in the track's folder, in the same form as `import.meta.glob` keys. */
-function trackFilePath(track: Track, relativePath: string): string {
-  if (!track.filePath) throw new Error(`Track "${track.id}" has no source file`);
-  const folder = track.filePath.slice(0, track.filePath.lastIndexOf('/'));
-  return `/${folder}/${relativePath.replace(/^\.\//, '')}`;
 }

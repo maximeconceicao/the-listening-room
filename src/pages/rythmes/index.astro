@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackLink from '../../components/BackLink.astro';
+import Masthead from '../../components/Masthead.astro';
+import RhythmRows from '../../components/RhythmRows.astro';
+import SnareSticker from '../../components/SnareSticker.astro';
+import { getRhythmShelves } from '../../lib/rhythms';
+
+/*
+ * The rhythm library: every drum pattern of src/content/rhythms, shelved by genre, each opening on
+ * its own page to play it. A row of genre tags jumps to a shelf; the search narrows the rows as
+ * one types (src/scripts/rhythm-search.ts), and is hidden without scripts.
+ */
+const shelves = await getRhythmShelves();
+const count = shelves.reduce((total, { rhythms }) => total + rhythms.length, 0);
+const countLabel = `${count} rythme${count > 1 ? 's' : ''}`;
+---
+
+<BaseLayout title="Rythmes" description="Patterns de batterie par genre, à écouter et à travailler.">
+  <header class="intro">
+    <Masthead>
+      <BackLink slot="nav" />
+      <SnareSticker slot="object" />
+      <h1>Rythmes</h1>
+      <p slot="after" class="lede">Patterns de batterie par genre, à écouter, à jouer et à annoter.</p>
+    </Masthead>
+  </header>
+
+  <section class="library" aria-labelledby="count-heading" data-rhythm-library>
+    <h2 id="count-heading" class="count eyebrow">{countLabel}</h2>
+
+    <div class="tools">
+      <label class="search" data-search-field hidden>
+        <span class="visually-hidden">Chercher un rythme</span>
+        <input type="search" placeholder="Chercher un rythme…" autocomplete="off" spellcheck="false" data-search />
+      </label>
+
+      <nav aria-label="Genres">
+        <ul class="genres" role="list">
+          {
+            shelves.map(({ genre, rhythms }) => (
+              <li>
+                <a class="tag genre" href={`#${genre.id}`} data-genre-link={genre.id}>
+                  {genre.data.title}
+                  <span class="genre-count" data-genre-count>{rhythms.length}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <p class="no-match" data-no-match role="status" hidden>Aucun rythme ne correspond.</p>
+
+    {
+      shelves.map(({ genre, rhythms }) => (
+        <section class="shelf" id={genre.id} aria-labelledby={`${genre.id}-heading`} data-shelf>
+          <h3 id={`${genre.id}-heading`} class="shelf-heading">
+            {genre.data.title}
+          </h3>
+          <RhythmRows rhythms={rhythms} genreTitle={genre.data.title} />
+        </section>
+      ))
+    }
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../scripts/rhythm-search';
+</script>
+
+<style>
+  .intro {
+    padding-bottom: var(--space-6);
+  }
+
+  .count {
+    margin-bottom: var(--space-3);
+    background: none;
+  }
+
+  .tools {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* A paper field, outlined like the keys, a fingertip high. */
+  .search input {
+    width: 100%;
+    max-width: 24rem;
+    padding: 0.6em 1em 0.65em;
+    border: var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+    font: inherit;
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    color: var(--color-ink);
+  }
+
+  .search input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Genre tags are mint, as everywhere; each carries its count. */
+  .genre {
+    --tag-fill: var(--color-mint);
+
+    gap: 0.45em;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .genre:hover {
+    background: color-mix(in oklab, var(--tag-fill), white 14%);
+  }
+
+  .genre-count {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .no-match {
+    margin-top: var(--space-5);
+    color: var(--color-muted);
+  }
+
+  .shelf {
+    margin-top: var(--space-6);
+    scroll-margin-top: var(--space-4);
+  }
+
+  /* A shelf opens on its genre, highlighted like the sections of a track's page. */
+  .shelf-heading {
+    width: fit-content;
+    margin-bottom: var(--space-3);
+    padding-inline: 0.15em;
+    margin-inline: -0.15em;
+    font-size: var(--text-xl);
+    font-weight: 600;
+    background: linear-gradient(to bottom, transparent 55%, var(--color-sun) 55% 90%, transparent 90%);
+  }
+</style>

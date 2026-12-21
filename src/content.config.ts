@@ -1,10 +1,16 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { MAX_BPM, MAX_SWING, MIN_BPM } from './lib/drums';
 import { DEFAULT_TUNING } from './lib/facts';
 import { TIMECODE_PATTERN, toSeconds } from './lib/timecode';
 
 const timecode = z.string().regex(TIMECODE_PATTERN, 'Expected a timecode such as "1:05" or "1:02:03"');
+
+/** YouTube video ID only, not the full URL. */
+const youtubeId = z.string().regex(/^[\w-]{11}$/, 'Expected a YouTube video ID (11 characters), not a URL');
+
+const timeSignature = z.string().regex(/^\d+\/\d+$/, 'Expected a time signature such as "4/4"');
 
 const transcription = z
   .object({
@@ -39,18 +45,13 @@ const tracks = defineCollection({
       year: z.number().int().min(1000).max(9999).optional(),
       genres: z.array(z.string()).default([]),
       tags: z.array(z.string()).default([]),
-      /** YouTube video ID only, not the full URL. */
-      youtube: z
-        .string()
-        .regex(/^[\w-]{11}$/, 'Expected a YouTube video ID (11 characters), not a URL')
-        .optional(),
+      youtube: youtubeId.optional(),
       key: z.string().optional(),
       scales: z.array(z.string()).default([]),
       bpm: z.number().int().positive().optional(),
-      timeSignature: z
-        .string()
-        .regex(/^\d+\/\d+$/, 'Expected a time signature such as "4/4"')
-        .optional(),
+      timeSignature: timeSignature.optional(),
+      /** Rhythms of the rhythm library the track plays: its page is listed on theirs. */
+      rhythms: z.array(reference('rhythms')).default([]),
       tuning: z.string().trim().default(DEFAULT_TUNING),
       capo: z.number().int().min(1).max(12).optional(),
       transcriptions: z.array(transcription).default([]),
@@ -61,4 +62,47 @@ const tracks = defineCollection({
     }),
 });
 
-export const collections = { tracks };
+/*
+ * The rhythm library: `src/content/rhythms/<genre>/index.md` for each genre, and inside it a
+ * folder per rhythm, `<genre>/<rhythm>/index.md` (frontmatter, then notes) with its `drums.md`.
+ * The genre is the folder a rhythm sits in (see src/lib/rhythm-library.ts).
+ */
+const genres = defineCollection({
+  loader: glob({
+    pattern: '*/index.md',
+    base: './src/content/rhythms',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: z.object({
+    title: z.string().min(1),
+  }),
+});
+
+const example = z.object({
+  title: z.string().min(1),
+  artist: z.string().min(1),
+  youtube: youtubeId,
+  /** Where the rhythm can be heard in the video. */
+  start: timecode.optional(),
+});
+
+const rhythms = defineCollection({
+  loader: glob({
+    pattern: '*/*/index.md',
+    base: './src/content/rhythms',
+    // The rhythm's folder is the slug, whatever its genre: `rock/rock-backbeat/index.md` → `rock-backbeat`.
+    generateId: ({ entry }) => entry.split('/')[1],
+  }),
+  schema: z.object({
+    title: z.string().min(1),
+    bpm: z.number().int().min(MIN_BPM).max(MAX_BPM),
+    // The drum machine plays one bar of 16 sixteenths: other meters wait for a grid of their own.
+    timeSignature: timeSignature.refine((value) => value === '4/4', 'Only 4/4 rhythms (16 steps) can be played for now'),
+    /** In percent: how late the off-beat sixteenths sound, 50 being the triplet (see `swingDelay`). */
+    swing: z.number().int().min(0).max(MAX_SWING).default(0),
+    /** Recordings to hear the rhythm in. */
+    examples: z.array(example).default([]),
+  }),
+});
+
+export const collections = { tracks, genres, rhythms };

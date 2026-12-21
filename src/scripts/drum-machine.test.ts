@@ -68,4 +68,27 @@ describe('DrumMachine', () => {
     expect(bus.connected).toBe(true);
     machine.stop();
   });
+
+  it('plays the off-beat sixteenths late with swing, and lights them when they sound', () => {
+    const pattern: DrumPattern = emptyPattern();
+    pattern.rows.find((row) => row.instrument === 'BD')!.steps = Array(STEP_COUNT).fill('hit');
+    const machine = new DrumMachine();
+    const listener = vi.fn();
+    audio.created = [];
+    // At 120 BPM a step lasts 0.125 s; at 50 the off-beat sixteenth is a third of a step late.
+    machine.play(pattern, 120, listener, 50);
+
+    // Scheduled 0.25 s ahead: step 0 at 0.05, step 1 at 0.175 pushed back to 0.2167.
+    const starts = [...new Set(sources(audio.created).map((source) => source.startAt))].sort((a, b) => a - b);
+    expect(starts).toHaveLength(2);
+    expect(starts[0]).toBeCloseTo(0.05);
+    expect(starts[1]).toBeCloseTo(0.175 + 0.125 / 3);
+
+    // The grid lights step 1 when it sounds, not when the straight grid reaches it.
+    vi.advanceTimersByTime(180);
+    expect(listener).not.toHaveBeenCalledWith(1);
+    vi.advanceTimersByTime(40);
+    expect(listener).toHaveBeenCalledWith(1);
+    machine.stop();
+  });
 });

@@ -1,6 +1,7 @@
 ---
 import { trackFacts } from '../lib/facts';
 import BackLink from './BackLink.astro';
+import FactCards from './FactCards.astro';
 import Masthead from './Masthead.astro';
 import type { Track } from '../lib/tracks';
 
@@ -30,18 +31,7 @@ const facts = trackFacts(track.data);
     }
   </Masthead>
 
-  {
-    facts.length > 0 && (
-      <dl class="facts">
-        {facts.map(({ label, value }) => (
-          <div class="fact panel">
-            <dt class="eyebrow">{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    )
-  }
+  <FactCards facts={facts} />
 
   {
     (genres.length > 0 || tags.length > 0) && (
@@ -87,32 +77,6 @@ const facts = trackFacts(track.data);
   .release .year {
     font-family: var(--font-display);
     font-weight: 500;
-  }
-
-  /*
-   * What a player needs before starting, as a row of sticker cards: one per fact, growing to
-   * fill each row so the last one never ends short.
-   */
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-top: var(--space-6);
-  }
-
-  .fact {
-    flex: 1 1 10rem;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .fact dd {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 600;
-    line-height: 1.25;
   }
 
   .tags {

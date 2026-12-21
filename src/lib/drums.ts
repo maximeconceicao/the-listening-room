@@ -20,6 +20,9 @@ export const DEFAULT_BPM = 100;
 export const MIN_BPM = 30;
 export const MAX_BPM = 320;
 
+/** The swing a pattern can take, in percent: 0 plays the grid straight. */
+export const MAX_SWING = 100;
+
 /** The label of a new pattern in the sequencer; one opened from a track keeps its own. */
 const DEFAULT_LABEL = 'A';
 
@@ -194,6 +197,15 @@ export function withAllInstruments(pattern: DrumPattern): DrumPattern {
 /** A new pattern in the sequencer: every instrument, all silent. */
 export function emptyPattern(): DrumPattern {
   return withAllInstruments({ label: DEFAULT_LABEL, rows: [] });
+}
+
+/**
+ * How late `step` sounds, in seconds, with `swing` percent: the off-beat sixteenths (the second
+ * and the fourth of each beat, the odd steps) are pushed back by up to two thirds of a step. At 50
+ * they land on the last note of a triplet, the shuffle; at 0 the grid plays straight.
+ */
+export function swingDelay(step: number, stepLength: number, swing: number): number {
+  return step % 2 === 1 ? stepLength * (swing / 100) * (2 / 3) : 0;
 }
 
 /** What a click does to a step of the sequencer: rest → hit → accent → rest. */

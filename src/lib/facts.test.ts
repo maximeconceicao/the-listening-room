@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TUNING, tabSetup, trackFacts } from './facts';
+import { DEFAULT_TUNING, rhythmFacts, tabSetup, trackFacts } from './facts';
+
+describe('rhythmFacts', () => {
+  it('gives tempo and time signature, then the swing', () => {
+    expect(rhythmFacts({ bpm: 85, timeSignature: '4/4', swing: 45 })).toEqual([
+      { label: 'Tempo', value: '85 BPM' },
+      { label: 'Mesure', value: '4/4' },
+      { label: 'Swing', value: '45 %' },
+    ]);
+  });
+
+  it('leaves the swing out of a straight rhythm', () => {
+    expect(rhythmFacts({ bpm: 120, timeSignature: '4/4', swing: 0 }).map((fact) => fact.label)).toEqual(['Tempo', 'Mesure']);
+  });
+});
 
 describe('trackFacts', () => {
   it('lists every fact in display order, formatted', () => {

@@ -1,0 +1,126 @@
+---
+import { PAUSE_ICON, PLAY_ICON } from '../lib/icons';
+import { toSeconds } from '../lib/timecode';
+import type { Rhythm } from '../lib/rhythms';
+
+interface Props {
+  examples: Rhythm['data']['examples'];
+}
+
+/*
+ * Recordings to hear the rhythm in. Each one links to its video on YouTube; with scripts on, its
+ * listen key plays it in the page instead, in one frame above the list that only appears once a
+ * video is asked for (src/scripts/rhythm-examples.ts), so the page loads nothing from YouTube
+ * until then.
+ */
+const { examples } = Astro.props;
+
+function watchUrl(youtube: string, start?: string): string {
+  return `https://www.youtube.com/watch?v=${youtube}${start ? `&t=${toSeconds(start)}s` : ''}`;
+}
+---
+
+<section class="examples" aria-labelledby="examples-heading" data-rhythm-examples>
+  <h2 id="examples-heading">Exemples</h2>
+
+  <div class="frame" data-frame hidden></div>
+
+  <ul class="example-list panel" role="list">
+    {
+      examples.map(({ title, artist, youtube, start }) => (
+        <li class="example">
+          <button
+            type="button"
+            class="key key-square listen"
+            data-youtube={youtube}
+            data-start={start ? toSeconds(start) : undefined}
+            data-title={`${title} — ${artist}`}
+          >
+            <svg class="key-icon solid when-paused" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={PLAY_ICON} />
+            </svg>
+            <svg class="key-icon solid when-playing" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={PAUSE_ICON} />
+            </svg>
+            <span class="visually-hidden when-paused">Écouter {title} dans la page</span>
+            <span class="visually-hidden when-playing">Fermer la vidéo de {title}</span>
+          </button>
+          <span class="identity">
+            <a href={watchUrl(youtube, start)} class="title" rel="noopener" target="_blank">
+              {title}
+            </a>
+            <span class="artist">{artist}</span>
+          </span>
+          {start && <span class="start eyebrow">dès {start}</span>}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  import '../scripts/rhythm-examples';
+</script>
+
+<style>
+  .frame {
+    aspect-ratio: 16 / 9;
+    margin-top: var(--space-5);
+    overflow: hidden;
+    border: var(--line);
+    border-radius: var(--radius);
+    background: var(--color-ink);
+    box-shadow: var(--lift);
+  }
+
+  .frame :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .example-list {
+    margin-top: var(--space-5);
+    padding: var(--space-2);
+    list-style: none;
+  }
+
+  .example {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .example + .example {
+    border-top: var(--line-quiet);
+  }
+
+  /* Before the script runs, the key cannot play: the title's link to YouTube still does. */
+  .listen:not([data-ready]) {
+    display: none;
+  }
+
+  .identity {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .artist {
+    color: var(--color-muted);
+  }
+
+  .start {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

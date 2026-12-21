@@ -28,6 +28,13 @@ export function trackFacts({ key, bpm, timeSignature, scales = [], capo }: Parti
   return facts.filter((fact): fact is TrackFact => Boolean(fact.value));
 }
 
+/** Facts shown in a rhythm's header: tempo and time signature as for a track, then the swing, if any. */
+export function rhythmFacts({ bpm, timeSignature, swing }: { bpm: number; timeSignature: string; swing: number }): TrackFact[] {
+  const facts = trackFacts({ bpm, timeSignature });
+  if (swing > 0) facts.push({ label: 'Swing', value: `${swing} %` });
+  return facts;
+}
+
 /**
  * Reminder shown above the tabs, which cannot be read right without it.
  * Only when tuning or capo differ from the default, otherwise the header is enough.

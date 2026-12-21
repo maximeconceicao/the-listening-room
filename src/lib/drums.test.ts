@@ -10,6 +10,7 @@ import {
   serializeDrumPatterns,
   silentSteps,
   strongestStep,
+  swingDelay,
   withAllInstruments,
   type DrumPattern,
   type Step,
@@ -200,5 +201,29 @@ describe('strongestStep', () => {
   it('gives a rest when every instrument rests', () => {
     expect(strongestStep(groove, 1)).toBe('rest');
     expect(strongestStep({ label: 'A', rows: [] }, 0)).toBe('rest');
+  });
+});
+
+describe('swingDelay', () => {
+  // At 120 BPM a sixteenth lasts 0.125 s.
+  const step = 0.125;
+
+  it('leaves the grid straight without swing', () => {
+    for (let index = 0; index < 16; index++) expect(swingDelay(index, step, 0)).toBe(0);
+  });
+
+  it('never moves the steps on and between the beats', () => {
+    for (const index of [0, 2, 4, 6, 14]) expect(swingDelay(index, step, 45)).toBe(0);
+  });
+
+  it('puts the off-beat sixteenths on the triplet at 50', () => {
+    // A third of a step late: the pair of sixteenths becomes a long and a short note, 2 to 1.
+    expect(swingDelay(1, step, 50)).toBeCloseTo(step / 3);
+    expect(swingDelay(15, step, 50)).toBeCloseTo(step / 3);
+  });
+
+  it('pushes the off-beat sixteenths back in proportion to the swing', () => {
+    expect(swingDelay(3, step, 30)).toBeCloseTo(0.025);
+    expect(swingDelay(3, step, 100)).toBeCloseTo((step * 2) / 3);
   });
 });

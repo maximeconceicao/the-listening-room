@@ -140,7 +140,53 @@ Sur la fiche, chaque pattern a une touche « Écouter » qui le joue en boucle a
 
 #### Le séquenceur
 
-La page `/sequencer/` sert à écrire ces fichiers sans taper la syntaxe, un pattern à la fois : une grille de 16 pas par instrument, la lecture en boucle, puis le téléchargement ou la copie du `drums.md` à poser dans le dossier du morceau. Pour un fichier à plusieurs patterns, on les écrit l'un après l'autre et on les met à la suite dans le même bloc. Sur une fiche, la touche « Modifier » d'un pattern l'ouvre dans le séquenceur au tempo du morceau. Le travail en cours reste dans le navigateur d'une visite à l'autre.
+La page `/sequencer/` (le sticker boîte à rythmes de la bibliothèque) sert à écrire ces fichiers sans taper la syntaxe, un pattern à la fois : une grille de 16 pas par instrument, la lecture en boucle, puis le téléchargement ou la copie du `drums.md` à poser dans le dossier du morceau. Pour un fichier à plusieurs patterns, on les écrit l'un après l'autre et on les met à la suite dans le même bloc. Sur une fiche, la touche « Modifier » d'un pattern l'ouvre dans le séquenceur au tempo du morceau. Le travail en cours reste dans le navigateur d'une visite à l'autre.
+
+## Ajouter un rythme
+
+La page `/rythmes/` (le sticker caisse claire de la bibliothèque) range les patterns de batterie par genre. Chaque rythme a sa page, `/rythmes/<rythme>/`, avec son pattern à écouter, ses exemples et ses notes.
+
+```
+src/content/rhythms/
+  caraibes/
+    index.md              ← le genre : title
+    reggae-one-drop/      ← le nom du dossier devient l'URL : /rythmes/reggae-one-drop/
+      index.md            ← métadonnées + notes personnelles
+      drums.md            ← le pattern, même format que pour un morceau
+```
+
+- Le genre d'un rythme est le dossier qui le contient : il ne s'écrit pas dans le frontmatter. Déplacer un rythme d'un genre à l'autre ne change pas son URL.
+- Deux rythmes ne peuvent pas porter le même nom de dossier, même dans deux genres différents : le build échoue.
+- Un dossier de genre a besoin de son `index.md`. Un genre sans rythme n'apparaît pas.
+
+### `index.md` d'un rythme
+
+```yaml
+---
+title: Reggae — one drop          # obligatoire
+bpm: 74                           # obligatoire, de 30 à 320
+timeSignature: 4/4                # obligatoire
+swing: 30                         # facultatif, en %, 0 par défaut
+examples:                         # facultatif : enregistrements où l'entendre
+  - title: Stir It Up
+    artist: Bob Marley & The Wailers
+    youtube: xxxxxxxxxxx          # ID de la vidéo uniquement, pas l'URL
+    start: "0:12"                 # facultatif : là où le rythme s'entend
+---
+
+Notes personnelles en Markdown, titres à partir de ###.
+```
+
+- Le **swing** retarde les doubles-croches du contretemps (la 2ᵉ et la 4ᵉ de chaque temps) : 0 joue droit, 50 tombe sur le triolet (shuffle), 100 les retarde de deux tiers de pas. C'est l'échelle d'armonai.app, d'où viennent les grilles de départ. Le séquenceur, lui, joue toujours droit.
+- Sur la page, chaque exemple renvoie à sa vidéo sur YouTube ; sa touche de lecture l'ouvre dans la page, au `start` donné.
+
+### Relier un morceau à un rythme
+
+Dans l'`index.md` d'un morceau, `rhythms` liste les rythmes qu'il joue, par nom de dossier. Le morceau apparaît alors dans la section « Dans le carnet » de chacun. Un nom inconnu fait échouer le build.
+
+```yaml
+rhythms: [reggae-one-drop]
+```
 
 ### Erreurs de contenu
 
@@ -157,6 +203,10 @@ src/
   content.config.ts     schéma du frontmatter
   lib/
     tracks.ts           accès aux morceaux, chargement de chords.md et des .txt
+    rhythms.ts          accès aux rythmes et à leurs genres, chargement de leur drums.md
+    rhythm-library.ts   rangement par genre, ordre alphabétique, doublons, recherche (testé dans rhythm-library.test.ts)
+    content-files.ts    fichiers voisins de l'index.md d'un morceau ou d'un rythme, notes
+    youtube.ts          adresse du lecteur intégré d'un exemple (testé dans youtube.test.ts)
     content-syntax.ts   bloc ``` et erreurs avec numéro de ligne, communs aux deux parseurs (testé dans content-syntax.test.ts)
     grid.ts             parseur de grille (testé dans grid.test.ts)
     drums.ts            lecture et écriture des patterns de batterie (testé dans drums.test.ts)
@@ -171,9 +221,12 @@ src/
     keyboard.ts         la touche Espace qui lance et arrête la lecture, commune à la fiche et au séquenceur
     drum-machine.ts     boîte à rythmes Web Audio, partagée par les fiches et le séquenceur
     drum-sheet.ts       allume le pas joué sur une grille de batterie
-    drum-patterns.ts    touches « Écouter » des patterns sur la fiche
+    drum-patterns.ts    touches « Écouter » des patterns sur la fiche d'un morceau ou d'un rythme
+    rhythm-search.ts    recherche dans la page des rythmes
+    rhythm-examples.ts  lecture des exemples d'un rythme dans la page
     sequencer.ts        édition, lecture et export du séquenceur
-    snare-sticker.ts    anime la caisse claire du séquenceur pendant la lecture
+    snare-sticker.ts    anime la caisse claire d'une fiche rythme pendant la lecture
+    drum-machine-sticker.ts  allume les pads de la boîte à rythmes du séquenceur pendant la lecture (testé dans drum-machine-sticker.test.ts)
     tab-editor.ts       édition et export de l'éditeur de tablature
     guitar-sticker.ts   fait vibrer les cordes de la guitare à chaque note écrite
   layouts/BaseLayout.astro
@@ -182,6 +235,8 @@ src/
     sequencer.astro     séquenceur de batterie
     tab-editor.astro    éditeur de tablature
     tracks/[slug].astro fiche morceau
+    rythmes/index.astro rythmes, rangés par genre
+    rythmes/[slug].astro fiche rythme
     404.astro           page introuvable
   styles/global.css     palette, typographie, espacements, filets
 ```

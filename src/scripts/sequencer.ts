@@ -26,7 +26,7 @@ import { DrumMachine } from './drum-machine';
 import { stepLight } from './drum-sheet';
 import { isPageSpace } from './keyboard';
 import { renderLoop, SAMPLE_RATE } from './render-pattern';
-import { snarePlayer } from './snare-sticker';
+import { drumMachineStickerPlayer } from './drum-machine-sticker';
 
 const STORAGE_KEY = 'the-listening-room:sequencer';
 
@@ -56,9 +56,9 @@ function setUp(root: HTMLElement): void {
   const sheet = find<HTMLElement>('[data-drum-sheet]');
   const cells = [...sheet.querySelectorAll<HTMLButtonElement>('button.step')];
   const light = stepLight(sheet);
-  /** The snare sticker of the masthead, which plays along. */
-  const sticker = document.querySelector('[data-snare]');
-  const snare = sticker ? snarePlayer(sticker) : undefined;
+  /** The drum machine sticker of the masthead, which plays along. */
+  const sticker = document.querySelector('[data-drum-machine-sticker]');
+  const stickerPlayer = sticker ? drumMachineStickerPlayer(sticker) : undefined;
   const machine = new DrumMachine();
 
   const state = initialState();
@@ -165,7 +165,7 @@ function setUp(root: HTMLElement): void {
         delete playKey.dataset.state;
         return;
       }
-      snare?.(state.pattern, step, state.bpm);
+      stickerPlayer?.(state.pattern, step, state.bpm);
     });
   }
 

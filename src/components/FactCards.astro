@@ -1,0 +1,50 @@
+---
+import type { TrackFact } from '../lib/facts';
+
+interface Props {
+  facts: TrackFact[];
+}
+
+/*
+ * What a player needs before starting, as a row of sticker cards: one per fact, growing to fill
+ * each row so the last one never ends short. Under the masthead of a track or a rhythm.
+ */
+const { facts } = Astro.props;
+---
+
+{
+  facts.length > 0 && (
+    <dl class="facts">
+      {facts.map(({ label, value }) => (
+        <div class="fact panel">
+          <dt class="eyebrow">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+<style>
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .fact {
+    flex: 1 1 10rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .fact dd {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+</style>

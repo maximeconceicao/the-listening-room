@@ -7,9 +7,11 @@ interface Props {
   patterns: DrumPattern[];
   /** The track's tempo, played by the listen keys (`DEFAULT_BPM` when the track has none). */
   bpm?: number;
+  /** In percent, how late the off-beat sixteenths sound (a rhythm's `swing`). The sequencer plays straight. */
+  swing?: number;
 }
 
-const { patterns, bpm } = Astro.props;
+const { patterns, bpm, swing = 0 } = Astro.props;
 const tempo = bpm ?? DEFAULT_BPM;
 
 /** The sequencer, opened with this pattern and the track's tempo loaded (see src/scripts/sequencer.ts). */
@@ -19,7 +21,7 @@ function editorUrl(pattern: DrumPattern): string {
 }
 ---
 
-<section class="drums" aria-labelledby="drums-heading" data-drum-patterns data-bpm={tempo}>
+<section class="drums" aria-labelledby="drums-heading" data-drum-patterns data-bpm={tempo} data-swing={swing}>
   <h2 id="drums-heading">Batterie</h2>
 
   {

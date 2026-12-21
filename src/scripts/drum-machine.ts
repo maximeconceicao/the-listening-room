@@ -5,7 +5,15 @@
  * Steps are scheduled slightly ahead on the audio clock, so timing holds when the main thread
  * is busy; the step callback lights the grid when the step actually sounds.
  */
-import { DEFAULT_BPM, STEP_COUNT, STEPS_PER_BEAT, type DrumPattern, type InstrumentCode, type Step } from '../lib/drums';
+import {
+  DEFAULT_BPM,
+  STEP_COUNT,
+  STEPS_PER_BEAT,
+  swingDelay,
+  type DrumPattern,
+  type InstrumentCode,
+  type Step,
+} from '../lib/drums';
 import { DrumVoices, LEVEL, masterChain } from './drum-voices';
 
 /**
@@ -33,6 +41,8 @@ export class DrumMachine {
 
   #pattern: DrumPattern | undefined;
   #bpm = DEFAULT_BPM;
+  /** In percent: how late the off-beat sixteenths sound (see `swingDelay`). */
+  #swing = 0;
   #listener: StepListener | undefined;
   #timer: ReturnType<typeof setInterval> | undefined;
   /** Bumped at every start and stop, so the step callbacks of an earlier run are dropped. */
@@ -44,12 +54,16 @@ export class DrumMachine {
     return this.#timer !== undefined;
   }
 
-  /** Loops `pattern` from its first step. Must be called from a user gesture the first time. */
-  play(pattern: DrumPattern, bpm: number, listener?: StepListener): void {
+  /**
+   * Loops `pattern` from its first step, its off-beat sixteenths `swing` percent late. Must be
+   * called from a user gesture the first time.
+   */
+  play(pattern: DrumPattern, bpm: number, listener?: StepListener, swing = 0): void {
     this.stop();
     const { context, output } = this.#start();
     this.#pattern = pattern;
     this.#bpm = bpm;
+    this.#swing = swing;
     this.#listener = listener;
     this.#step = 0;
     this.#nextTime = context.currentTime + 0.05;
@@ -114,7 +128,8 @@ export class DrumMachine {
 
     while (this.#nextTime < context.currentTime + LOOKAHEAD) {
       const step = this.#step;
-      const time = this.#nextTime;
+      // The grid moves on straight; only the step's own sound is pushed back by the swing.
+      const time = this.#nextTime + swingDelay(step, stepLength, this.#swing);
       // A step already gone by, the scheduler having woken up late, is dropped: played now, it
       // would come out cut short, with a click. A step missed is heard less than a step mangled.
       if (time >= context.currentTime) {

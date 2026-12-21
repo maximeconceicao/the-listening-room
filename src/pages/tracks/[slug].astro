@@ -4,11 +4,13 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChordGrid from '../../components/ChordGrid.astro';
 import DrumPatterns from '../../components/DrumPatterns.astro';
+import Notes from '../../components/Notes.astro';
 import TrackHeader from '../../components/TrackHeader.astro';
 import Transcriptions from '../../components/Transcriptions.astro';
 import Transport from '../../components/Transport.astro';
 import YouTubePlayer from '../../components/YouTubePlayer.astro';
-import { getTracks, hasNotes, loadChordGrid, loadDrumPatterns, loadTranscriptions, type Track } from '../../lib/tracks';
+import { hasNotes } from '../../lib/content-files';
+import { getTracks, loadChordGrid, loadDrumPatterns, loadTranscriptions, type Track } from '../../lib/tracks';
 
 export const getStaticPaths = (async () => {
   const tracks = await getTracks();
@@ -44,12 +46,9 @@ const { Content } = await render(track);
 
     {
       showNotes && (
-        <section class="notes" aria-labelledby="notes-heading">
-          <h2 id="notes-heading">Notes</h2>
-          <div class="prose">
-            <Content />
-          </div>
-        </section>
+        <Notes>
+          <Content />
+        </Notes>
       )
     }
   </article>
@@ -66,53 +65,5 @@ const { Content } = await render(track);
   /* The video follows the header directly. */
   .track-page > :global(.video) {
     margin-top: 0;
-  }
-
-  .prose {
-    max-width: var(--measure);
-    margin-top: var(--space-5);
-  }
-
-  .prose :global(> * + *) {
-    margin-top: var(--space-3);
-  }
-
-  .prose :global(h3) {
-    margin-top: var(--space-5);
-  }
-
-  .prose :global(ul),
-  .prose :global(ol) {
-    padding-left: 1.25em;
-  }
-
-  .prose :global(li + li) {
-    margin-top: var(--space-1);
-  }
-
-  .prose :global(li::marker) {
-    color: var(--color-tangerine);
-  }
-
-  /* A quote is a cream note stuck in the margin of the notebook. */
-  .prose :global(blockquote) {
-    padding: var(--space-3) var(--space-4);
-    border: 2px solid var(--color-ink);
-    border-radius: var(--radius);
-    background: var(--color-cream);
-    font-style: italic;
-  }
-
-  .prose :global(code) {
-    font-size: 0.9em;
-  }
-
-  .prose :global(pre) {
-    padding: var(--space-3);
-    overflow-x: auto;
-    border: var(--line);
-    border-radius: var(--radius);
-    background: var(--color-paper);
-    box-shadow: var(--lift);
   }
 </style>

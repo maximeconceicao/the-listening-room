@@ -28,6 +28,7 @@ A personal, curated working notebook rather than a public tab database: the cont
 ## Operating Context
 
 - New tracks are added by creating a folder `artist--title` in `src/content/tracks/` with an `index.md` (frontmatter + notes), an optional `chords.md`, and `tabs/*.txt` ASCII tabs: exports of Guitar Pro files for long transcriptions, or files written in the tab editor page for short ones (riffs, phrases, fixes).
+- A rhythm library sits beside the tracks: `src/content/rhythms/<genre>/<rhythm>/` holds an `index.md` (tempo, swing, YouTube examples, notes) and a `drums.md`, one page per rhythm to play its pattern. A track lists the rhythms it plays in its `rhythms` frontmatter. The first rhythms are drum-only 4/4 grids of 16 steps taken from armonai.app; their titles and notes are the owner's own.
 - Two in-browser tools write content files without a backend: the sequencer (`drums.md`) and the tab editor (`tabs/*.txt`). Their work in progress stays in the browser; the owner downloads or copies the file and commits it.
 - Practice happens alongside the instrument, with the page's YouTube player playing the passage a transcription covers (start and end timecodes).
 
