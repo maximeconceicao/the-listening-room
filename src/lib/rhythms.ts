@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { entryFilePath, loadDrumFile } from './content-files';
+import { barLength, drumGrid, type DrumGrid } from './drum-grid';
 import type { DrumPattern } from './drums';
 import { duplicateSlugs, entriesPlaying, genreFolderOf, groupByGenre, type GenreSection } from './rhythm-library';
 import type { Track } from './tracks';
@@ -48,10 +49,19 @@ export function rhythmUrl(rhythm: Rhythm): string {
   return `${rhythmsUrl()}${rhythm.id}/`;
 }
 
-/** Parsed `drums.md` of a rhythm. A rhythm is its pattern: the build fails without one. */
+/** The grid a rhythm's patterns are written on, from its meter (validated by the content schema). */
+export function rhythmGrid(rhythm: Rhythm): DrumGrid {
+  const { timeSignature, stepsPerBeat, grouping } = rhythm.data;
+  return drumGrid(timeSignature, stepsPerBeat, grouping);
+}
+
+/**
+ * Parsed `drums.md` of a rhythm, in whole bars of its grid. A rhythm is its pattern: the build
+ * fails without one.
+ */
 export function loadRhythmPatterns(rhythm: Rhythm): DrumPattern[] {
   const file = entryFilePath(rhythm, 'drums.md');
-  const patterns = loadDrumFile(drumFiles, file);
+  const patterns = loadDrumFile(drumFiles, file, barLength(rhythmGrid(rhythm)));
   if (!patterns) throw new Error(`Rhythm "${rhythm.id}" has no drums.md: expected ${file}`);
   return patterns;
 }

@@ -5,16 +5,17 @@
  * Steps are scheduled slightly ahead on the audio clock, so timing holds when the main thread
  * is busy; the step callback lights the grid when the step actually sounds.
  */
-import {
-  DEFAULT_BPM,
-  STEP_COUNT,
-  STEPS_PER_BEAT,
-  swingDelay,
-  type DrumPattern,
-  type InstrumentCode,
-  type Step,
-} from '../lib/drums';
+import { DEFAULT_BPM, STEPS_PER_BEAT, swingDelay, type DrumPattern, type InstrumentCode, type Step } from '../lib/drums';
 import { DrumVoices, LEVEL, masterChain } from './drum-voices';
+
+/** How a pattern is played: its tempo, its swing in percent, and the steps the tempo counts as a beat. */
+export interface Timing {
+  bpm: number;
+  /** How late the off-beat sixteenths sound, in percent (see `swingDelay`): 0 by default. */
+  swing?: number;
+  /** 4 by default, sixteenths; 3 on the triplet grid of a 12/8. */
+  stepsPerBeat?: number;
+}
 
 /**
  * How far ahead steps are scheduled, in seconds. The lead absorbs a main thread stalled for some
@@ -40,9 +41,7 @@ export class DrumMachine {
   #bus: GainNode | undefined;
 
   #pattern: DrumPattern | undefined;
-  #bpm = DEFAULT_BPM;
-  /** In percent: how late the off-beat sixteenths sound (see `swingDelay`). */
-  #swing = 0;
+  #timing: Required<Timing> = { bpm: DEFAULT_BPM, swing: 0, stepsPerBeat: STEPS_PER_BEAT };
   #listener: StepListener | undefined;
   #timer: ReturnType<typeof setInterval> | undefined;
   /** Bumped at every start and stop, so the step callbacks of an earlier run are dropped. */
@@ -55,15 +54,14 @@ export class DrumMachine {
   }
 
   /**
-   * Loops `pattern` from its first step, its off-beat sixteenths `swing` percent late. Must be
-   * called from a user gesture the first time.
+   * Loops `pattern` from its first step, all its bars, as `timing` says. Must be called from a
+   * user gesture the first time.
    */
-  play(pattern: DrumPattern, bpm: number, listener?: StepListener, swing = 0): void {
+  play(pattern: DrumPattern, timing: Timing, listener?: StepListener): void {
     this.stop();
     const { context, output } = this.#start();
     this.#pattern = pattern;
-    this.#bpm = bpm;
-    this.#swing = swing;
+    this.#timing = withDefaults(timing);
     this.#listener = listener;
     this.#step = 0;
     this.#nextTime = context.currentTime + 0.05;
@@ -93,9 +91,10 @@ export class DrumMachine {
   }
 
   /** Changes what plays without restarting the loop: edits in the sequencer are heard at once. */
-  update(pattern: DrumPattern, bpm: number): void {
+  update(pattern: DrumPattern, timing: Partial<Timing>): void {
     this.#pattern = pattern;
-    this.#bpm = bpm;
+    // What `timing` leaves out stays as it plays: a new tempo keeps the swing and the grid.
+    this.#timing = { ...this.#timing, ...definedOnly(timing) };
   }
 
   /** Plays one sound now, to audition it. */
@@ -122,14 +121,18 @@ export class DrumMachine {
     const { context, voices } = audio;
     const bus = this.#bus ?? audio.output;
 
-    const stepLength = 60 / this.#bpm / STEPS_PER_BEAT;
+    const { bpm, swing, stepsPerBeat } = this.#timing;
+    const stepLength = 60 / bpm / stepsPerBeat;
+    // All the bars of the pattern loop: one of 16 steps in the sequencer, two of 12 in a slow shuffle…
+    const length = Math.max(1, ...pattern.rows.map((row) => row.steps.length));
     // Back from a throttled background tab: start again from now rather than catch up in a burst.
     if (this.#nextTime < context.currentTime - stepLength) this.#nextTime = context.currentTime + 0.05;
 
     while (this.#nextTime < context.currentTime + LOOKAHEAD) {
-      const step = this.#step;
+      // A pattern swapped for a shorter one while playing goes on from its start.
+      const step = this.#step % length;
       // The grid moves on straight; only the step's own sound is pushed back by the swing.
-      const time = this.#nextTime + swingDelay(step, stepLength, this.#swing);
+      const time = this.#nextTime + swingDelay(step, stepLength, swing);
       // A step already gone by, the scheduler having woken up late, is dropped: played now, it
       // would come out cut short, with a click. A step missed is heard less than a step mangled.
       if (time >= context.currentTime) {
@@ -145,7 +148,16 @@ export class DrumMachine {
         Math.max(0, (time - context.currentTime) * 1000),
       );
       this.#nextTime += stepLength;
-      this.#step = (step + 1) % STEP_COUNT;
+      this.#step = (step + 1) % length;
     }
   }
+}
+
+function withDefaults({ bpm, swing = 0, stepsPerBeat = STEPS_PER_BEAT }: Timing): Required<Timing> {
+  return { bpm, swing, stepsPerBeat };
+}
+
+/** The fields of `timing` that are set, so that spreading it never blanks one with `undefined`. */
+function definedOnly(timing: Partial<Timing>): Partial<Timing> {
+  return Object.fromEntries(Object.entries(timing).filter(([, value]) => value !== undefined));
 }

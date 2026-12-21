@@ -97,7 +97,7 @@ function setUp(root: HTMLElement): void {
 
   bpmInput.addEventListener('change', () => {
     state.bpm = bpmInput.value ? tempo(bpmInput.value) : state.bpm;
-    machine.update(state.pattern, state.bpm);
+    machine.update(state.pattern, { bpm: state.bpm });
     changed();
   });
 
@@ -159,7 +159,7 @@ function setUp(root: HTMLElement): void {
       return;
     }
     playKey.dataset.state = 'playing';
-    machine.play(state.pattern, state.bpm, (step) => {
+    machine.play(state.pattern, { bpm: state.bpm }, (step) => {
       light(step);
       if (step === undefined) {
         delete playKey.dataset.state;

@@ -13,19 +13,21 @@ const SIDES = ['left', 'right'] as const;
 /** Part of the time before a part moves again that its move may take. */
 const FIT = 0.9;
 
-/** Returns what to call at each step, with the pattern playing at `bpm`. */
-export function snarePlayer(sticker: Element): (pattern: DrumPattern, step: number, bpm: number) => void {
+/** Returns what to call at each step, with the pattern playing at `bpm`, `stepsPerBeat` steps a beat. */
+export function snarePlayer(
+  sticker: Element,
+): (pattern: DrumPattern, step: number, bpm: number, stepsPerBeat?: number) => void {
   const skin = sticker.querySelector('.skin');
   let turn = 0;
 
-  return (pattern, step, bpm) => {
+  return (pattern, step, bpm, stepsPerBeat = STEPS_PER_BEAT) => {
     const stroke = strongestStep(pattern, step);
     if (stroke === 'rest' || REDUCED_MOTION.matches) return;
 
     const side = SIDES[turn % SIDES.length];
     turn += 1;
     const accent = stroke === 'accent';
-    const stepMs = 60000 / bpm / STEPS_PER_BEAT;
+    const stepMs = 60000 / bpm / stepsPerBeat;
 
     // The left stick lifts its tip turning back (counterclockwise), the right one the other way.
     // A stick comes back at the earliest two steps later, the sticks taking turns.

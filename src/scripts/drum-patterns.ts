@@ -1,11 +1,11 @@
 /**
  * The listen keys of the drum patterns on a track's or a rhythm's page (DrumPatterns.astro): a
- * key loops its pattern at the page's tempo and swing, and lights the step that sounds; pressed
- * again, or when another pattern starts, it stops. The snare sticker of a rhythm's masthead, if
- * any, plays along.
+ * key loops its pattern at the page's tempo, swing and grid, and lights the step that sounds;
+ * pressed again, or when another pattern starts, it stops. The snare sticker of a rhythm's
+ * masthead, if any, plays along.
  */
-import type { DrumPattern } from '../lib/drums';
-import { DrumMachine } from './drum-machine';
+import { STEPS_PER_BEAT, type DrumPattern } from '../lib/drums';
+import { DrumMachine, type Timing } from './drum-machine';
 import { stepLight } from './drum-sheet';
 import { snarePlayer } from './snare-sticker';
 
@@ -14,8 +14,11 @@ if (section) setUp(section);
 
 function setUp(section: HTMLElement): void {
   const machine = new DrumMachine();
-  const bpm = Number(section.dataset.bpm);
-  const swing = Number(section.dataset.swing ?? 0);
+  const timing: Required<Timing> = {
+    bpm: Number(section.dataset.bpm),
+    swing: Number(section.dataset.swing ?? 0),
+    stepsPerBeat: Number(section.dataset.stepsPerBeat ?? STEPS_PER_BEAT),
+  };
   const sticker = document.querySelector('[data-snare]');
   const snare = sticker ? snarePlayer(sticker) : undefined;
 
@@ -32,16 +35,11 @@ function setUp(section: HTMLElement): void {
       if (wasPlaying) return;
 
       key.dataset.state = 'playing';
-      machine.play(
-        pattern,
-        bpm,
-        (step) => {
-          light(step);
-          if (step === undefined) delete key.dataset.state;
-          else snare?.(pattern, step, bpm);
-        },
-        swing,
-      );
+      machine.play(pattern, timing, (step) => {
+        light(step);
+        if (step === undefined) delete key.dataset.state;
+        else snare?.(pattern, step, timing.bpm, timing.stepsPerBeat);
+      });
     });
   }
 }

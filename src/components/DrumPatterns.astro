@@ -1,4 +1,5 @@
 ---
+import { DEFAULT_GRID, isSequencerGrid, type DrumGrid } from '../lib/drum-grid';
 import { DEFAULT_BPM, serializeDrumPatterns, type DrumPattern } from '../lib/drums';
 import { PAUSE_ICON, PLAY_ICON } from '../lib/icons';
 import DrumSheet from './DrumSheet.astro';
@@ -9,10 +10,13 @@ interface Props {
   bpm?: number;
   /** In percent, how late the off-beat sixteenths sound (a rhythm's `swing`). The sequencer plays straight. */
   swing?: number;
+  /** A rhythm's grid; one bar of 4/4 in sixteenths by default. */
+  grid?: DrumGrid;
 }
 
-const { patterns, bpm, swing = 0 } = Astro.props;
+const { patterns, bpm, swing = 0, grid = DEFAULT_GRID } = Astro.props;
 const tempo = bpm ?? DEFAULT_BPM;
+const length = (pattern: DrumPattern) => Math.max(0, ...pattern.rows.map((row) => row.steps.length));
 
 /** The sequencer, opened with this pattern and the track's tempo loaded (see src/scripts/sequencer.ts). */
 function editorUrl(pattern: DrumPattern): string {
@@ -21,7 +25,14 @@ function editorUrl(pattern: DrumPattern): string {
 }
 ---
 
-<section class="drums" aria-labelledby="drums-heading" data-drum-patterns data-bpm={tempo} data-swing={swing}>
+<section
+  class="drums"
+  aria-labelledby="drums-heading"
+  data-drum-patterns
+  data-bpm={tempo}
+  data-swing={swing}
+  data-steps-per-beat={grid.stepsPerBeat}
+>
   <h2 id="drums-heading">Batterie</h2>
 
   {
@@ -44,11 +55,14 @@ function editorUrl(pattern: DrumPattern): string {
               <span class="when-playing">Arrêter</span>
               <span class="visually-hidden">le pattern {pattern.label}</span>
             </button>
-            <a class="key key-quiet edit" href={editorUrl(pattern)}>
-              Modifier<span class="visually-hidden"> le pattern {pattern.label} dans le séquenceur</span>
-            </a>
+            {/* The sequencer writes one bar of 4/4 in sixteenths: other grids stay read-only here. */}
+            {isSequencerGrid(grid, length(pattern)) && (
+              <a class="key key-quiet edit" href={editorUrl(pattern)}>
+                Modifier<span class="visually-hidden"> le pattern {pattern.label} dans le séquenceur</span>
+              </a>
+            )}
           </header>
-          <DrumSheet pattern={pattern} />
+          <DrumSheet pattern={pattern} grid={grid} />
         </article>
       );
     })

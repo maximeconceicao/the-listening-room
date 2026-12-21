@@ -1,9 +1,13 @@
 /**
- * Drum patterns written in a track's `drums.md`, inside a ```drums fenced block:
+ * Drum patterns written in a track's or a rhythm's `drums.md`, inside a ```drums fenced block:
  *
  *   [Couplet]                           ← starts a pattern; label in one word
- *   BD | x... | .... | X... | .... |    ← an instrument code, then its 16 steps (one bar of 16th notes)
- *   CH | x.x. | x.x. | x.x. | x.x. |      `x` hit, `X` accent, `.` rest; `|` and spaces only help reading
+ *   BD | x... | .... | X... | .... |    ← an instrument code, then its steps: whole bars, by default
+ *   CH | x.x. | x.x. | x.x. | x.x. |      of 16 sixteenths; `x` hit, `X` accent, `.` rest; `|` and
+ *                                         spaces only help reading
+ *
+ * A rhythm's grid sets another bar (12 steps of a 12/8 triplet grid, 14 of a 7/8…, see
+ * drum-grid.ts), and every instrument of a pattern spans the same bars.
  *
  * Any mistake throws a `DrumSyntaxError` carrying the line number in the file, so the build
  * fails with an actionable message. `serializeDrumPatterns` writes the same format back: the
@@ -48,7 +52,7 @@ export type Step = 'rest' | 'hit' | 'accent';
 
 export interface DrumRow {
   instrument: InstrumentCode;
-  /** Exactly `STEP_COUNT` steps. */
+  /** Whole bars of the pattern's grid: `STEP_COUNT` steps for one bar of 4/4, as in the sequencer. */
   steps: Step[];
 }
 
@@ -75,7 +79,11 @@ export function instrumentName(code: InstrumentCode): string {
   return INSTRUMENTS.find((instrument) => instrument.code === code)!.name;
 }
 
-export function parseDrumPatterns(source: string): DrumPattern[] {
+/**
+ * The patterns of a ```drums block, each a whole number of bars of `barSteps` steps (one bar of
+ * 4/4 in sixteenths by default; a rhythm's grid gives its own, see drum-grid.ts).
+ */
+export function parseDrumPatterns(source: string, barSteps: number = STEP_COUNT): DrumPattern[] {
   const patterns: DrumPattern[] = [];
 
   for (const { text: line, number: lineNumber } of fencedBlock(source, 'drums', DrumSyntaxError)) {
@@ -98,9 +106,16 @@ export function parseDrumPatterns(source: string): DrumPattern[] {
     if (rowMatch) {
       const pattern = patterns.at(-1);
       if (!pattern) throw new DrumSyntaxError('instruments must follow a [Pattern] label', lineNumber);
-      const row = parseRow(rowMatch[1], rowMatch[2], lineNumber);
+      const row = parseRow(rowMatch[1], rowMatch[2], barSteps, lineNumber);
       if (pattern.rows.some(({ instrument }) => instrument === row.instrument)) {
         throw new DrumSyntaxError(`${row.instrument} is written twice in pattern [${pattern.label}]`, lineNumber);
+      }
+      const first = pattern.rows[0];
+      if (first && first.steps.length !== row.steps.length) {
+        throw new DrumSyntaxError(
+          `${row.instrument} has ${row.steps.length} steps but ${first.instrument} has ${first.steps.length}: every instrument of a pattern spans the same bars`,
+          lineNumber,
+        );
       }
       pattern.rows.push(row);
       continue;
@@ -117,8 +132,8 @@ export function parseDrumPatterns(source: string): DrumPattern[] {
   return patterns;
 }
 
-/** Parses `BD`, `| x... | .... | … |` into a row. */
-function parseRow(code: string, body: string, lineNumber: number): DrumRow {
+/** Parses `BD`, `| x... | .... | … |` into a row of whole bars of `barSteps` steps. */
+function parseRow(code: string, body: string, barSteps: number, lineNumber: number): DrumRow {
   if (!isInstrumentCode(code)) {
     const codes = INSTRUMENTS.map((instrument) => instrument.code).join(', ');
     throw new DrumSyntaxError(`unknown instrument "${code}", expected one of ${codes}`, lineNumber);
@@ -136,8 +151,11 @@ function parseRow(code: string, body: string, lineNumber: number): DrumRow {
     }
     return step;
   });
-  if (steps.length !== STEP_COUNT) {
-    throw new DrumSyntaxError(`${code} has ${steps.length} step(s), expected ${STEP_COUNT}`, lineNumber);
+  if (steps.length === 0 || steps.length % barSteps !== 0) {
+    throw new DrumSyntaxError(
+      `${code} has ${steps.length} step(s), expected ${barSteps} or a multiple of ${barSteps} (whole bars)`,
+      lineNumber,
+    );
   }
 
   return { instrument: code, steps };

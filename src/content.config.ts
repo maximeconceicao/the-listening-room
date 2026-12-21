@@ -1,7 +1,8 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { MAX_BPM, MAX_SWING, MIN_BPM } from './lib/drums';
+import { gridIssues } from './lib/drum-grid';
+import { MAX_BPM, MAX_SWING, MIN_BPM, STEPS_PER_BEAT } from './lib/drums';
 import { DEFAULT_TUNING } from './lib/facts';
 import { TIMECODE_PATTERN, toSeconds } from './lib/timecode';
 
@@ -93,16 +94,25 @@ const rhythms = defineCollection({
     // The rhythm's folder is the slug, whatever its genre: `rock/rock-backbeat/index.md` → `rock-backbeat`.
     generateId: ({ entry }) => entry.split('/')[1],
   }),
-  schema: z.object({
-    title: z.string().min(1),
-    bpm: z.number().int().min(MIN_BPM).max(MAX_BPM),
-    // The drum machine plays one bar of 16 sixteenths: other meters wait for a grid of their own.
-    timeSignature: timeSignature.refine((value) => value === '4/4', 'Only 4/4 rhythms (16 steps) can be played for now'),
-    /** In percent: how late the off-beat sixteenths sound, 50 being the triplet (see `swingDelay`). */
-    swing: z.number().int().min(0).max(MAX_SWING).default(0),
-    /** Recordings to hear the rhythm in. */
-    examples: z.array(example).default([]),
-  }),
+  schema: z
+    .object({
+      title: z.string().min(1),
+      bpm: z.number().int().min(MIN_BPM).max(MAX_BPM),
+      timeSignature,
+      /** The steps the tempo counts as one beat: 4, sixteenths, by default; 3 for the triplet grid of a 12/8. */
+      stepsPerBeat: z.number().int().min(1).max(12).default(STEPS_PER_BEAT),
+      /** How an odd meter groups its notes into beats, e.g. "2+2+3" in 7/8 (see src/lib/drum-grid.ts). */
+      grouping: z.string().optional(),
+      /** In percent: how late the off-beat sixteenths sound, 50 being the triplet (see `swingDelay`). */
+      swing: z.number().int().min(0).max(MAX_SWING).default(0),
+      /** Recordings to hear the rhythm in. */
+      examples: z.array(example).default([]),
+    })
+    .superRefine((rhythm, context) => {
+      for (const { field, message } of gridIssues(rhythm)) {
+        context.addIssue({ code: 'custom', message, path: [field] });
+      }
+    }),
 });
 
 export const collections = { tracks, genres, rhythms };

@@ -1,87 +1,127 @@
 ---
-import { instrumentName, STEP_COUNT, STEPS_PER_BEAT, type DrumPattern, type DrumRow } from '../lib/drums';
+import { barLength, DEFAULT_GRID, stepPositions, type DrumGrid } from '../lib/drum-grid';
+import { instrumentName, type DrumPattern, type DrumRow } from '../lib/drums';
 
 interface Props {
   pattern: DrumPattern;
+  /** How the steps group into beats and bars: one bar of 4/4 in sixteenths by default. */
+  grid?: DrumGrid;
   /** The sequencer's grid: every step is a button, every instrument auditions its sound. */
   editable?: boolean;
 }
 
 /*
- * The grid of a drum pattern, like the step keys of a drum machine: one line per instrument,
- * sixteen steps grouped by beat. A rest is a dot of the notebook, a hit a small ink square, an
- * accent a full one. While the pattern plays, the step that sounds is lit (`.is-current`, set by
- * src/scripts/drum-sheet.ts).
+ * The grid of a drum pattern, like the step keys of a drum machine: one line per instrument, the
+ * steps grouped by beat, a bar at a time; a pattern of several bars stacks them, numbered. A rest
+ * is a dot of the notebook, a hit a small ink square, an accent a full one. While the pattern
+ * plays, the step that sounds is lit (`.is-current`, set by src/scripts/drum-sheet.ts).
  */
-const { pattern, editable = false } = Astro.props;
-const beats = Array.from({ length: STEP_COUNT / STEPS_PER_BEAT }, (_, beat) =>
-  Array.from({ length: STEPS_PER_BEAT }, (_, offset) => beat * STEPS_PER_BEAT + offset),
-);
+const { pattern, grid = DEFAULT_GRID, editable = false } = Astro.props;
+const barSteps = barLength(grid);
+const length = Math.max(barSteps, ...pattern.rows.map((row) => row.steps.length));
 
-/** What a screen reader hears for a line of the read-only grid. */
-function summary({ instrument, steps }: DrumRow): string {
+/** Each bar, as the indexes of the steps of each of its beats. */
+const bars = Array.from({ length: Math.ceil(length / barSteps) }, (_, bar) => {
+  let start = bar * barSteps;
+  return grid.groups.map((size) => {
+    const steps = Array.from({ length: size }, (_, offset) => start + offset);
+    start += size;
+    return steps;
+  });
+});
+
+/** The width of each beat of the bar, for the columns of every line: fluid, and fixed in the sequencer. */
+const beatWidth = (steps: number) => `calc(${steps} * var(--cell) + ${steps - 1} * var(--step-gap))`;
+const columns = [
+  `--beats-fluid: ${grid.groups.map((steps) => `minmax(0, ${beatWidth(steps)})`).join(' ')}`,
+  `--beats-fixed: ${grid.groups.map(beatWidth).join(' ')}`,
+].join('; ');
+
+/** Where each step of a bar falls, as a reader counts it: `1`, `1.2`… */
+const positions = stepPositions(grid);
+
+/** What a screen reader hears for a line of the read-only grid, over the bar starting at `start`. */
+function summary({ instrument, steps }: DrumRow, start: number): string {
   const at = (kind: string) =>
-    steps.flatMap((step, index) => (step === kind ? [String(index + 1)] : [])).join(', ');
+    positions.flatMap((position, offset) => (steps[start + offset] === kind ? [position] : [])).join(', ');
   const hits = at('hit');
   const accents = at('accent');
-  const parts = [hits && `coups aux pas ${hits}`, accents && `accents aux pas ${accents}`].filter(Boolean);
+  const parts = [hits && `coups aux temps ${hits}`, accents && `accents aux temps ${accents}`].filter(Boolean);
   return `${instrumentName(instrument)} : ${parts.length > 0 ? parts.join(' ; ') : 'silence'}.`;
 }
 ---
 
-<div class:list={['drum-sheet panel', { editable }]} data-drum-sheet>
-  <div class="grid">
-    <div class="line beat-numbers" aria-hidden="true">
-      <span class="pinned"></span>
-      {beats.map((_, beat) => <span class="beat-number">{beat + 1}</span>)}
-    </div>
-    <ul class="lines" role="list">
-      {
-        pattern.rows.map((row, rowIndex) => {
-          const name = instrumentName(row.instrument);
-          return (
-            <li class="line">
-              {editable ? (
-                <span class="pinned">
-                  <button type="button" class="instrument" data-audition={row.instrument} title="Écouter le son">
+<div class:list={['drum-sheet panel', { editable }]} data-drum-sheet style={columns}>
+  {
+    bars.map((beats, bar) => (
+      <div class="grid">
+        <div class="line beat-numbers" aria-hidden="true">
+          <span class="pinned bar-number">
+            {bars.length > 1 && (
+              <>
+                <span class="name">Mesure {bar + 1}</span>
+                <span class="code">{bar + 1}</span>
+              </>
+            )}
+          </span>
+          {beats.map((_, beat) => (
+            <span class="beat-number">{beat + 1}</span>
+          ))}
+        </div>
+        {/* Screen readers hear each line of each bar, counted in beats; several bars are named. */}
+        <ul class="lines" role="list" aria-label={bars.length > 1 ? `Mesure ${bar + 1}` : undefined}>
+          {pattern.rows.map((row, rowIndex) => {
+            const name = instrumentName(row.instrument);
+            return (
+              <li class="line">
+                {editable ? (
+                  <span class="pinned">
+                    <button type="button" class="instrument" data-audition={row.instrument} title="Écouter le son">
+                      <span class="name">{name}</span>
+                      <span class="code" aria-hidden="true">
+                        {row.instrument}
+                      </span>
+                      <span class="visually-hidden">, écouter le son</span>
+                    </button>
+                  </span>
+                ) : (
+                  <span class="instrument" aria-hidden="true">
                     <span class="name">{name}</span>
-                    <span class="code" aria-hidden="true">{row.instrument}</span>
-                    <span class="visually-hidden">, écouter le son</span>
-                  </button>
-                </span>
-              ) : (
-                <span class="instrument" aria-hidden="true">
-                  <span class="name">{name}</span>
-                  <span class="code">{row.instrument}</span>
-                </span>
-              )}
-              {beats.map((steps) => (
-                <span class="beat" aria-hidden={editable ? undefined : 'true'}>
-                  {steps.map((index) =>
-                    editable ? (
-                      <button
-                        type="button"
-                        class="step"
-                        data-row={rowIndex}
-                        data-step={index}
-                        data-state={row.steps[index]}
-                        aria-pressed={row.steps[index] === 'rest' ? 'false' : 'true'}
-                        aria-label={`${name}, pas ${index + 1}`}
-                        tabindex={rowIndex === 0 && index === 0 ? 0 : -1}
-                      />
-                    ) : (
-                      <span class="step" data-step={index} data-state={row.steps[index]} />
-                    ),
-                  )}
-                </span>
-              ))}
-              {!editable && <span class="visually-hidden">{summary(row)}</span>}
-            </li>
-          );
-        })
-      }
-    </ul>
-  </div>
+                    <span class="code">{row.instrument}</span>
+                  </span>
+                )}
+                {beats.map((steps) => (
+                  <span class="beat" aria-hidden={editable ? undefined : 'true'} style={`--steps: ${steps.length}`}>
+                    {steps.map((index, offset) =>
+                      editable ? (
+                        <button
+                          type="button"
+                          class:list={['step', { 'on-beat': offset === 0 }]}
+                          data-row={rowIndex}
+                          data-step={index}
+                          data-state={row.steps[index]}
+                          aria-pressed={row.steps[index] === 'rest' ? 'false' : 'true'}
+                          aria-label={`${name}, pas ${index + 1}`}
+                          tabindex={rowIndex === 0 && index === 0 ? 0 : -1}
+                        />
+                      ) : (
+                        <span
+                          class:list={['step', { 'on-beat': offset === 0 }]}
+                          data-step={index}
+                          data-state={row.steps[index]}
+                        />
+                      ),
+                    )}
+                  </span>
+                ))}
+                {!editable && <span class="visually-hidden">{summary(row, bar * barSteps)}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))
+  }
 </div>
 
 <style>
@@ -107,11 +147,25 @@ function summary({ instrument, steps }: DrumRow): string {
     list-style: none;
   }
 
+  /* The beats of the grid, set on the sheet: four of four steps in 4/4, three of three in 9/8… */
   .line {
     display: grid;
-    grid-template-columns: var(--name) repeat(4, minmax(0, calc(4 * var(--cell) + 3 * var(--step-gap))));
+    grid-template-columns: var(--name) var(--beats-fluid);
     align-items: center;
     column-gap: var(--beat-gap);
+  }
+
+  /* The bars of a longer pattern stack, a breath apart, each counted from its first beat. */
+  .grid + .grid {
+    margin-top: var(--space-4);
+  }
+
+  .bar-number {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-muted);
   }
 
   .beat-numbers {
@@ -145,7 +199,7 @@ function summary({ instrument, steps }: DrumRow): string {
   /* Every other beat sits on a faint band, as the step keys of a drum machine come in groups of four. */
   .beat {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
     gap: var(--step-gap);
     padding: 0.1875rem;
     border-radius: var(--radius-sm);
@@ -178,10 +232,7 @@ function summary({ instrument, steps }: DrumRow): string {
     background: var(--color-dot);
   }
 
-  .step[data-step='0'][data-state='rest']::before,
-  .step[data-step='4'][data-state='rest']::before,
-  .step[data-step='8'][data-state='rest']::before,
-  .step[data-step='12'][data-state='rest']::before {
+  .step.on-beat[data-state='rest']::before {
     background: var(--color-muted);
   }
 
@@ -234,7 +285,7 @@ function summary({ instrument, steps }: DrumRow): string {
   }
 
   .editable .line {
-    grid-template-columns: calc(var(--pad) + var(--name)) repeat(4, calc(4 * var(--cell) + 3 * var(--step-gap)));
+    grid-template-columns: calc(var(--pad) + var(--name)) var(--beats-fixed);
   }
 
   .editable .beat {

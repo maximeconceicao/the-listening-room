@@ -23,7 +23,7 @@ Créer un dossier `artiste--titre` (en minuscules, avec des tirets). Ce nom devi
 src/content/tracks/bill-evans--waltz-for-debby/
   index.md        ← métadonnées (frontmatter) + notes personnelles
   chords.md       ← grille d'accords et structure (facultatif)
-  drums.md        ← patterns de batterie sur 16 pas (facultatif)
+  drums.md        ← patterns de batterie, mesures de 16 pas (facultatif)
   tabs/
     theme.gp      ← source Guitar Pro (jamais publiée par le site)
     theme.txt     ← export ASCII, affiché sur la fiche
@@ -113,7 +113,7 @@ Les degrés sont écrits à la main, rien n'est calculé : l'analyse reste libre
 
 ### `drums.md`
 
-Les patterns de batterie s'écrivent dans un bloc ` ```drums ` ; tout ce qui est hors du bloc est ignoré. Un pattern fait une mesure de 4/4 en doubles croches : 16 pas.
+Les patterns de batterie s'écrivent dans un bloc ` ```drums ` ; tout ce qui est hors du bloc est ignoré. Pour un morceau, une mesure fait 4/4 en doubles croches, soit 16 pas. Un pattern compte une ou plusieurs mesures entières (16, 32… pas), et tous ses instruments couvrent les mêmes mesures. Un rythme peut avoir une autre grille (voir « Ajouter un rythme »).
 
 ````md
 ```drums
@@ -131,7 +131,7 @@ CR | X... | .... | .... | .... |
 | Syntaxe          | Signification                                                                                     |
 | :--------------- | :------------------------------------------------------------------------------------------------ |
 | `[Label]`        | Début d'un pattern. Label en un seul mot (`[Couplet]`, `[Fill-2]`).                               |
-| `BD \| … \|`     | Un instrument et ses 16 pas. Les `\|` et les espaces servent seulement à la lecture.              |
+| `BD \| … \|`     | Un instrument et ses pas. Les `\|` (`\|\|` entre deux mesures, par exemple) et les espaces servent seulement à la lecture. |
 | `x` / `X` / `.`  | Coup, coup accentué, silence.                                                                     |
 
 Instruments : `BD` grosse caisse, `SD` caisse claire, `RS` rimshot, `CP` clap, `CH` charley fermé, `OH` charley ouvert, `LT` `MT` `HT` toms basse, médium et aigu, `CR` crash, `RD` ride, `CB` cowbell. Seuls les instruments écrits sont affichés, dans l'ordre du fichier.
@@ -140,7 +140,7 @@ Sur la fiche, chaque pattern a une touche « Écouter » qui le joue en boucle a
 
 #### Le séquenceur
 
-La page `/sequencer/` (le sticker boîte à rythmes de la bibliothèque) sert à écrire ces fichiers sans taper la syntaxe, un pattern à la fois : une grille de 16 pas par instrument, la lecture en boucle, puis le téléchargement ou la copie du `drums.md` à poser dans le dossier du morceau. Pour un fichier à plusieurs patterns, on les écrit l'un après l'autre et on les met à la suite dans le même bloc. Sur une fiche, la touche « Modifier » d'un pattern l'ouvre dans le séquenceur au tempo du morceau. Le travail en cours reste dans le navigateur d'une visite à l'autre.
+La page `/sequencer/` (le sticker boîte à rythmes de la bibliothèque) sert à écrire ces fichiers sans taper la syntaxe, un pattern à la fois : une grille de 16 pas par instrument, la lecture en boucle, puis le téléchargement ou la copie du `drums.md` à poser dans le dossier du morceau. Pour un fichier à plusieurs patterns, on les écrit l'un après l'autre et on les met à la suite dans le même bloc. Sur une fiche, la touche « Modifier » d'un pattern l'ouvre dans le séquenceur au tempo du morceau ; elle n'apparaît que pour un pattern d'une mesure de 4/4 en 16 pas, la seule grille du séquenceur. Le travail en cours reste dans le navigateur d'une visite à l'autre.
 
 ## Ajouter un rythme
 
@@ -166,6 +166,8 @@ src/content/rhythms/
 title: Reggae — one drop          # obligatoire
 bpm: 74                           # obligatoire, de 30 à 320
 timeSignature: 4/4                # obligatoire
+stepsPerBeat: 4                   # facultatif : pas par temps, 4 (doubles croches) par défaut
+grouping: "2+2+3"                 # facultatif : regroupement d'une mesure irrégulière (7/8…)
 swing: 30                         # facultatif, en %, 0 par défaut
 examples:                         # facultatif : enregistrements où l'entendre
   - title: Stir It Up
@@ -177,7 +179,17 @@ examples:                         # facultatif : enregistrements où l'entendre
 Notes personnelles en Markdown, titres à partir de ###.
 ```
 
-- Le **swing** retarde les doubles-croches du contretemps (la 2ᵉ et la 4ᵉ de chaque temps) : 0 joue droit, 50 tombe sur le triolet (shuffle), 100 les retarde de deux tiers de pas. C'est l'échelle d'armonai.app, d'où viennent les grilles de départ. Le séquenceur, lui, joue toujours droit.
+- La **grille** vient de la mesure et du nombre de pas par temps. Le tempo compte toujours `stepsPerBeat` pas : la noire, ou la noire pointée (trois croches) en 6/8, 9/8 et 12/8. En 7/8 groupé `2+2+3`, il compte donc des noires (4 pas) sous des temps de 4, 4 et 6 pas. Le `drums.md` compte une ou plusieurs mesures entières, et la fiche les empile, numérotées.
+
+  | Mesure | `stepsPerBeat` | `grouping` | Une mesure |
+  | :----- | :------------- | :--------- | :--------- |
+  | 4/4    | 4              |            | 16 pas : 4 + 4 + 4 + 4 |
+  | 3/4    | 4              |            | 12 pas : 4 + 4 + 4 |
+  | 12/8   | 3 (triolets)   |            | 12 pas : 3 + 3 + 3 + 3 |
+  | 7/8    | 4              | `"2+2+3"`  | 14 pas : 4 + 4 + 6 |
+
+  Le build échoue si la grille ne tombe pas juste (une mesure composée avec 4 pas par temps, un `grouping` qui ne remplit pas la mesure…) ou si le `drums.md` ne fait pas des mesures entières.
+- Le **swing** retarde les doubles-croches du contretemps (la 2ᵉ et la 4ᵉ de chaque temps) : 0 joue droit, 50 tombe sur le triolet (shuffle), 100 les retarde de deux tiers de pas. C'est l'échelle d'armonai.app, d'où viennent les grilles de départ. Il demande un nombre pair de pas par temps et par mesure. Le séquenceur, lui, joue toujours droit.
 - Sur la page, chaque exemple renvoie à sa vidéo sur YouTube ; sa touche de lecture l'ouvre dans la page, au `start` donné.
 
 ### Relier un morceau à un rythme
@@ -194,7 +206,7 @@ Le build échoue avec un message explicite si :
 - un champ du frontmatter est invalide (URL YouTube au lieu de l'ID, `end` avant `start`…) ;
 - un fichier `.txt` déclaré est introuvable ;
 - la grille est mal formée (section inconnue dans `form:`, mesure vide…). Le message donne le numéro de ligne ;
-- un pattern de batterie est mal formé (instrument inconnu, autre chose que 16 pas…). Le message donne aussi le numéro de ligne.
+- un pattern de batterie est mal formé (instrument inconnu, pas qui ne font pas des mesures entières, instruments de longueurs différentes…). Le message donne aussi le numéro de ligne.
 
 ## Structure du code
 
@@ -210,6 +222,7 @@ src/
     content-syntax.ts   bloc ``` et erreurs avec numéro de ligne, communs aux deux parseurs (testé dans content-syntax.test.ts)
     grid.ts             parseur de grille (testé dans grid.test.ts)
     drums.ts            lecture et écriture des patterns de batterie (testé dans drums.test.ts)
+    drum-grid.ts        grille d'un rythme (pas par temps, temps d'une mesure) tirée de sa mesure (testé dans drum-grid.test.ts)
     tab.ts              lecture, écriture et édition des tablatures ASCII (testé dans tab.test.ts)
     timecode.ts         conversion des timecodes (testé dans timecode.test.ts)
     passage.ts          règles de lecture d'un passage : fin, boucle, reprise, vitesse (testé dans passage.test.ts)

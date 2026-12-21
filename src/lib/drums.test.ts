@@ -79,9 +79,31 @@ describe('parseDrumPatterns', () => {
     ['too few steps', drums('[A]', 'BD | x... | .... | .... | ... |'), /line 3: BD has 15 step\(s\), expected 16/],
     ['too many steps', drums('[A]', 'BD | x... | .... | .... | .... | x |'), /line 3: BD has 17 step\(s\), expected 16/],
     ['unknown line', drums('[A]', 'kick on one'), /line 3: unrecognized line/],
+    [
+      'instruments over different bars',
+      drums('[A]', 'BD | x... | .... | .... | .... | x... | .... | .... | .... |', 'SD | .... | x... | .... | x... |'),
+      /line 4: SD has 16 steps but BD has 32: every instrument of a pattern spans the same bars/,
+    ],
   ])('rejects %s', (_case, source, message) => {
     expect(() => parseDrumPatterns(source)).toThrow(DrumSyntaxError);
     expect(() => parseDrumPatterns(source)).toThrow(message);
+  });
+
+  it('reads a pattern of several bars', () => {
+    const [pattern] = parseDrumPatterns(drums('[A]', 'BD | x... | .... | .... | .... || x... | .... | x... | .... |'));
+    expect(pattern.rows[0].steps).toHaveLength(32);
+    expect(pattern.rows[0].steps[24]).toBe('hit');
+  });
+
+  it('reads bars of another length, such as the triplet grid of 12/8', () => {
+    const [pattern] = parseDrumPatterns(drums('[Shuffle]', 'CH | x.x | x.x | x.x | x.x |'), 12);
+    expect(pattern.rows[0].steps).toEqual(steps('x.x x.x x.x x.x'));
+  });
+
+  it('rejects steps that do not make whole bars of the given length', () => {
+    expect(() => parseDrumPatterns(drums('[A]', 'CH | x.x | x.x | x.x | x.x | x |'), 12)).toThrow(
+      /line 3: CH has 13 step\(s\), expected 12 or a multiple of 12 \(whole bars\)/,
+    );
   });
 });
 

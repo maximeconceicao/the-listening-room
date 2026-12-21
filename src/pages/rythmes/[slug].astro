@@ -12,7 +12,15 @@ import RhythmRows from '../../components/RhythmRows.astro';
 import SnareSticker from '../../components/SnareSticker.astro';
 import { hasNotes } from '../../lib/content-files';
 import { rhythmFacts } from '../../lib/facts';
-import { getRhythmShelves, loadRhythmPatterns, rhythmsUrl, tracksPlaying, type Genre, type Rhythm } from '../../lib/rhythms';
+import {
+  getRhythmShelves,
+  loadRhythmPatterns,
+  rhythmGrid,
+  rhythmsUrl,
+  tracksPlaying,
+  type Genre,
+  type Rhythm,
+} from '../../lib/rhythms';
 import { getTracks, trackUrl, type Track } from '../../lib/tracks';
 
 export const getStaticPaths = (async () => {
@@ -41,6 +49,7 @@ interface Props {
 
 const { rhythm, genre, siblings, tracks } = Astro.props;
 const { title, bpm, swing, examples } = rhythm.data;
+const grid = rhythmGrid(rhythm);
 const patterns = loadRhythmPatterns(rhythm);
 const showNotes = hasNotes(rhythm);
 const { Content } = await render(rhythm);
@@ -60,7 +69,7 @@ const { Content } = await render(rhythm);
       <FactCards facts={rhythmFacts(rhythm.data)} />
     </header>
 
-    <DrumPatterns patterns={patterns} bpm={bpm} swing={swing} />
+    <DrumPatterns patterns={patterns} bpm={bpm} swing={swing} grid={grid} />
 
     {examples.length > 0 && <RhythmExamples examples={examples} />}
 

@@ -19,15 +19,16 @@ export function entryFilePath(entry: FolderEntry, relativePath: string): string 
 }
 
 /**
- * The patterns of the `drums.md` at `file`, among the raw `files` of a glob, or `undefined` when
- * there is none. A mistake in the file fails the build, naming it.
+ * The patterns of the `drums.md` at `file`, among the raw `files` of a glob, in whole bars of
+ * `barSteps` steps (one bar of 4/4 in sixteenths by default), or `undefined` when there is none.
+ * A mistake in the file fails the build, naming it.
  */
-export function loadDrumFile(files: Record<string, string>, file: string): DrumPattern[] | undefined {
+export function loadDrumFile(files: Record<string, string>, file: string, barSteps?: number): DrumPattern[] | undefined {
   const source = files[file];
   if (source === undefined) return undefined;
 
   try {
-    return parseDrumPatterns(source);
+    return parseDrumPatterns(source, barSteps);
   } catch (error) {
     throw new Error(`Invalid drum patterns in ${file}`, { cause: error });
   }
