@@ -24,6 +24,18 @@ export const SHAKER_DECAY = 0.07;
 export const TAMBOURINE_RING = 0.24;
 export const CLAVE_DECAY = 0.04;
 
+/** How long the congas and bongos ring, high then low, the timbale and the güiro's scrape, in seconds. */
+export const CONGA_DECAY = 0.26;
+export const LOW_CONGA_DECAY = 0.32;
+export const BONGO_DECAY = 0.14;
+export const LOW_BONGO_DECAY = 0.18;
+export const TIMBALE_RING = 0.14;
+/** Under a sixteenth at 150 BPM (0.1 s): the merengue scrapes on consecutive steps. */
+export const GUIRO_DECAY = 0.09;
+
+/** How many ridges the güiro's stick runs over in one stroke. */
+const GUIRO_RIDGES = 9;
+
 /** The ring of a tambourine's metal discs: high, inharmonic partials, in Hz. */
 const JINGLES = [5300, 6900, 8150, 9600];
 
@@ -149,6 +161,18 @@ export class DrumVoices {
         return this.#tambourine(time, level);
       case 'CL':
         return this.#clave(time, level);
+      case 'HC':
+        return this.#handDrum(time, level, 360, 330, CONGA_DECAY, 1300);
+      case 'LC':
+        return this.#handDrum(time, level, 250, 222, LOW_CONGA_DECAY, 1100);
+      case 'HB':
+        return this.#handDrum(time, level * 0.85, 540, 500, BONGO_DECAY, 2600);
+      case 'LB':
+        return this.#handDrum(time, level * 0.85, 395, 365, LOW_BONGO_DECAY, 2200);
+      case 'TI':
+        return this.#timbale(time, level);
+      case 'GU':
+        return this.#guiro(time, level);
       default: {
         const unknown: never = instrument;
         throw new Error(`No voice for ${String(unknown)}`);
@@ -201,6 +225,46 @@ export class DrumVoices {
   #clave(time: number, level: number): void {
     this.#tone('sine', 2500, time, CLAVE_DECAY, this.#envelope(time, level * 0.5, CLAVE_DECAY));
     this.#noiseBurst(time, 0.012, this.#filter('bandpass', 3200, this.#envelope(time, level * 0.2, 0.012), 2));
+  }
+
+  /**
+   * A skin struck by the hand, conga or bongo: a round tone that sags a little in pitch, from
+   * `from` to `to` Hz in its first 40 ms, under the slap of the palm, a tick of noise around `slap` Hz.
+   */
+  #handDrum(time: number, level: number, from: number, to: number, decay: number, slap: number): void {
+    const oscillator = this.#tone('sine', from, time, decay, this.#envelope(time, level * 0.55, decay));
+    oscillator.frequency.setValueAtTime(from, time);
+    oscillator.frequency.exponentialRampToValueAtTime(to, time + 0.04);
+    this.#noiseBurst(time, 0.02, this.#filter('bandpass', slap, this.#envelope(time, level * 0.25, 0.02), 1.5));
+  }
+
+  /**
+   * A stick on the timbales, mostly on their metal shell, as in the cáscara: a bright, dry click
+   * of two inharmonic tones, over the short ring of the drum.
+   */
+  #timbale(time: number, level: number): void {
+    const click = this.#filter('bandpass', 3000, this.#envelope(time, level * 0.35, 0.06), 1.8);
+    this.#tone('triangle', 2100, time, 0.06, click);
+    this.#tone('square', 3300, time, 0.06, click);
+    this.#tone('sine', 660, time, TIMBALE_RING, this.#envelope(time, level * 0.18, TIMBALE_RING));
+  }
+
+  /**
+   * A stick scraped along the ridges of a gourd: a band of noise opened and shut in quick ticks,
+   * one per ridge, fading as the stroke ends.
+   */
+  #guiro(time: number, level: number): void {
+    const gate = this.#node(new GainNode(this.#context, { gain: 0 }));
+    gate.connect(this.#out());
+    const tick = GUIRO_DECAY / GUIRO_RIDGES;
+    for (let ridge = 0; ridge < GUIRO_RIDGES; ridge++) {
+      const start = time + ridge * tick;
+      const peak = level * 0.4 * (1 - (ridge / GUIRO_RIDGES) * 0.6);
+      gate.gain.setValueAtTime(peak, start);
+      gate.gain.exponentialRampToValueAtTime(peak * 0.08, start + tick * 0.8);
+    }
+    gate.gain.setValueAtTime(0, time + GUIRO_DECAY);
+    this.#noiseBurst(time, GUIRO_DECAY, this.#filter('bandpass', 3600, gate, 3));
   }
 
   /** The cymbal source of an analog drum machine, for hi-hats, crash and ride. */

@@ -134,7 +134,7 @@ CR | X... | .... | .... | .... |
 | `BD \| … \|`     | Un instrument et ses pas. Les `\|` (`\|\|` entre deux mesures, par exemple) et les espaces servent seulement à la lecture. |
 | `x` / `X` / `.`  | Coup, coup accentué, silence.                                                                     |
 
-Instruments : `BD` grosse caisse, `SD` caisse claire, `RS` rimshot, `CP` clap, `CH` charley fermé, `OH` charley ouvert, `LT` `MT` `HT` toms basse, médium et aigu, `CR` crash, `RD` ride, `CB` cowbell ; percussions : `SH` shaker, `TB` tambourin, `CL` clave. Seuls les instruments écrits sont affichés, dans l'ordre du fichier.
+Instruments : `BD` grosse caisse, `SD` caisse claire, `RS` rimshot, `CP` clap, `CH` charley fermé, `OH` charley ouvert, `LT` `MT` `HT` toms basse, médium et aigu, `CR` crash, `RD` ride, `CB` cowbell ; percussions : `SH` shaker, `TB` tambourin, `CL` clave, `HC` `LC` congas aiguë et grave, `HB` `LB` bongos aigu et grave, `TI` timbales, `GU` güiro. Seuls les instruments écrits sont affichés, dans l'ordre du fichier.
 
 Sur la fiche, chaque pattern a une touche « Écouter » qui le joue en boucle au `bpm` du morceau (100 sans `bpm`), avec des sons de boîte à rythmes synthétisés dans le navigateur.
 

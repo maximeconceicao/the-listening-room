@@ -33,12 +33,17 @@ class FakeGain extends FakeNode {
   gain = param();
 }
 
-/** An oscillator or a buffer source. */
+/** An oscillator or a buffer source; an oscillator keeps the frequency it was made with, in Hz. */
 export class FakeScheduled extends FakeNode {
   startAt = 0;
   stopAt = 0;
   onended: (() => void) | null = null;
   frequency = param();
+  readonly hz: number | undefined;
+  constructor(_context?: unknown, options?: { frequency?: number }) {
+    super();
+    this.hz = options?.frequency;
+  }
   start(time: number): void {
     this.startAt = time;
   }

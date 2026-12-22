@@ -50,6 +50,12 @@ export const INSTRUMENTS = [
   { code: 'SH', name: 'Shaker', family: 'percussion' },
   { code: 'TB', name: 'Tambourin', family: 'percussion' },
   { code: 'CL', name: 'Clave', family: 'percussion' },
+  { code: 'HC', name: 'Conga aiguë', family: 'percussion' },
+  { code: 'LC', name: 'Conga grave', family: 'percussion' },
+  { code: 'HB', name: 'Bongo aigu', family: 'percussion' },
+  { code: 'LB', name: 'Bongo grave', family: 'percussion' },
+  { code: 'TI', name: 'Timbales', family: 'percussion' },
+  { code: 'GU', name: 'Güiro', family: 'percussion' },
 ] as const;
 
 export type InstrumentCode = (typeof INSTRUMENTS)[number]['code'];
