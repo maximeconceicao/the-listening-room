@@ -19,6 +19,14 @@ export const LONGEST_DECAY = CRASH_DECAY;
 /** The six detuned square waves of an analog cymbal, in Hz. */
 const METAL = [205.3, 304.4, 369.6, 522.7, 540, 800];
 
+/** How long the shaker, the ring of the tambourine's jingles and the clave last, in seconds. */
+export const SHAKER_DECAY = 0.07;
+export const TAMBOURINE_RING = 0.24;
+export const CLAVE_DECAY = 0.04;
+
+/** The ring of a tambourine's metal discs: high, inharmonic partials, in Hz. */
+const JINGLES = [5300, 6900, 8150, 9600];
+
 /** The nodes of one sound, and the source that stops last: when it ends, the sound has rung out. */
 interface Hit {
   nodes: AudioNode[];
@@ -135,6 +143,12 @@ export class DrumVoices {
         this.#tone('square', 800, time, 0.3, out);
         return;
       }
+      case 'SH':
+        return this.#shaker(time, level);
+      case 'TB':
+        return this.#tambourine(time, level);
+      case 'CL':
+        return this.#clave(time, level);
       default: {
         const unknown: never = instrument;
         throw new Error(`No voice for ${String(unknown)}`);
@@ -164,6 +178,31 @@ export class DrumVoices {
     this.#noiseBurst(time, 0.26, this.#filter('bandpass', 1100, gate, 0.9));
   }
 
+  /**
+   * Seeds swept in a can: a narrow band of high noise that swells in rather than strikes, and
+   * stops short. Quiet, as it often plays every sixteenth.
+   */
+  #shaker(time: number, level: number): void {
+    const envelope = this.#envelope(time, level * 0.22, SHAKER_DECAY, this.#out(), 0.012);
+    this.#noiseBurst(time, SHAKER_DECAY, this.#filter('bandpass', 7200, this.#filter('highpass', 4500, envelope), 1.4));
+  }
+
+  /**
+   * The jingles of a tambourine: a bright splash of noise, and the ring of the metal discs, a few
+   * high partials that die out a little after it.
+   */
+  #tambourine(time: number, level: number): void {
+    this.#noiseBurst(time, 0.16, this.#filter('highpass', 6500, this.#envelope(time, level * 0.28, 0.16)));
+    const ring = this.#filter('highpass', 5000, this.#envelope(time, level * 0.06, TAMBOURINE_RING));
+    for (const frequency of JINGLES) this.#tone('sine', frequency, time, TAMBOURINE_RING, ring);
+  }
+
+  /** Two sticks of hard wood: a short, high, almost pure tone, with a tick of noise at the strike. */
+  #clave(time: number, level: number): void {
+    this.#tone('sine', 2500, time, CLAVE_DECAY, this.#envelope(time, level * 0.5, CLAVE_DECAY));
+    this.#noiseBurst(time, 0.012, this.#filter('bandpass', 3200, this.#envelope(time, level * 0.2, 0.012), 2));
+  }
+
   /** The cymbal source of an analog drum machine, for hi-hats, crash and ride. */
   #metal(time: number, level: number, decay: number, highpass: number, destination = this.#out(), band = 10000): void {
     const out = this.#filter('bandpass', band, this.#filter('highpass', highpass, this.#envelope(time, level, decay, destination)), 0.8);
@@ -180,11 +219,11 @@ export class DrumVoices {
     this.#openHats = this.#openHats.filter((openHat) => !ringing.includes(openHat));
   }
 
-  /** A gain that rises in 2 ms to `peak`, then fades out in `decay` seconds. */
-  #envelope(time: number, peak: number, decay: number, destination = this.#out()): GainNode {
+  /** A gain that rises in `attack` seconds (2 ms, a strike) to `peak`, then fades out by `decay` seconds. */
+  #envelope(time: number, peak: number, decay: number, destination = this.#out(), attack = 0.002): GainNode {
     const gain = this.#node(new GainNode(this.#context, { gain: 0 }));
     gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(peak, time + 0.002);
+    gain.gain.linearRampToValueAtTime(peak, time + attack);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
     gain.connect(destination);
     return gain;

@@ -6,7 +6,10 @@ import {
   instrumentName,
   INSTRUMENTS,
   isInstrumentCode,
+  isPercussion,
   parseDrumPatterns,
+  playsPercussion,
+  visibleRows,
   serializeDrumPatterns,
   silentSteps,
   strongestStep,
@@ -160,6 +163,39 @@ describe('instruments', () => {
   it('names an instrument in French', () => {
     expect(instrumentName('BD')).toBe('Grosse caisse');
     expect(instrumentName('CH')).toBe('Charley fermé');
+    expect(instrumentName('TB')).toBe('Tambourin');
+  });
+
+  it('tells the hand percussions from the kit', () => {
+    expect(['SH', 'TB', 'CL'].every((code) => isInstrumentCode(code) && isPercussion(code))).toBe(true);
+    expect(isPercussion('CB')).toBe(false);
+    expect(isPercussion('BD')).toBe(false);
+  });
+
+  it('lists the kit first, then the percussions', () => {
+    const families = INSTRUMENTS.map(({ family }) => family);
+    expect(families.indexOf('percussion')).toBe(families.lastIndexOf('kit') + 1);
+  });
+
+  it('tells whether a percussion plays in a pattern', () => {
+    const pattern = emptyPattern();
+    expect(playsPercussion(pattern)).toBe(false);
+    pattern.rows.find((row) => row.instrument === 'BD')!.steps[0] = 'hit';
+    expect(playsPercussion(pattern)).toBe(false);
+    pattern.rows.find((row) => row.instrument === 'SH')!.steps[3] = 'accent';
+    expect(playsPercussion(pattern)).toBe(true);
+  });
+
+  it('shows the kit rows of the sequencer, and the percussions only once unfolded', () => {
+    const pattern = emptyPattern();
+    const kit = INSTRUMENTS.flatMap(({ family }, index) => (family === 'kit' ? [index] : []));
+    expect(visibleRows(pattern, false)).toEqual(kit);
+    expect(visibleRows(pattern, true)).toEqual(INSTRUMENTS.map((_, index) => index));
+  });
+
+  it('reads the percussions in a drums block', () => {
+    const [pattern] = parseDrumPatterns(drums('[Bossa]', 'SH | xxxx | xxxx | xxxx | xxxx |', 'CL | x..x | ..x. | ..x. | x... |'));
+    expect(pattern.rows.map((row) => row.instrument)).toEqual(['SH', 'CL']);
   });
 });
 

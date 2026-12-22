@@ -134,13 +134,13 @@ CR | X... | .... | .... | .... |
 | `BD \| … \|`     | Un instrument et ses pas. Les `\|` (`\|\|` entre deux mesures, par exemple) et les espaces servent seulement à la lecture. |
 | `x` / `X` / `.`  | Coup, coup accentué, silence.                                                                     |
 
-Instruments : `BD` grosse caisse, `SD` caisse claire, `RS` rimshot, `CP` clap, `CH` charley fermé, `OH` charley ouvert, `LT` `MT` `HT` toms basse, médium et aigu, `CR` crash, `RD` ride, `CB` cowbell. Seuls les instruments écrits sont affichés, dans l'ordre du fichier.
+Instruments : `BD` grosse caisse, `SD` caisse claire, `RS` rimshot, `CP` clap, `CH` charley fermé, `OH` charley ouvert, `LT` `MT` `HT` toms basse, médium et aigu, `CR` crash, `RD` ride, `CB` cowbell ; percussions : `SH` shaker, `TB` tambourin, `CL` clave. Seuls les instruments écrits sont affichés, dans l'ordre du fichier.
 
 Sur la fiche, chaque pattern a une touche « Écouter » qui le joue en boucle au `bpm` du morceau (100 sans `bpm`), avec des sons de boîte à rythmes synthétisés dans le navigateur.
 
 #### Le séquenceur
 
-La page `/sequencer/` (le sticker boîte à rythmes de la bibliothèque) sert à écrire ces fichiers sans taper la syntaxe, un pattern à la fois : une grille de 16 pas par instrument, la lecture en boucle, puis le téléchargement ou la copie du `drums.md` à poser dans le dossier du morceau. Pour un fichier à plusieurs patterns, on les écrit l'un après l'autre et on les met à la suite dans le même bloc. Sur une fiche, la touche « Modifier » d'un pattern l'ouvre dans le séquenceur au tempo du morceau ; elle n'apparaît que pour un pattern d'une mesure de 4/4 en 16 pas, la seule grille du séquenceur. Le travail en cours reste dans le navigateur d'une visite à l'autre.
+La page `/sequencer/` (le sticker boîte à rythmes de la bibliothèque) sert à écrire ces fichiers sans taper la syntaxe, un pattern à la fois : une grille de 16 pas par instrument (les percussions dans une section repliée sous la batterie, ouverte d'office si le pattern en joue), la lecture en boucle, puis le téléchargement ou la copie du `drums.md` à poser dans le dossier du morceau. Pour un fichier à plusieurs patterns, on les écrit l'un après l'autre et on les met à la suite dans le même bloc. Sur une fiche, la touche « Modifier » d'un pattern l'ouvre dans le séquenceur au tempo du morceau ; elle n'apparaît que pour un pattern d'une mesure de 4/4 en 16 pas, la seule grille du séquenceur. Le travail en cours reste dans le navigateur d'une visite à l'autre.
 
 ## Ajouter un rythme
 

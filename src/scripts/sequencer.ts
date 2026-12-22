@@ -18,6 +18,8 @@ import {
   serializeDrumPatterns,
   silentSteps,
   STEP_COUNT,
+  playsPercussion,
+  visibleRows,
   withAllInstruments,
   type DrumPattern,
 } from '../lib/drums';
@@ -61,10 +63,16 @@ function setUp(root: HTMLElement): void {
   const stickerPlayer = sticker ? drumMachineStickerPlayer(sticker) : undefined;
   const machine = new DrumMachine();
 
+  /** The key that unfolds the hand percussions, and their rows. */
+  const percussionKey = sheet.querySelector<HTMLButtonElement>('[data-action="percussion"]');
+  const percussionRows = [...sheet.querySelectorAll<HTMLElement>('[data-percussion]')];
+
   const state = initialState();
   let focused = 0;
 
   render();
+  // A pattern that plays percussions shows them; otherwise they stay folded until asked for.
+  showPercussions(playsPercussion(state.pattern));
 
   root.addEventListener('click', (event) => {
     const action = (event.target as Element).closest<HTMLElement>('[data-action]')?.dataset.action;
@@ -92,8 +100,34 @@ function setUp(root: HTMLElement): void {
         return void downloadAudio();
       case 'copy':
         return copy();
+      case 'percussion':
+        return showPercussions(percussionKey?.getAttribute('aria-expanded') !== 'true');
     }
   });
+
+  /** Unfolds or folds the percussions. Folded, the cell in the tab order goes back to the kit. */
+  function showPercussions(show: boolean): void {
+    if (!percussionKey) return;
+    percussionKey.setAttribute('aria-expanded', String(show));
+    for (const row of percussionRows) row.hidden = !show;
+    if (!show && !rowsOnScreen().includes(Math.floor(focused / STEP_COUNT))) focus(focused % STEP_COUNT, false);
+    markFoldedPercussions();
+  }
+
+  function percussionsShown(): boolean {
+    return percussionKey?.getAttribute('aria-expanded') === 'true';
+  }
+
+  /** The indexes of the rows on screen: the kit, and the percussions when unfolded. */
+  function rowsOnScreen(): number[] {
+    return visibleRows(state.pattern, percussionsShown());
+  }
+
+  /** Folded percussions that still play put a dot on their key, so the loop holds no hidden sound. */
+  function markFoldedPercussions(): void {
+    if (!percussionKey) return;
+    percussionKey.toggleAttribute('data-playing', !percussionsShown() && playsPercussion(state.pattern));
+  }
 
   bpmInput.addEventListener('change', () => {
     state.bpm = bpmInput.value ? tempo(bpmInput.value) : state.bpm;
@@ -130,11 +164,14 @@ function setUp(root: HTMLElement): void {
     if (index === -1) return;
     const row = Math.floor(index / STEP_COUNT);
     const step = index % STEP_COUNT;
+    // Up and down skip the folded percussions, and wrap around the rows on screen.
+    const rows = rowsOnScreen();
+    const at = Math.max(0, rows.indexOf(row));
     const moves: Record<string, [number, number]> = {
       ArrowLeft: [row, (step + STEP_COUNT - 1) % STEP_COUNT],
       ArrowRight: [row, (step + 1) % STEP_COUNT],
-      ArrowUp: [(row + INSTRUMENTS.length - 1) % INSTRUMENTS.length, step],
-      ArrowDown: [(row + 1) % INSTRUMENTS.length, step],
+      ArrowUp: [rows[(at + rows.length - 1) % rows.length], step],
+      ArrowDown: [rows[(at + 1) % rows.length], step],
       Home: [row, 0],
       End: [row, STEP_COUNT - 1],
     };
@@ -302,6 +339,7 @@ function setUp(root: HTMLElement): void {
 
   function render(): void {
     bpmInput.value = String(state.bpm);
+    markFoldedPercussions();
 
     state.pattern.rows.forEach((row, rowIndex) => {
       row.steps.forEach((step, stepIndex) => {

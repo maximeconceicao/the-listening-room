@@ -1,6 +1,7 @@
 ---
 import { barLength, DEFAULT_GRID, stepPositions, type DrumGrid } from '../lib/drum-grid';
-import { instrumentName, type DrumPattern, type DrumRow } from '../lib/drums';
+import { instrumentName, isPercussion, type DrumPattern, type DrumRow } from '../lib/drums';
+import { CHEVRON_ICON } from '../lib/icons';
 
 interface Props {
   pattern: DrumPattern;
@@ -37,6 +38,12 @@ const columns = [
   `--beats-fixed: ${grid.groups.map(beatWidth).join(' ')}`,
 ].join('; ');
 
+/** The rows the sequencer's "Percussions" key unfolds. */
+const percussionIds = pattern.rows
+  .filter((row) => isPercussion(row.instrument))
+  .map((row) => `percussion-${row.instrument}`)
+  .join(' ');
+
 /** Where each step of a bar falls, as a reader counts it: `1`, `1.2`… */
 const positions = stepPositions(grid);
 
@@ -72,8 +79,35 @@ function summary({ instrument, steps }: DrumRow, start: number): string {
         <ul class="lines" role="list" aria-label={bars.length > 1 ? `Mesure ${bar + 1}` : undefined}>
           {pattern.rows.map((row, rowIndex) => {
             const name = instrumentName(row.instrument);
+            // In the sequencer, the hand percussions fold away under a key, after the kit.
+            const folded = editable && isPercussion(row.instrument);
+            const firstFolded = folded && !pattern.rows.slice(0, rowIndex).some((other) => isPercussion(other.instrument));
             return (
-              <li class="line">
+              <>
+              {firstFolded && (
+                <li class="percussion-toggle">
+                  <button
+                    type="button"
+                    class="key key-quiet"
+                    data-action="percussion"
+                    aria-expanded="false"
+                    aria-controls={percussionIds}
+                  >
+                    Percussions
+                    <span class="playing-dot" aria-hidden="true" />
+                    <span class="playing-note visually-hidden">, en jeu</span>
+                    <svg class="key-icon chevron" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={CHEVRON_ICON} />
+                    </svg>
+                  </button>
+                </li>
+              )}
+              <li
+                class="line"
+                id={folded ? `percussion-${row.instrument}` : undefined}
+                data-percussion={folded ? '' : undefined}
+                hidden={folded}
+              >
                 {editable ? (
                   <span class="pinned">
                     <button type="button" class="instrument" data-audition={row.instrument} title="Écouter le son">
@@ -116,6 +150,7 @@ function summary({ instrument, steps }: DrumRow, start: number): string {
                 ))}
                 {!editable && <span class="visually-hidden">{summary(row, bar * barSteps)}</span>}
               </li>
+              </>
             );
           })}
         </ul>
@@ -304,6 +339,39 @@ function summary({ instrument, steps }: DrumRow, start: number): string {
     padding-inline-start: var(--pad);
     background: var(--color-paper);
     box-shadow: var(--beat-gap) 0 0 var(--color-paper);
+  }
+
+  /*
+   * The key that unfolds the hand percussions, after the kit: pinned at the left like the names,
+   * so it stays in view while the bar scrolls sideways. Its chevron turns up once they show.
+   */
+  .percussion-toggle {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: fit-content;
+    padding: var(--space-2) 0 var(--space-1) var(--pad);
+  }
+
+  .chevron {
+    transition: rotate 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Folded percussions that still play: a mint dot on the key, the pilot light of a sound unseen. */
+  .playing-dot {
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-mint);
+  }
+
+  [data-action='percussion']:not([data-playing]) :is(.playing-dot, .playing-note) {
+    display: none;
+  }
+
+  [aria-expanded='true'] .chevron {
+    rotate: 180deg;
   }
 
   /* Each instrument name auditions its sound: a quiet press, like the labels of a drum machine. */

@@ -30,23 +30,34 @@ export const MAX_SWING = 100;
 /** The label of a new pattern in the sequencer; one opened from a track keeps its own. */
 const DEFAULT_LABEL = 'A';
 
-/** The usual voices of a drum machine, in the order the sequencer lists them. */
+/**
+ * The voices of the drum machine, in the order the sequencer lists them: the kit first, then the
+ * hand percussions, which the sequencer folds away until asked for.
+ */
 export const INSTRUMENTS = [
-  { code: 'BD', name: 'Grosse caisse' },
-  { code: 'SD', name: 'Caisse claire' },
-  { code: 'RS', name: 'Rimshot' },
-  { code: 'CP', name: 'Clap' },
-  { code: 'CH', name: 'Charley fermé' },
-  { code: 'OH', name: 'Charley ouvert' },
-  { code: 'LT', name: 'Tom basse' },
-  { code: 'MT', name: 'Tom médium' },
-  { code: 'HT', name: 'Tom aigu' },
-  { code: 'CR', name: 'Crash' },
-  { code: 'RD', name: 'Ride' },
-  { code: 'CB', name: 'Cowbell' },
+  { code: 'BD', name: 'Grosse caisse', family: 'kit' },
+  { code: 'SD', name: 'Caisse claire', family: 'kit' },
+  { code: 'RS', name: 'Rimshot', family: 'kit' },
+  { code: 'CP', name: 'Clap', family: 'kit' },
+  { code: 'CH', name: 'Charley fermé', family: 'kit' },
+  { code: 'OH', name: 'Charley ouvert', family: 'kit' },
+  { code: 'LT', name: 'Tom basse', family: 'kit' },
+  { code: 'MT', name: 'Tom médium', family: 'kit' },
+  { code: 'HT', name: 'Tom aigu', family: 'kit' },
+  { code: 'CR', name: 'Crash', family: 'kit' },
+  { code: 'RD', name: 'Ride', family: 'kit' },
+  { code: 'CB', name: 'Cowbell', family: 'kit' },
+  { code: 'SH', name: 'Shaker', family: 'percussion' },
+  { code: 'TB', name: 'Tambourin', family: 'percussion' },
+  { code: 'CL', name: 'Clave', family: 'percussion' },
 ] as const;
 
 export type InstrumentCode = (typeof INSTRUMENTS)[number]['code'];
+
+/** Whether `code` is a hand percussion rather than a voice of the kit. */
+export function isPercussion(code: InstrumentCode): boolean {
+  return INSTRUMENTS.find((instrument) => instrument.code === code)?.family === 'percussion';
+}
 
 export type Step = 'rest' | 'hit' | 'accent';
 
@@ -224,6 +235,19 @@ export function emptyPattern(): DrumPattern {
  */
 export function swingDelay(step: number, stepLength: number, swing: number): number {
   return step % 2 === 1 ? stepLength * (swing / 100) * (2 / 3) : 0;
+}
+
+/** Whether a hand percussion of `pattern` plays at least once. */
+export function playsPercussion(pattern: DrumPattern): boolean {
+  return pattern.rows.some((row) => isPercussion(row.instrument) && row.steps.some((step) => step !== 'rest'));
+}
+
+/**
+ * The indexes of the rows of `pattern` the sequencer shows: every row of the kit, and the hand
+ * percussions only once unfolded. The arrow keys move through these.
+ */
+export function visibleRows(pattern: DrumPattern, percussionsShown: boolean): number[] {
+  return pattern.rows.flatMap((row, index) => (percussionsShown || !isPercussion(row.instrument) ? [index] : []));
 }
 
 /** What a click does to a step of the sequencer: rest → hit → accent → rest. */
